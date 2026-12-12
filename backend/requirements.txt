@@ -1,3 +1,7 @@
 langchain
 langgraph
 fastapi
+psycopg2-binary
+uvicorn
+pydantic
+pydantic-settings
