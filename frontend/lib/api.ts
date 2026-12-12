@@ -23,7 +23,7 @@ export async function api<T>(getToken: GetToken, path: string, init?: { method?:
   } catch {
     throw new ApiError(0, "offline");
   }
-  if (r.ok && r.headers.get("content-type")?.startsWith("audio/")) return (await r.blob()) as T;
+  if (r.ok && /^(audio|image)\//.test(r.headers.get("content-type") ?? "")) return (await r.blob()) as T;
   const json = await r.json().catch(() => null);
   if (!r.ok) throw new ApiError(r.status, json?.message ?? r.statusText);
   return json.data as T;
@@ -40,7 +40,8 @@ export type ChildRead = {
 };
 export type Snapshot = {
   board_id: string;
-  tiles: { tile_id: string; label: string; pictogram: { slug: string } | null }[];
+  tiles: { tile_id: string; position: number; is_hidden: boolean; label: string; vocabulary_id: string;
+    pictogram: { id: string; slug: string; image_path: string | null; glyph: string | null } | null }[];
 };
 export type RunStatus = "queued" | "running" | "awaiting_approval" | "publishing" | "completed" | "rejected" | "failed";
 export type Run = {
@@ -48,9 +49,11 @@ export type Run = {
   status: RunStatus;
   error: string | null;
   draft_version: number | null;
+  media_blocker?: "disabled" | "zero_limit" | null;
   plan: null | {
     objective: string;
-    proposed_vocabulary: { label: string; glyph: string | null; category: string; french: string }[];
+    reused_vocabulary: { label: string; glyph: string | null; pictogram_id?: string | null; image_path?: string | null }[];
+    proposed_vocabulary: { label: string; glyph: string | null; category: string; french: string; pictogram_id?: string | null; image_path?: string | null }[];
     stories: RemoteStory[];
     exercises: RemoteExercise[];
     media_requirements: string[];

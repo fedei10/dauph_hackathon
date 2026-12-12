@@ -44,6 +44,10 @@ AUTHORIZED_PARTY = "http://localhost:3000"
 os.environ.update(
     {
         **TEST_DB,
+        "APP_ENV": "test",
+        "ALLOW_DEMO_SYMBOLS": "false",
+        "IMAGE_GENERATION_ENABLED": "false",
+        "PICTOGRAM_STORAGE": "local",
         "AGENT_MEMORY_ENABLED": "false",
         "AGENT_CONTEXT_ENABLED": "true",
         "AGENT_MODEL_CALL_LIMIT": "10",

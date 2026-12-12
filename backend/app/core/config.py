@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     AGENT_MODEL_CALL_LIMIT: int = Field(10, ge=1, le=30)
     MEMORY_EMBED_CACHE: Path = Path(".cache/kelma")
     MEMORY_MIN_SCORE: float = Field(0.37, ge=0, le=1)
+    APP_ENV: Literal["production","hackathon","test"] = "production"
+    PICTOGRAM_STORAGE: Literal["local","supabase"] = "supabase"
     ALLOW_DEMO_SYMBOLS: bool = False
     GROQ_API_KEY: SecretStr = SecretStr("")
     LLM_PROVIDER: Literal["groq", "freellmapi", "hybrid"] = "groq"
@@ -49,6 +51,10 @@ class Settings(BaseSettings):
     TTS_TIMEOUT: float = Field(30, gt=0)
     TTS_CACHE_ENABLED: bool = True
     MEDIA_ROOT: Path = Path("./media")
+    # On-demand pictograms through FreeLLMAPI /v1/images/generations (Cloudflare Workers AI).
+    IMAGE_GENERATION_ENABLED: bool = True
+    IMAGE_MODEL: Literal["@cf/black-forest-labs/flux-1-schnell"] = "@cf/black-forest-labs/flux-1-schnell"
+    IMAGE_LIMIT: int = Field(4, ge=0, le=8)  # per batch
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # Clerk

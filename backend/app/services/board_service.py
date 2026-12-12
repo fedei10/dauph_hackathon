@@ -25,6 +25,7 @@ from app.schemas.board import (
     TileRead,
 )
 from app.schemas.common import PageParams
+from app.services.pictogram_service import usable
 from app.services.authorization import require_child_role
 from app.services.vocabulary_service import get_usable_for_child
 
@@ -92,7 +93,7 @@ def to_snapshot(board: CommunicationBoard, tiles: list[BoardTile]) -> BoardSnaps
                 background_color=t.background_color,
                 is_hidden=t.is_hidden,
                 pictogram=SnapshotPictogram.model_validate(p, from_attributes=True)
-                if p is not None and p.deleted_at is None
+                if usable(p,board.child_id)
                 else None,
             )
         )

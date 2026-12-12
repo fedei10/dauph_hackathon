@@ -33,6 +33,7 @@ NODES = {
     "Story": "story",
     "Match": "exercise",
     "Focus": "report",
+    "Visuals": "vocabulary",
 }
 log = logging.getLogger(__name__)
 
@@ -41,13 +42,20 @@ class InvalidOutput(Exception):
     pass
 
 
+def configured_model(node):
+    name = settings.LLM_NODE_MODELS.get(node, settings.LLM_MODEL)
+    return settings.LLM_FAST_MODEL if name == "fast" else name
+
+
 def model(name=None, *, http=None):
     """Legacy standalone constructor. Managed invocations own all client retries."""
     if not settings.GROQ_API_KEY:
         raise ProviderError("Groq is not configured")
-    selected = name or settings.LLM_MODEL
+    selected = name if name is not None else settings.LLM_MODEL
+    if not selected.strip():
+        raise ProviderError("Groq model name is empty")
     return ChatGroq(
-        model=selected if selected in {PRIMARY, FAST} else PRIMARY,
+        model=selected,
         api_key=settings.GROQ_API_KEY,
         temperature=settings.LLM_TEMPERATURE,
         timeout=settings.LLM_TIMEOUT,
@@ -74,7 +82,7 @@ def tracer(run_id, *, synthetic=False):
         return None
 
 
-def record(event):
+def record(event, key="routing"):
     """Enrich the existing graph node without tracing a second LLM span."""
     config = ensure_config()
     event["run_id"] = config["metadata"].get("agent_run_id")
@@ -84,7 +92,7 @@ def record(event):
         if hasattr(callback, "get_current_span_data_for_run"):
             with suppress(Exception):
                 span = callback.get_current_span_data_for_run(manager.parent_run_id)
-                span.update(metadata={"routing": event})
+                span.update(metadata={key: event})
 
 
 def retry_after(value):
@@ -150,7 +158,33 @@ def describe(reply, headers, step):
     )
 
 
-def bind(llm, schema, tools):
+def response_schema(schema, requirements):
+    """Constrain the provider for this call only. Still validate returned content locally."""
+    doc = schema.model_json_schema()
+    if target := requirements.get("only_target"):
+        if schema.__name__ == "Plan":
+            words = doc["properties"]["words"]
+            words["maxItems"] = 1
+            words["items"]["enum"] = [target]
+        elif schema.__name__ == "Story":
+            doc["$defs"]["Page"]["properties"]["word"]["enum"] = [target]
+        elif schema.__name__ == "Match":
+            doc["properties"]["target"]["enum"] = [target]
+    if schema.__name__ == "Story" and "story_pages" in requirements:
+        count = requirements["story_pages"]
+        if 2 <= count <= 6:
+            doc["properties"]["pages"].update(minItems=count, maxItems=count)
+    if schema.__name__ == "Match" and "exercise_choices" in requirements:
+        count = requirements["exercise_choices"]
+        if 2 <= count <= 4:
+            choices = doc["properties"]["choices"]
+            choices.update(minItems=count, maxItems=count)
+            if labels := requirements.get("choice_labels"):
+                choices["items"]["enum"] = labels
+    return doc
+
+
+def bind(llm, schema, tools, requirements=None):
     if schema:
         return llm.bind(
             response_format={
@@ -158,7 +192,7 @@ def bind(llm, schema, tools):
                 "json_schema": {
                     "name": schema.__name__,
                     "strict": True,
-                    "schema": schema.model_json_schema(),
+                    "schema": response_schema(schema, requirements or {}),
                 },
             }
         )
@@ -222,7 +256,9 @@ class Inference:
         start = time.monotonic()
         try:
             async with asyncio.timeout(settings.LLM_TIMEOUT):
-                result = await self._route(event, messages, schema, tools, start)
+                result = await self._route(
+                    event, messages, schema, tools, start, data.get("requirements")
+                )
                 event["outcome"] = "ok"
                 return result
         except TimeoutError:
@@ -237,13 +273,9 @@ class Inference:
             self.events.append(event)
             record(event)
 
-    async def _route(self, event, messages, schema, tools, start):
+    async def _route(self, event, messages, schema, tools, start, requirements):
         node = event["node"]
-        primary = settings.LLM_NODE_MODELS.get(node, settings.LLM_MODEL)
-        if primary == "fast":
-            primary = settings.LLM_FAST_MODEL
-        if primary not in {PRIMARY, FAST}:
-            primary = PRIMARY
+        primary = configured_model(node)
         direct = settings.LLM_PROVIDER != "freellmapi"
         fallback = direct and settings.LLM_PROVIDER == "hybrid" and settings.LLM_FALLBACK_ENABLED
         target = None
@@ -289,7 +321,7 @@ class Inference:
                             if direct
                             else gateway.chat(name, http)
                         )
-                        chain = bind(llm, schema, tools)
+                        chain = bind(llm, schema, tools, requirements)
                         budget = settings.LLM_TIMEOUT / 2 if direct and target else None
                         async with asyncio.timeout(budget):
                             reply = await chain.ainvoke(
@@ -386,11 +418,7 @@ def create():
 async def memory_model():
     """LangMem binds its own tools. One extraction step, no nested SDK retries."""
     loop = asyncio.get_running_loop()
-    name = settings.LLM_NODE_MODELS.get("memory", settings.LLM_MODEL)
-    if name == "fast":
-        name = settings.LLM_FAST_MODEL
-    if name not in {PRIMARY, FAST}:
-        name = PRIMARY
+    name = configured_model("memory")
     cooling = cooldowns(loop).get(name, 0) > time.monotonic()
     use_gateway = settings.LLM_PROVIDER == "freellmapi" or (
         settings.LLM_PROVIDER == "hybrid" and cooling and settings.LLM_FALLBACK_ENABLED

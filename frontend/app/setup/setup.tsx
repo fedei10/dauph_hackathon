@@ -2,6 +2,7 @@
 import { SignIn, SignUp, useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { useClerkMode } from "@/components/account";
 import { Cheer, Peek } from "@/components/mascot";
 import { NewPin } from "@/components/pin-pad";
 import { AgeQuestion, ConditionQuestion, DifficultyQuestion, GenderQuestion, GridQuestion, LovesQuestion, One, VoiceQuestion } from "@/components/questions";
@@ -180,7 +181,7 @@ function Questions({ app }: { app: AppState }) {
 }
 
 function Account({ signedIn, loaded, getToken, onNext, set }: { signedIn: boolean; loaded: boolean; getToken: () => Promise<string | null>; onNext: () => void; set: (d: Partial<Draft>) => void }) {
-  const [mode, setMode] = useState<"choose" | "up" | "in">("choose");
+  const [mode, setMode] = useClerkMode();
   const [found, setFound] = useState<ChildRead[] | null>(null);
   useEffect(() => {
     if (!signedIn) return;
@@ -232,7 +233,7 @@ function Account({ signedIn, loaded, getToken, onNext, set }: { signedIn: boolea
       </>
     );
   }
-  if (mode === "choose" || !loaded)
+  if (mode === null || !loaded)
     return (
       <>
         <Btn disabled={!loaded} onClick={() => setMode("up")}>اعمل حساب</Btn>

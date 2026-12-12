@@ -124,7 +124,7 @@ class AgentRepository(BaseRepository[AgentRun]):
             select(AudioAsset.id).where(AudioAsset.child_id == cid, AudioAsset.cache_key == key)
         )
 
-    async def published(self, cid, kind, params):
+    def _published(self, cid, kind):
         if kind == "stories":
             resource = SocialStory
             active = ReviewStatus.APPROVED
@@ -133,7 +133,7 @@ class AgentRepository(BaseRepository[AgentRun]):
             resource = Exercise
             active = ExerciseStatus.ACTIVE
             linked = Exercise.learning_plan_id == LearningPlan.id
-        stmt = (
+        return (
             select(LearningPlan)
             .join(resource, linked)
             .where(
@@ -148,5 +148,14 @@ class AgentRepository(BaseRepository[AgentRun]):
             )
             .order_by(LearningPlan.created_at.desc(), LearningPlan.id)
         )
-        rows, total = await self._page(stmt, params)
+
+    async def approved_exercise(self, cid, exercise_id):
+        stmt = self._published(cid, "exercises").where(Exercise.id == exercise_id)
+        plan = await self.session.scalar(stmt)
+        if not plan:
+            raise NotFoundError()
+        return plan.plan["exercises"][0]
+
+    async def published(self, cid, kind, params):
+        rows, total = await self._page(self._published(cid, kind), params)
         return [r.plan[kind][0] for r in rows], total

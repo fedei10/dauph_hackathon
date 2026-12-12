@@ -51,3 +51,11 @@ next-env.d.ts
 .agents
 .claude
 .pytest_cache
+
+# QA artifacts
+fahm-*.zip
+qa-*/**/*.png
+qa-*/**/browser-*.json
+qa-*/**/*.log
+qa-*/**/*.jsonl
+qa-*/**/agent/

@@ -134,5 +134,9 @@ class Scope:
             return [PictogramRead.model_validate(p) for p in items]
         if name == "get_pictogram":
             item = await PictogramRepository(db).get_by_id(pictogram_id)
-            return PictogramRead.model_validate(item) if item else None
+            return (
+                PictogramRead.model_validate(item)
+                if pictogram_service.usable(item, self.child)
+                else None
+            )
         return await repo.activity(self.child, name)

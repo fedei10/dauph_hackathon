@@ -7,18 +7,18 @@ import { Icon } from "@/components/icon";
 import { hush, say } from "@/lib/speech";
 import { STORIES, storyText } from "@/lib/stories";
 import { useApp } from "@/lib/store";
-import { pictureFor, word } from "@/lib/words";
+import { serverPicture, word } from "@/lib/words";
 
-type View = { id: string; title: string; cover: string | null; pages: { text: string; say: string; pics: string[]; glyph: string | null }[] };
+type View = { id: string; title: string; cover: string | null; pictogramId?: string; pages: { text: string; say: string; pics: string[]; pictogramId?: string; glyph: string | null }[] };
 const BG = ["bg-pink-soft", "bg-sky-soft", "bg-sun-soft", "bg-teal-soft"];
 
 export default function Stories() {
   const { child, stories } = useApp();
   const g = child!.gender;
   const all: View[] = [
-    ...stories.map((s) => {
-      const pages = s.pages.map((p) => ({ text: p.text, say: p.narration || p.text, pics: [pictureFor(p.label, g)].filter((x): x is string => !!x), glyph: p.glyph }));
-      return { id: s.id, title: s.title, cover: pages.find((p) => p.pics.length)?.pics[0] ?? null, pages };
+    ...stories.filter((s) => s.kind !== "routine").map((s) => {
+      const pages = s.pages.map((p) => ({ text: p.text, say: p.narration || p.text, pics: [serverPicture(p, g).img], pictogramId: serverPicture(p, g).pictogramId, glyph: p.glyph }));
+      return { id: s.id, title: s.title, cover: pages[0]?.pics[0] ?? null, pictogramId: pages[0]?.pictogramId, pages };
     }),
     ...STORIES.map((s) => ({
       id: s.id,
@@ -52,7 +52,7 @@ export default function Stories() {
               }}
               className={cx("press flex h-44 items-center gap-4 rounded-3xl border-3 border-ink p-4 text-start shadow-hard-sm", BG[i % 4])}
             >
-              {s.cover && <Pic src={s.cover} className="h-full w-36" />}
+              {s.cover && <Pic pictogramId={s.pictogramId} src={s.cover} className="h-full w-36" />}
               <span className="flex-1 text-2xl font-bold leading-relaxed">{s.title}</span>
             </button>
           ))}
@@ -72,7 +72,7 @@ export default function Stories() {
       {page ? (
         <>
           <div className={cx("flex min-h-0 flex-1 items-center justify-center gap-2 rounded-3xl p-5", BG[n % 4])}>
-            {page.pics.length ? page.pics.map((p) => <Pic key={p} src={p} className="h-full min-w-0 flex-1" />) : <span className="text-9xl">{page.glyph}</span>}
+            {page.pics.length ? page.pics.map((p) => <Pic key={p} pictogramId={page.pictogramId} src={p} className="h-full min-w-0 flex-1" />) : <span className="text-9xl">{page.glyph}</span>}
           </div>
           <button type="button" onClick={() => say(page.say)} className="flex min-h-24 shrink-0 items-center gap-4 text-start text-2xl font-bold leading-relaxed">
             <Icon name="sound" size={36} />

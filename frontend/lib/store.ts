@@ -23,7 +23,7 @@ export type Child = {
 };
 export type Draft = Partial<Omit<Child, "health">> & { health: Health; step: number; noAccount?: boolean; pin?: Pin };
 export type Pin = { salt: string; hash: string };
-export type Remote = { childId: string; boardId: string | null; tiles: Record<string, string> };
+export type Remote = { boards?: import("./api").Snapshot[]; childId: string; boardId: string | null; tiles: Record<string, string> };
 export type EventType = "tile_tap" | "sentence_spoken" | "sentence_cleared" | "board_opened" | "board_closed";
 export type AppEvent = { id: string; type: EventType; at: string; word?: string; text?: string; count?: number; synced?: boolean };
 export type CustomWord = { id: string; text: string; pic: string; glyph?: string; cls: WordClass };
@@ -50,11 +50,20 @@ export type AppState = {
   run: string | null;
   stories: RemoteStory[];
   exercises: RemoteExercise[];
+  pendingRounds: RoundProgress[];
 };
-export type RemotePage = { text: string; narration: string; label: string; glyph: string | null; audio_id?: string | null };
+export type RemotePage = { text: string; narration: string; label: string; glyph: string | null; audio_id?: string | null; pictogram_id?: string | null; image_path?: string | null };
 export type RemoteStory = { id: string; title: string; kind: "story" | "routine"; pages: RemotePage[] };
-export type RemoteChoice = { label: string; glyph: string | null };
-export type RemoteExercise = { id: string; instruction: string; target_word: string; correct_choice_index: number; choices: RemoteChoice[] };
+export type RemoteChoice = { label: string; glyph: string | null; pictogram_id?: string | null; image_path?: string | null };
+export type RoundProgress = {
+  childId: string;
+  session_id: string;
+  exercise_id: string | null;
+  correct_index: number;
+  choice_count: number;
+  picks: number[];
+};
+export type RemoteExercise = { id: string; audio_id?: string | null; instruction: string; target_word: string; correct_choice_index: number; choices: RemoteChoice[] };
 
 export const emptyHealth: Health = { conditions: [], conditionOther: "", difficulties: [], allergy: "" };
 const initial: AppState = {
@@ -77,6 +86,7 @@ const initial: AppState = {
   run: null,
   stories: [],
   exercises: [],
+  pendingRounds: [],
 };
 
 const KEY = "fahm.v1";

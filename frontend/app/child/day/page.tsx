@@ -7,18 +7,25 @@ import { Icon } from "@/components/icon";
 import { SAY } from "@/lib/copy";
 import { say } from "@/lib/speech";
 import { today, update, useApp } from "@/lib/store";
-import { word } from "@/lib/words";
+import { word, serverPicture } from "@/lib/words";
 
 export default function Day() {
-  const { child, routines, progress } = useApp();
+  const { child, routines: local, progress, stories } = useApp();
   const g = child!.gender;
+  const routines = [
+    ...local.map((r) => ({ ...r, icon: word(r.icon, g), steps: r.steps.map((id) => word(id, g)) })),
+    ...stories.filter((s) => s.kind === "routine" && s.pages.length).map((s) => {
+      const steps = s.pages.map((p, i) => ({ id: `${s.id}-${i}`, text: p.text, ...serverPicture(p, g) }));
+      return { id: s.id, title: s.title, icon: steps[0], steps };
+    }),
+  ];
   const [day] = useState(today);
   const [open, setOpen] = useState(() => (routines.length > 1 && new Date().getHours() >= 15 ? routines[1].id : routines[0]?.id));
   const routine = routines.find((r) => r.id === open) ?? routines[0];
   const done = progress.day === day ? (progress.done[routine?.id] ?? 0) : 0;
   const steps = routine?.steps ?? [];
-  const now = steps[done] ? word(steps[done], g) : null;
-  const after = steps[done + 1] ? word(steps[done + 1], g) : null;
+  const now = steps[done];
+  const after = steps[done + 1];
   useEffect(() => {
     if (now) void say(now.text);
     // Only when the step changes.
@@ -34,7 +41,7 @@ export default function Day() {
     <main className="mx-auto flex h-dvh max-w-2xl flex-col gap-4 px-5 pt-4 pb-6">
       <ChildBar>
         {routines.length > 1 && (
-          <div className="flex justify-end gap-2" role="tablist">
+          <div className="flex min-w-0 gap-2 overflow-x-auto" role="tablist">
             {routines.map((r) => (
               <button
                 key={r.id}
@@ -44,7 +51,7 @@ export default function Day() {
                 onClick={() => setOpen(r.id)}
                 className={cx("flex h-14 items-center gap-2 rounded-xl px-3 text-lg font-bold", r.id === routine.id && "bg-sun")}
               >
-                <Pic src={word(r.icon, g).img} size={36} />
+                <Pic pictogramId={r.icon.pictogramId} src={r.icon.img} size={36} />
                 {r.title}
               </button>
             ))}
@@ -61,7 +68,7 @@ export default function Day() {
             ))}
           </div>
           <button type="button" onClick={() => say(now.text)} className="flex min-h-0 flex-1 flex-col items-center rounded-3xl border-3 border-ink bg-white p-5">
-            <Pic src={now.img} className="min-h-0 w-full flex-1" />
+            <Pic pictogramId={now.pictogramId} src={now.img} className="min-h-0 w-full flex-1" />
             <span className="text-3xl font-bold leading-[1.8]">{now.text}</span>
           </button>
           <Btn icon="check" className="h-20 text-2xl" onClick={() => setDone(done + 1)}>
@@ -70,7 +77,7 @@ export default function Day() {
           <div className="flex h-16 items-center justify-center gap-3 text-lg font-semibold text-soft">
             {after && (
               <>
-                مبعد <Pic src={after.img} size={60} /> {after.text}
+                مبعد <Pic pictogramId={after.pictogramId} src={after.img} size={60} /> {after.text}
               </>
             )}
           </div>

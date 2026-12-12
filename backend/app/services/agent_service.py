@@ -4,16 +4,19 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager, suppress
 from datetime import UTC, datetime
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.types import Command
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
+from sqlalchemy import select, text
 
 from app.ai_engineering.context import Scope
 from app.ai_engineering.graphs.personalization import build
+from app.ai_engineering.pictures import generation_blocker
 from app.core.config import settings
+from app.core.exceptions import ConflictError
 from app.db.session import SessionLocal
 from app.models import AgentRun, CommunicationGoal, GoalStatus
 from app.models import AgentRunStatus as Status
@@ -25,11 +28,34 @@ log = logging.getLogger(__name__)
 
 
 def response(run):
-    return {"run_id": run.id, "status": run.status, "error": run.error, **(run.output or {})}
+    output = run.output or {}
+    unresolved = output.get("plan", {}).get("media_requirements")
+    return {
+        "run_id": run.id,
+        "status": run.status,
+        "error": run.error,
+        **output,
+        "media_blocker": generation_blocker() if unresolved else None,
+    }
 
 
 async def start(db, user, body):
     await require_child_role(db, user, body.child_id, EDIT_ROLES)
+    thread = uuid4()
+    if body.request_id:
+        thread = uuid5(body.child_id, f"{user.id}:{body.request_id}")
+        await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": thread.int >> 65})
+        existing = await db.scalar(
+            select(AgentRun).where(
+                AgentRun.thread_id == str(thread),
+                AgentRun.child_id == body.child_id,
+                AgentRun.triggered_by_user_id == user.id,
+            )
+        )
+        if existing:
+            if existing.input["goal"] != body.goal or existing.input["kind"] != body.kind:
+                raise ConflictError("Request ID already used for another objective")
+            return response(existing)
     goal = CommunicationGoal(
         child_id=body.child_id,
         title=body.goal[:200],
@@ -43,7 +69,7 @@ async def start(db, user, body):
         child_id=body.child_id,
         triggered_by_user_id=user.id,
         agent_name="personalization",
-        thread_id=str(uuid4()),
+        thread_id=str(thread),
         input={"goal": body.goal, "goal_id": str(goal.id), "kind": body.kind},
     )
     db.add(run)

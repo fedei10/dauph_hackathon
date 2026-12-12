@@ -85,8 +85,9 @@ LLM_PROVIDER=freellmapi FREELLMAPI_MODEL=gemini-2.5-flash uv run uvicorn app.mai
 LLM_PROVIDER=hybrid LLM_DYNAMIC_ROUTING_ENABLED=true FREELLMAPI_MODEL=auto uv run uvicorn app.main:app
 ```
 
-Direct Groq remains the default. The main model is `openai/gpt-oss-120b`. Supported
-Groq assignments are the two GPT-OSS models. Set `LLM_NODE_MODELS` and
+Direct Groq uses the configured `LLM_MODEL` for each node unless overridden.
+The default is `openai/gpt-oss-120b`. An explicit Groq model ID passes through unchanged.
+The `fast` alias resolves to `LLM_FAST_MODEL`. Set `LLM_NODE_MODELS` and
 `FREELLMAPI_NODE_MODELS` to JSON maps keyed by planner, retrieval, vocabulary,
 story, exercise, routine or report. For example, `{"retrieval":"gemini-3.5-flash-lite"}`
 overrides only tool selection on the gateway. Adaptive tutoring and slot, exercise,
@@ -147,6 +148,10 @@ pre-dispatch cooldown, or return to direct Groq after its cooldown within budget
 HTTP 429, 500, 502, 503, 504, temporary unavailability, connection errors and timeouts
 are recoverable. Authentication errors and invalid requests terminate the call.
 Malformed generated JSON and invalid tools use the graph's bounded repair path.
+Each step has up to `AGENT_MAX_REPAIR_ATTEMPTS` repairs, subject to the shared
+`AGENT_MODEL_CALL_LIMIT`. A revision extracts explicit page and choice counts and
+recognized choice labels, constrains the provider schema for that request and checks
+the resulting content again before presenting it for review.
 No inference retry calls a tool, saves a draft, synthesizes speech or publishes.
 The worker shares cooldowns across runs in one event loop. Other processes have
 separate budgets. Generation remains sequential given observed token pressure.
@@ -247,6 +252,83 @@ presenting. Enable hybrid only when a verified fallback is available. Keep an
 approved synthetic example for an offline demonstration. No tested route met
 the historical review rate in the ten-case comparison.
 
+## On-demand pictograms
+
+The existing personalization workflow resolves vocabulary and catalog symbols first.
+For missing images it calls the pinned Cloudflare FLUX.1 schnell route through
+FreeLLMAPI. A mismatched or missing model or provider fails closed. Configure the
+Cloudflare key in the gateway. Keep it out of the client and repository.
+
+### Run the prototype
+
+Run these commands in `backend/` against the configured PostgreSQL database
+and Supabase project. The existing PostgreSQL connection must support sessions
+for the graph checkpointer. Keep `SUPABASE_SECRET_KEY` on the server.
+
+```sh
+.venv/bin/python -m alembic upgrade head
+.venv/bin/python -m scripts.migrate_pictograms
+.venv/bin/python -m scripts.migrate_pictograms --apply
+```
+
+The dry run validates local files. Apply creates or checks the private
+`kelma-pictograms` bucket, uploads immutable objects, verifies the downloaded
+SHA-256, then records each object key in its own transaction. Rerunning skips
+migrated rows. Keep the original files. Legacy generated rows without provable
+ownership and review state are withheld. UUIDs and tile positions stay intact.
+
+Use `APP_ENV=hackathon` and `ALLOW_DEMO_SYMBOLS=true` for the prototype.
+Production defaults to strict validation and ignores the demo flag.
+Use `PICTOGRAM_STORAGE=supabase` for new files. The local mode supports
+isolated tests. The backend authorizes the signed-in Clerk user before
+serving images through `GET /api/v1/pictograms/{id}/image`. Private images
+are never part of general catalog search. Drafts are limited to the original
+child and run, approved images to the same child. Rejection or revision
+retires pending images.
+
+### Review and retry
+
+Send a stable optional UUID `request_id` on retries of `POST /api/v1/agents/plan`.
+Each batch draws at most `IMAGE_LIMIT` images (default 4). Missing labels
+stay in `media_requirements`. Post the current `draft_version` to
+`/api/v1/agents/runs/{id}/complete-media` and poll until review resumes.
+This preserves the plan, approval, stories, exercises and positions. Review
+the new version before approving. The UI offers **كمّل التصاور الناقصة**.
+
+Validated PNGs are staged in the server-only `MEDIA_ROOT/.pictogram-retry`
+directory until PostgreSQL commits. Keep that directory across retries.
+A per-request PostgreSQL lock serializes duplicate draws. After a timeout
+or rollback, a retry can verify an existing immutable object and commit
+the row without drawing again. A crash before staging can still require a
+new provider call. Share the same media root across workers.
+
+### Synthetic restart check
+
+Use the disposable local test database only. The suite rebuilds its schema.
+The opt-in demo uploads five synthetic shapes to the configured private
+bucket, starts two FastAPI processes in sequence, and compares approved
+UUIDs, board positions and downloaded hashes. The model, image responses,
+speech and Clerk signing key are synthetic. No provider credentials are
+needed for inference. For the optional component check, expose Playwright
+and esbuild to Node via `NODE_PATH` and use installed Chromium.
+
+```sh
+.venv/bin/python -m pytest -q
+DEMO_BROWSER=1 .venv/bin/python -m pytest -q -s tests/live_pictograms.py
+```
+
+### Historical checks before private storage, 12 December 2026
+
+| Check | Result |
+| --- | --- |
+| Gateway endpoint | `/v1/images/generations` exists. Its model list does not include image models. A pinned `@cf/black-forest-labs/flux-1-schnell` returns `502 no usable keys` until the Cloudflare key is added to the gateway. |
+| Cloudflare credentials, direct call | 200 in 1.9 s, a 151 KB JPEG from `flux-1-schnell` (synthetic prompt). |
+| End-to-end workflow, live (gateway `auto`, limit 1) | Goal "يطلب الماء بالكلام". Words resolved: `نحب` generated (Pollinations `sana`, 3.5 s), stored, and used in the exercise draft. 3 words reported in `media_requirements` (`limit`). The run reached `awaiting_approval`. The `images` metadata is on the Opik `validate` span. The watermarked test image was deleted afterwards. |
+| Unit tests | `tests/test_pictures.py`: image validation, the limit, a provider failure kept as unresolved, and reuse by a later workflow. Synthetic data, no provider calls. |
+| Regression suite | 107 passed (105 existing + 2 new). |
+
+
+
 ## Implementation map
 
 All paths below are relative to backend/.
@@ -255,7 +337,7 @@ All paths below are relative to backend/.
 | --- | --- |
 | Graph, validation and tools | app/ai_engineering/{factory,context,state,resources}.py and graphs/personalization.py |
 | Persistence and worker | app/services/{agent_service,learning_plan_service}.py, app/repositories/agent_repository.py, app/main.py |
-| Media | app/services/{speech_service,pictogram_service}.py, app/repositories/pictogram_repository.py, app/schemas/pictogram.py |
+| Media | app/ai_engineering/pictures.py, app/services/{speech_service,pictogram_service}.py, app/repositories/pictogram_repository.py, app/schemas/pictogram.py |
 | API and related supports | app/api/v1/router.py, app/api/v1/endpoints/{agents,pictograms,speech,support}.py, app/services/support.py |
 | Data model | app/models/{__init__,agent,audio,pictogram}.py and alembic/versions/0002_personalization.py |
 | Configuration | app/core/config.py, .env.example, .gitignore, pyproject.toml, uv.lock |

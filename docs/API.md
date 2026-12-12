@@ -256,6 +256,7 @@ an actor ID, a checkpoint thread ID, a tool list or a model override from the cl
 | POST /agents/runs/{run_id}/approve | Decision | 202 Run |
 | POST /agents/runs/{run_id}/reject | Decision | 202 Run |
 | POST /agents/runs/{run_id}/revise | Decision with feedback | 202 Run |
+| POST /agents/runs/{run_id}/complete-media | Decision | 202 Run, or 409 if unavailable |
 | GET /children/{child_id}/stories | pagination | 200 Page of Story |
 | GET /children/{child_id}/exercises | pagination | 200 Page of Exercise |
 | POST /speech/generate | `{"child_id":"<uuid>","text":"نحب ماء","voice":"ar-TN-ReemNeural"}` | 200 `{"audio_id":"<uuid>"}` |
@@ -266,7 +267,9 @@ Goal length is 1–1000. A Decision is `{"draft_version":1,"feedback":"Use two p
 Use the exact positive integer from review. Feedback is optional except for revisions
 (1–1000 characters). A new POST creates a separate goal. Poll the returned ID instead
 of resubmitting a goal. Decision conflicts and unresolved media return 409. Request
-revision after adding missing symbols. Speech accepts up to 2000 characters and an
+completion for the same draft version if the plan has unresolved symbols and
+`media_blocker` is null. When the field is `disabled` or `zero_limit`, explain the
+setting and offer revision or rejection. Speech accepts up to 2000 characters and an
 optional voice from /speech/voices. Azure unavailability returns 503. Send bearer auth
 on audio downloads too. Never expose the media directory as static files.
 
@@ -304,7 +307,15 @@ The default kind practice generates stories with kind story and/or matching exer
 | --- | --- |
 | GET /children/{child_id}/activity-report | Owner/caregiver only. Returns counts by event type, summary and optional next_goal. The configured LLM can select a focus and an available word. The server computes and renders the numbers. |
 | POST /children/{child_id}/suggestions | Any reader. Accepts sentence (up to 500 chars) and context (up to 120), both optional strings. Returns up to three visible board choices with label and vocabulary_id. No automatic speech, insertion or tile changes. |
+| POST /children/{child_id}/exercise-sessions | Owner, caregiver or therapist. Send cumulative round progress. Returns 200 with true, including duplicate or stale prefixes. |
 | GET /children/{child_id}/tutor | Owner/caregiver only. Returns attempts, completed, hints and nullable proposed_choices for up to 30 recent sessions. Set child preferences.tutor to {"min_choices":2,"max_choices":4} for proposals. Hints come from integer result.hints, completion from ended_at. Nothing is applied automatically. |
+
+Send a fresh session UUID for each round. For example, a miss then success on
+a built-in question sends `{"session_id":"<uuid>","exercise_id":null,"choice_count":2,"correct_index":1,"picks":[0,1]}`.
+For published rounds use the approved exercise UUID and original choice positions.
+The server checks the child and approved answer, rejects conflicting histories with
+409 and counts a round as complete only when the final pick is correct. The tutor
+uses aggregate history. Individual picks stay out of model prompts.
 
 These are activity summaries and practice proposals. They do not establish ability or clinical improvement.
 

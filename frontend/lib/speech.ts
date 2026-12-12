@@ -16,7 +16,11 @@ export const setSpeechToken = (t: GetToken) => {
 let current: HTMLAudioElement | null = null;
 let turn = 0;
 
-async function source(text: string, voice: string): Promise<string | null> {
+async function source(text: string, voice: string, audioId?: string | null): Promise<string | null> {
+  if (audioId && navigator.onLine) {
+    const recording = await api<Blob>(token, `/speech/${audioId}`).catch(() => null);
+    if (recording) return URL.createObjectURL(recording);
+  }
   if (files[text]) return `/audio/${voice}/${files[text]}.mp3`;
   const key = `${voice}:${text}`;
   const kept = await getFile("audio", key).catch(() => undefined);
@@ -65,12 +69,15 @@ export function hush() {
   if (typeof window !== "undefined" && "speechSynthesis" in window) speechSynthesis.cancel();
 }
 /** Says the parts one after the other. A new call stops the one before. */
-export async function say(parts: string | string[], voice = getApp().child?.voice ?? "reem") {
+export async function say(parts: string | string[], voice = getApp().child?.voice ?? "reem", audioId?: string | null) {
   hush();
   const mine = turn;
   for (const text of Array.isArray(parts) ? parts : [parts]) {
-    const url = await source(text, voice);
-    if (mine !== turn) return;
+    const url = await source(text, voice, audioId);
+    if (mine !== turn) {
+      if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
+      return;
+    }
     await (url ? play(url) : phoneVoice(text));
     if (mine !== turn) return;
   }

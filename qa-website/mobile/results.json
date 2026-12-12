@@ -1,0 +1,496 @@
+{
+  "log": [
+    {
+      "route": "/",
+      "status": 200,
+      "landed": "/",
+      "text": "فهم\n\nصوت لكلّ صغير، بالدارجة متاعنا\n\nيمسّ التصويرة، والتليفون يحكي في بلاصتو.\n\nنبداو\n\nللوالدين. 5 دقايق برك.",
+      "overflow": 0,
+      "broken": [],
+      "ms": 2373,
+      "shot": "welcome.png"
+    },
+    {
+      "route": "/child",
+      "status": 200,
+      "landed": "/child",
+      "text": "نحكي\nنهاري\nنلعب\nحكاياتي",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1498,
+      "shot": "child.png"
+    },
+    {
+      "route": "/child/day",
+      "status": 200,
+      "landed": "/child/day",
+      "text": "الصباح\nالليل\nناكل\nكمّلت\nمبعد\nنغسل سنّي",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1423,
+      "shot": "child-day.png"
+    },
+    {
+      "route": "/child/photos",
+      "status": 200,
+      "landed": "/child/photos",
+      "text": "",
+      "overflow": 0,
+      "broken": [],
+      "ms": 10242,
+      "shot": "child-photos.png"
+    },
+    {
+      "route": "/child/play",
+      "status": 200,
+      "landed": "/child/play",
+      "text": "وين «نرقد»؟",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1287,
+      "shot": "child-play.png"
+    },
+    {
+      "route": "/child/stories",
+      "status": 200,
+      "landed": "/child/stories",
+      "text": "نطلب المعاونة\nنغسل سنّي\nنمشي للطبيب",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1174,
+      "shot": "child-stories.png"
+    },
+    {
+      "route": "/child/talk",
+      "status": 200,
+      "landed": "/child/talk",
+      "text": "نحب\nما نحبش\nعاوني\nإيه\nلا\nزيد\nناكل\nنشرب\nنلعب\nالطواليت\nيوجعني\nيزّي\nأساسي\nماكلة\nلعب\nحالتي\nعالمي",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1264,
+      "shot": "child-talk.png"
+    },
+    {
+      "route": "/parent",
+      "status": 200,
+      "landed": "/parent",
+      "text": "نهار آدم\n\nقال زوز كلمات وجملة وحدة اليوم.\n\nنحب\nما نحبش\nفكرة اليوم\n\nمسّ إنت التصاور زادة. هو يتعلّم كي يشوفك.\n\nتقرير الجمعة\nارجع للوحة آ",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1803,
+      "shot": "parent.png"
+    },
+    {
+      "route": "/parent/board",
+      "status": 200,
+      "landed": "/parent/board",
+      "text": "اللوحة\nالكلمات الظاهرة\nالكلّ ظاهرين\nكلمات من عندي\nزيد أسامي وحاجات يحبّهم\nتصاور الدار\nصوّر الكوجينة وحطّ عليها الكلمات\nالنهار خطوة بخطو",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1029,
+      "shot": "parent-board.png"
+    },
+    {
+      "route": "/parent/board/mine",
+      "status": 200,
+      "landed": "/parent/board/mine",
+      "text": "كلمات من عندي\nزيد كلمة\nالكلمة\nأنا\nماما\nبابا\nميمتي\nجدّي\nخويا\nأختي\nببّي\nصاحبي\nالمعلمة\nالطبيب\nعسلامة\nعيشك\nإيه\nلا\nيزّي\nما فهمتش\nشنوة\nوين\nنح",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1176,
+      "shot": "parent-board-mine.png"
+    },
+    {
+      "route": "/parent/board/photos",
+      "status": 200,
+      "landed": "/parent/board/photos",
+      "text": "تصاور الدار\n\nصوّر بلاصة يعرفها، وحطّ الكلمات فوق الحاجات. التصاور تقعد في التليفون هذا.\n\nزيد تصويرة",
+      "overflow": 0,
+      "broken": [],
+      "ms": 922,
+      "shot": "parent-board-photos.png"
+    },
+    {
+      "route": "/parent/board/routines",
+      "status": 200,
+      "landed": "/parent/board/routines",
+      "text": "النهار خطوة بخطوة\nالصباح\nالليل\nنفيق\nنغسل وجهي\nنلبس حوايجي\nنفطر\nنمشي للمكتب\nزيد خطوة\nنعمل بيبي\nنغسل يدّي\nنغسل سنّي\nندوّش\nناكل\nنلعب\nنرسم\n",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1680,
+      "shot": "parent-board-routines.png"
+    },
+    {
+      "route": "/parent/board/words",
+      "status": 200,
+      "landed": "/parent/board/words",
+      "text": "الكلمات الظاهرة\n\nاضغط على كلمة باش تخبّيها. بلاصتها تقعد فارغة، باش الكلمات الأخرى ما يتحرّكوش.\n\nأساسي\nماكلة\nلعب\nحالتي\nعالمي\nنحب\nما نحب",
+      "overflow": 0,
+      "broken": [],
+      "ms": 3510,
+      "shot": "parent-board-words.png"
+    },
+    {
+      "route": "/parent/goals",
+      "status": 200,
+      "landed": "/parent/goals",
+      "text": "الأهداف\n\nقلّنا شنوة تحبّو تتعلّمو، ونحضّرولكم حكاية وتمارين على قياسكم. يلزم حساب وأنترنات.\n\nاعمل حساب\nعندي حساب",
+      "overflow": 0,
+      "broken": [],
+      "ms": 2765,
+      "shot": "parent-goals.png"
+    },
+    {
+      "route": "/parent/report",
+      "status": 200,
+      "landed": "/parent/report",
+      "text": "تقرير الجمعة\n\nقال آدم زوز كلمات في 7 أيّام، منهم زوز مختلفين.\n\nقدّاش من كلمة كل نهار\nالأحد\nالإثنين\nالثلاث\nالإربعاء\nالخميس\nالجمعة\n2\nالسب",
+      "overflow": 0,
+      "broken": [],
+      "ms": 7374,
+      "shot": "parent-report.png"
+    },
+    {
+      "route": "/parent/settings",
+      "status": 200,
+      "landed": "/parent/settings",
+      "text": "الإعدادات\nآدم\nالاسم، العمر، كيفاش يتواصل\nالصحّة والصعوبات\nتقعد في التليفون هذا\nالشاشة واللعب\n12 تصويرة\nالصوت\nصوت مرا\nالكود\nالحساب\nالمعل",
+      "overflow": 0,
+      "broken": [],
+      "ms": 2203,
+      "shot": "parent-settings.png"
+    },
+    {
+      "route": "/parent/settings/account",
+      "status": 200,
+      "landed": "/parent/settings/account",
+      "text": "الحساب\n\nالحساب يحفظ اسم صغيرك واستعمال اللوحة، ويحضّرلكم حكايات جديدة.\n\nاعمل حساب\nعندي حساب",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1354,
+      "shot": "parent-settings-account.png"
+    },
+    {
+      "route": "/parent/settings/child",
+      "status": 200,
+      "landed": "/parent/settings/child",
+      "text": "آدم\nالاسم\nولد\nبنيّة\nالعمر\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\nكيفاش يتكلّم توّا؟\nما يتكلّمش\nيقول كلمات قليلة\nيقول جمل قصار\nيتكلّم، أما صعيب باش",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1626,
+      "shot": "parent-settings-child.png"
+    },
+    {
+      "route": "/parent/settings/health",
+      "status": 200,
+      "landed": "/parent/settings/health",
+      "text": "الصحّة والصعوبات\n\nالأجوبة هاذي تقعد في التليفون هذا برك. ما نبعثوها لحتّى حد.\n\nالتوحّد\nتأخّر في الكلام\nصعوبة في النطق\nيعرف شنوة يحبّ يق",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1170,
+      "shot": "parent-settings-health.png"
+    },
+    {
+      "route": "/parent/settings/help",
+      "status": 200,
+      "landed": "/parent/settings/help",
+      "text": "المعاونة\nصغيري يضغط على كل شي. عادي؟\nاللوحة تخلّيه ما يتكلّمش؟\nقدّاش من وقت في النهار؟\nالصوت ما يخدمش\nتخدم بلا أنترنات؟\nفهم يعوّض الأخص",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1663,
+      "shot": "parent-settings-help.png"
+    },
+    {
+      "route": "/parent/settings/pin",
+      "status": 200,
+      "landed": "/parent/settings/pin",
+      "text": "كود جديد\n\nاكتب 4 أرقام\n\n1\n2\n3\n4\n5\n6\n7\n8\n9\n0",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1793,
+      "shot": "parent-settings-pin.png"
+    },
+    {
+      "route": "/parent/settings/privacy",
+      "status": 200,
+      "landed": "/parent/settings/privacy",
+      "text": "المعلومات متاعكم\nيقعدو في التليفون هذا\n\nأجوبة الصحّة، الحساسية، التصاور، والكود.\n\nيمشيو للسيرفر كان عندك حساب\n\nالاسم، عام الولادة، مستو",
+      "overflow": 0,
+      "broken": [],
+      "ms": 1283,
+      "shot": "parent-settings-privacy.png"
+    },
+    {
+      "route": "/parent/settings/screen",
+      "status": 200,
+      "landed": "/parent/settings/screen",
+      "text": "الشاشة واللعب\nقدّاش من تصويرة؟\n6 تصاور كبار\nللكلمات الأولى\n12 تصويرة\nللجمل الصغار. هذا اللي ننصحو بيه.\n24 تصويرة\nأحسن في التابلات\n\nكي ت",
+      "overflow": 0,
+      "broken": [],
+      "ms": 2491,
+      "shot": "parent-settings-screen.png"
+    },
+    {
+      "route": "/parent/settings/voice",
+      "status": 200,
+      "landed": "/parent/settings/voice",
+      "text": "الصوت\nصوت مرا\nاضغط باش تسمعو\nصوت راجل\nاضغط باش تسمعو",
+      "overflow": 0,
+      "broken": [],
+      "ms": 7558,
+      "shot": "parent-settings-voice.png"
+    },
+    {
+      "route": "/setup",
+      "status": 200,
+      "landed": "/setup",
+      "text": "حسابك\n\nباش تلقى كل شي كان تبدّل التليفون، وباش نحضّرو حكايات على قياس صغيرك.\n\nاعمل حساب\nعندي حساب\nمن بعد. نجرّب توّا.\n\nبلا حساب، اللوحة",
+      "overflow": 0,
+      "broken": [],
+      "ms": 5342,
+      "shot": "setup.png"
+    }
+  ],
+  "issues": [
+    {
+      "route": "/",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/child",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/child",
+      "type": "error",
+      "v": "Error: Route \"/child\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/child/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment out of instant-nav"
+    },
+    {
+      "route": "/child/day",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/child/day",
+      "type": "error",
+      "v": "Error: Route \"/child/day\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/child/day/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment out of ins"
+    },
+    {
+      "route": "/child/photos",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/child/photos",
+      "type": "error",
+      "v": "Error: Route \"/child/photos\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/child/photos/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment out "
+    },
+    {
+      "route": "/child/play",
+      "type": "error",
+      "v": "Error: Route \"/child/play\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/child/play/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment out of i"
+    },
+    {
+      "route": "/child/play",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/child/stories",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/child/stories",
+      "type": "error",
+      "v": "Error: Route \"/child/stories\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/child/stories/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment ou"
+    },
+    {
+      "route": "/child/talk",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/child/talk",
+      "type": "error",
+      "v": "Error: Route \"/child/talk\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/child/talk/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment out of i"
+    },
+    {
+      "route": "/parent",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent",
+      "type": "error",
+      "v": "Error: Route \"/parent\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment out of instant-n"
+    },
+    {
+      "route": "/parent/board",
+      "type": "error",
+      "v": "Error: Route \"/parent/board\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/board/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment out "
+    },
+    {
+      "route": "/parent/board",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/board/mine",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/board/photos",
+      "type": "error",
+      "v": "Error: Route \"/parent/board/mine\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/board/mine/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped se"
+    },
+    {
+      "route": "/parent/board/photos",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/board/photos",
+      "type": "error",
+      "v": "Error: Route \"/parent/board/photos\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/board/photos/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the droppe"
+    },
+    {
+      "route": "/parent/board/routines",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/board/words",
+      "type": "error",
+      "v": "Error: Route \"/parent/board/routines\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/board/routines/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dr"
+    },
+    {
+      "route": "/parent/board/words",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/board/words",
+      "type": "error",
+      "v": "Error: Route \"/parent/board/words\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/board/words/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped "
+    },
+    {
+      "route": "/parent/goals",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/goals",
+      "type": "error",
+      "v": "Error: Route \"/parent/goals\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/goals/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment out "
+    },
+    {
+      "route": "/parent/report",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/settings",
+      "type": "error",
+      "v": "Error: Route \"/parent/report\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/report/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segment ou"
+    },
+    {
+      "route": "/parent/settings",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/settings",
+      "type": "error",
+      "v": "Error: Route \"/parent/settings\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/settings/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dropped segmen"
+    },
+    {
+      "route": "/parent/settings/account",
+      "type": "error",
+      "v": "Error: Route \"/parent/settings/account\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/settings/account/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt th"
+    },
+    {
+      "route": "/parent/settings/account",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/settings/child",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/settings/child",
+      "type": "error",
+      "v": "Error: Route \"/parent/settings/child\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/settings/child/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dr"
+    },
+    {
+      "route": "/parent/settings/health",
+      "type": "error",
+      "v": "Error: Route \"/parent/settings/health\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/settings/health/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the "
+    },
+    {
+      "route": "/parent/settings/health",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/settings/help",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/settings/pin",
+      "type": "error",
+      "v": "Error: Route \"/parent/settings/help\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/settings/help/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the drop"
+    },
+    {
+      "route": "/parent/settings/pin",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/settings/pin",
+      "type": "error",
+      "v": "Error: Route \"/parent/settings/pin\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/settings/pin/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the droppe"
+    },
+    {
+      "route": "/parent/settings/privacy",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/settings/privacy",
+      "type": "error",
+      "v": "Error: Route \"/parent/settings/privacy\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/settings/privacy/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt th"
+    },
+    {
+      "route": "/parent/settings/screen",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/parent/settings/voice",
+      "type": "error",
+      "v": "Error: Route \"/parent/settings/screen\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/settings/screen/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the "
+    },
+    {
+      "route": "/parent/settings/voice",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    },
+    {
+      "route": "/setup",
+      "type": "error",
+      "v": "Error: Route \"/parent/settings/voice\": Could not validate that a segment in your UI has instant navigation.\n\nThis segment was dropped from rendering. Issues that would prevent instant navigation will go undetected.\n\nDropped segment:\n  app/parent/settings/voice/page.tsx\n\nWays to fix this:\n  - [render] Render the dropped segment\n  - [ignore] Set `export const instant = false` to opt the dr"
+    },
+    {
+      "route": "/setup",
+      "type": "warning",
+      "v": "Clerk: Clerk has been loaded with development keys. Development instances have strict usage limits and should not be used when deploying your application to production. Learn more: https://clerk.com/docs/deployments/overview"
+    }
+  ]
+}
