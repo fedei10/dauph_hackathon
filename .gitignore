@@ -59,3 +59,5 @@ qa-*/**/browser-*.json
 qa-*/**/*.log
 qa-*/**/*.jsonl
 qa-*/**/agent/
+qa-feedback/**
+qa-website/**

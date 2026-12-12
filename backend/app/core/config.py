@@ -51,7 +51,9 @@ class Settings(BaseSettings):
     TTS_TIMEOUT: float = Field(30, gt=0)
     TTS_CACHE_ENABLED: bool = True
     MEDIA_ROOT: Path = Path("./media")
-    # On-demand pictograms through FreeLLMAPI /v1/images/generations (Cloudflare Workers AI).
+    # On-demand pictograms: Cloudflare Workers AI called directly (not through FreeLLMAPI).
+    CLOUDFLARE_ACCOUNT_ID: str = ""
+    CLOUDFLARE_API_TOKEN: SecretStr = SecretStr("")
     IMAGE_GENERATION_ENABLED: bool = True
     IMAGE_MODEL: Literal["@cf/black-forest-labs/flux-1-schnell"] = "@cf/black-forest-labs/flux-1-schnell"
     IMAGE_LIMIT: int = Field(4, ge=0, le=8)  # per batch

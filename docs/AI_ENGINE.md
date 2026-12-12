@@ -255,9 +255,12 @@ the historical review rate in the ten-case comparison.
 ## On-demand pictograms
 
 The existing personalization workflow resolves vocabulary and catalog symbols first.
-For missing images it calls the pinned Cloudflare FLUX.1 schnell route through
-FreeLLMAPI. A mismatched or missing model or provider fails closed. Configure the
-Cloudflare key in the gateway. Keep it out of the client and repository.
+For missing images it calls Cloudflare Workers AI FLUX.1 schnell directly with
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from `backend/.env`, not through
+FreeLLMAPI. The gateway metered each image at a flat 1,000 neurons against a 9,000
+daily cap (about 9 images a day) while Cloudflare charged about 110. Missing
+credentials or an unexpected response fail closed. Keep the token out of the
+client and repository.
 
 ### Run the prototype
 

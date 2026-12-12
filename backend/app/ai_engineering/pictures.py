@@ -1,4 +1,4 @@
-"""On-demand AAC pictograms: FLUX.1 schnell (Cloudflare Workers AI) through the FreeLLMAPI gateway.
+"""On-demand AAC pictograms: FLUX.1 schnell (Cloudflare Workers AI) via the Cloudflare Workers AI REST API.
 
 Privacy: the image provider only receives a short English visual description written by the
 LLM from the word and its gloss, plus a fixed style. Never the child profile or preferences.
@@ -17,7 +17,7 @@ import httpx
 from PIL import Image
 from sqlalchemy import select, text
 
-from app.ai_engineering import factory, gateway
+from app.ai_engineering import factory
 from app.ai_engineering.context_controls import redact
 from app.ai_engineering.state import Output
 from app.core.config import settings
@@ -28,8 +28,10 @@ from app.services import pictogram_storage as storage
 
 DRAFT = "kelma-generated"
 STYLE = (
-    "Simple AAC pictogram for a child's communication board. One centered subject, "
-    "flat bright colors, thick black outlines, plain white background, no text, no letters. "
+    # ponytail: FLUX ignores "no text"; a positive "wordless ... nothing else" keeps captions out
+    "Wordless flat vector icon for a child's picture communication board: one centered subject "
+    "filling most of the frame, flat bright colors, thick black outlines, plain white background, "
+    "nothing else in the image. "
 )
 log = logging.getLogger(__name__)
 
@@ -80,23 +82,28 @@ async def describe(llm, words: dict[str, str]) -> dict[str, str]:
 
 
 async def draw(prompt: str) -> tuple[bytes, str, str]:
+    """Cloudflare Workers AI direct: account id + API token from .env, never sent to the client."""
+    if not settings.CLOUDFLARE_ACCOUNT_ID or not settings.CLOUDFLARE_API_TOKEN.get_secret_value():
+        raise ValueError("Cloudflare credentials are not configured")
+    url = (
+        "https://api.cloudflare.com/client/v4/accounts/"
+        f"{settings.CLOUDFLARE_ACCOUNT_ID}/ai/run/{settings.IMAGE_MODEL}"
+    )
     async with httpx.AsyncClient(timeout=settings.LLM_TIMEOUT, trust_env=False) as http:
         response = await http.post(
-            gateway.url() + "/images/generations",
-            headers={"Authorization": "Bearer " + settings.FREELLMAPI_API_KEY.get_secret_value()},
-            json={
-                "model": settings.IMAGE_MODEL,
-                "prompt": prompt[:2000],
-                "n": 1,
-                "fallback": False,
-            },
+            url,
+            headers={"Authorization": "Bearer " + settings.CLOUDFLARE_API_TOKEN.get_secret_value()},
+            json={"prompt": prompt[:2000], "steps": 4},
         )
         response.raise_for_status()
         body = response.json()
-    if body.get("provider") != "cloudflare" or body.get("model") != settings.IMAGE_MODEL:
-        raise ValueError("Unexpected image route")
-    data = base64.b64decode(body["data"][0]["b64_json"], validate=True)
-    return data, body["provider"], body["model"]
+    if not body.get("success") or not body.get("result", {}).get("image"):
+        raise ValueError("Unexpected Cloudflare image response")
+    return (
+        base64.b64decode(body["result"]["image"], validate=True),
+        "cloudflare",
+        settings.IMAGE_MODEL,
+    )
 
 
 def generated(label, child, rid):
@@ -177,7 +184,7 @@ async def persist(scope, rid, revision, label, english, description):
             alt_text=description[:255],
             keywords=list(dict.fromkeys([label[:64], english[:64]])),
             source=DRAFT,
-            license="Generated with FLUX.1 schnell (Cloudflare Workers AI) via FreeLLMAPI; pending caregiver review",
+            license="Generated with FLUX.1 schnell (Cloudflare Workers AI); pending caregiver review",
             manifest={
                 "generated": True,
                 "sha256": digest,
