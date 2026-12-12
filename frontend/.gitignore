@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# put there by scripts/copy-vision.mjs
+/public/assets/vision/vision_*
+/public/assets/vision/ort*
+/public/assets/vision/siglip*
