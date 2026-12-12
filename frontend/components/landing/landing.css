@@ -1,0 +1,63 @@
+/* Movements of the landing page. app/globals.css turns all of them off when the phone asks for less movement. */
+.land {
+  --spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+  --soft: cubic-bezier(0.2, 0.8, 0.3, 1);
+  /* The hero's fennec hides behind the left edge in Derja, the right one in French and English. */
+  --away: -1;
+}
+.land-ltr { --away: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.land) { scroll-behavior: smooth; }
+}
+
+/* First screen */
+.land-in { animation: land-in 0.6s var(--soft) calc(var(--i, 0) * 90ms) backwards; }
+.land-enter { animation: land-enter 0.9s var(--spring) 0.35s backwards; }
+@keyframes land-in { from { opacity: 0; translate: 0 28px; } }
+@keyframes land-enter { from { translate: calc(var(--away) * 100%) 0; rotate: calc(var(--away) * 25deg); } }
+
+/* Comes in on scroll. Only elements marked by motion.tsx are ever hidden. */
+[data-rise] { transition: opacity 0.5s var(--soft), translate 0.6s var(--spring); transition-delay: calc(var(--i, 0) * 90ms); }
+[data-rise][data-state="out"] { opacity: 0; translate: 0 36px; }
+
+/* The fennec that hides and comes back */
+.land-up { transition: translate 0.65s var(--spring), rotate 0.65s var(--spring); transform-origin: 50% 100%; }
+.land-side { transition: translate 0.6s var(--soft), rotate 0.6s var(--soft); }
+[data-peek][data-state="out"] .land-up { translate: 0 105%; rotate: -10deg; transition: translate 0.35s ease-in, rotate 0.35s ease-in; }
+[data-peek][data-state="out"] .land-side { translate: calc(var(--away) * 105%) 0; rotate: calc(var(--away) * 20deg); }
+
+/* Words: they pop in on the board, and lift while they are said */
+.land-pop { animation: land-pop 0.32s var(--spring) backwards; }
+@keyframes land-pop { from { opacity: 0; scale: 0.75; } }
+.land-tile { transition: background-color 0.15s, translate 0.25s var(--spring), scale 0.25s var(--spring); }
+.land-said { translate: 0 -5px; scale: 1.06; }
+.land-loud svg { animation: land-loud 0.45s ease-in-out infinite alternate; }
+@keyframes land-loud { to { scale: 1.15; } }
+
+/* Camera: the cup comes into view, then the phone recognises it */
+[data-play] .land-cup { transition: translate 0.8s var(--spring), rotate 0.8s var(--spring); transition-delay: 0.3s; }
+[data-play] .land-check { transition: scale 0.4s var(--spring); transition-delay: 1.15s; }
+[data-play][data-state="out"] .land-cup { translate: 0 60%; rotate: -14deg; }
+[data-play][data-state="out"] .land-check { scale: 0; }
+.land-show [data-play] { overflow: hidden; transition: background-color 0.3s 1.1s; }
+.land-show [data-play][data-state="out"] { background-color: var(--color-sky-soft); }
+
+/* AI: goal, then the words, then the parent's choice */
+.land-step { transition: opacity 0.35s, scale 0.45s var(--spring); transition-delay: calc(0.25s + var(--i, 0) * 0.18s); }
+[data-play][data-state="out"] .land-step { opacity: 0; scale: 0.85; }
+
+/* Small answers to the mouse */
+@media (hover: hover) {
+  .land-door img, .land-logo img { transition: rotate 0.35s var(--spring), scale 0.35s var(--spring); }
+  .land-door:hover img { rotate: -4deg; scale: 1.06; }
+  .land-logo:hover img:first-child { rotate: -8deg; }
+  .land .press { transition: translate 120ms, box-shadow 120ms; }
+  .land .press:hover:not(:disabled, :active) { translate: -2px -2px; box-shadow: 6px 6px 0 var(--color-ink); }
+}
+
+/* Answers unfold where the browser can, and simply open elsewhere */
+@supports (interpolate-size: allow-keywords) {
+  .land-fold { interpolate-size: allow-keywords; }
+  .land-fold::details-content { height: 0; overflow: clip; transition: height 0.3s var(--soft), content-visibility 0.3s allow-discrete; }
+  .land-fold[open]::details-content { height: auto; }
+}
