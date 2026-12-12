@@ -1,0 +1,284 @@
+[
+  {
+    "id": "kelma",
+    "name": "Kelma (corrected)",
+    "status": "recommended",
+    "base": {
+      "background": "#FBF3E8",
+      "surface": "#FFFFFF",
+      "ink": "#12202F",
+      "primary": "#0F4C81"
+    },
+    "tileInk": "#12202F",
+    "word": {
+      "people": "#FBE576",
+      "actions": "#D3EFBF",
+      "describing": "#AAE0FB",
+      "things": "#F49048",
+      "social": "#EBB1BF",
+      "feelings": "#B69CEA"
+    },
+    "lowestTileContrast": 7.0
+  },
+  {
+    "id": "kelma-quiet",
+    "name": "Kelma quiet",
+    "status": "recommended mode",
+    "base": {
+      "background": "#F2EDE4",
+      "surface": "#FAF7F1",
+      "ink": "#12202F",
+      "primary": "#2F5570"
+    },
+    "tileInk": "#12202F",
+    "word": {
+      "people": "#E8E1BA",
+      "actions": "#85B39B",
+      "describing": "#BDD0E9",
+      "things": "#D49E6E",
+      "social": "#EBC4C9",
+      "feelings": "#B0A1DC"
+    },
+    "lowestTileContrast": 7.0
+  },
+  {
+    "id": "kelma-strong",
+    "name": "Kelma strong",
+    "status": "recommended mode",
+    "base": {
+      "background": "#FFFFFF",
+      "surface": "#FFFFFF",
+      "ink": "#000000",
+      "primary": "#0A3A78"
+    },
+    "tileInk": "#000000",
+    "word": {
+      "people": "#FFE33A",
+      "actions": "#3BB46E",
+      "describing": "#9ADDFE",
+      "things": "#FF6207",
+      "social": "#F98DB5",
+      "feelings": "#AE7FEE"
+    },
+    "lowestTileContrast": 7.0
+  },
+  {
+    "id": "kelma-night",
+    "name": "Kelma night",
+    "status": "recommended mode",
+    "base": {
+      "background": "#0E1318",
+      "surface": "#1B222B",
+      "ink": "#FFF4D6",
+      "primary": "#1E5890"
+    },
+    "tileInk": "#12202F",
+    "word": {
+      "people": "#FBE576",
+      "actions": "#D3EFBF",
+      "describing": "#AAE0FB",
+      "things": "#F49048",
+      "social": "#EBB1BF",
+      "feelings": "#B69CEA"
+    },
+    "lowestTileContrast": 7.0
+  },
+  {
+    "id": "sage",
+    "name": "Sage & Clay",
+    "status": "shortlist",
+    "base": {
+      "background": "#F1ECDF",
+      "surface": "#FAF7F0",
+      "ink": "#2A2620",
+      "primary": "#3E6B4C",
+      "success": "#3E6B4C"
+    },
+    "tileInk": "#2A2620",
+    "word": {
+      "people": "#E9D49A",
+      "actions": "#C4DDB2",
+      "describing": "#C3D9E6",
+      "things": "#DDAC88",
+      "social": "#E7C2C2",
+      "feelings": "#CDBEDF"
+    },
+    "lowestTileContrast": 7.3
+  },
+  {
+    "id": "jasmine",
+    "name": "Jasmine & Olive",
+    "status": "shortlist",
+    "base": {
+      "background": "#F6EFDF",
+      "surface": "#FFFBF2",
+      "ink": "#24211C",
+      "primary": "#1D5C8F",
+      "success": "#3F6A28"
+    },
+    "tileInk": "#24211C",
+    "word": {
+      "people": "#F1D184",
+      "actions": "#CFE8B4",
+      "describing": "#C2E0F7",
+      "things": "#EFA877",
+      "social": "#F2BCCB",
+      "feelings": "#C5ADE6"
+    },
+    "lowestTileContrast": 8.0
+  },
+  {
+    "id": "sea",
+    "name": "Sea & Sand",
+    "status": "shortlist",
+    "base": {
+      "background": "#FBF3E8",
+      "surface": "#FFFFFF",
+      "ink": "#14283D",
+      "primary": "#1565A8",
+      "success": "#2D6A3E"
+    },
+    "tileInk": "#14283D",
+    "word": {
+      "people": "#F4D27A",
+      "actions": "#BFE3B5",
+      "describing": "#A9D4F5",
+      "things": "#F3AE82",
+      "social": "#F4B9CC",
+      "feelings": "#BFAAF0"
+    },
+    "lowestTileContrast": 7.2
+  },
+  {
+    "id": "playroom",
+    "name": "Playroom",
+    "status": "shortlist",
+    "base": {
+      "background": "#FAF5EE",
+      "surface": "#FFFFFF",
+      "ink": "#1F2933",
+      "primary": "#2BB39B",
+      "success": "#2BB39B"
+    },
+    "tileInk": "#1F2933",
+    "word": {
+      "people": "#FBB92A",
+      "actions": "#2BB39B",
+      "describing": "#82B3E1",
+      "things": "#EB5E5A",
+      "social": "#F5B5CC",
+      "feelings": "#C9B6E8"
+    },
+    "lowestTileContrast": 4.4
+  },
+  {
+    "id": "night",
+    "name": "Night Contrast",
+    "status": "per-child mode",
+    "base": {
+      "background": "#14171C",
+      "surface": "#20252D",
+      "ink": "#FFF4D6",
+      "primary": "#FFD23F",
+      "success": "#7BE495"
+    },
+    "tileInk": "#14171C",
+    "word": {
+      "people": "#FFD23F",
+      "actions": "#7BE495",
+      "describing": "#5FB0FF",
+      "things": "#FF9F5A",
+      "social": "#FF8FB8",
+      "feelings": "#E0C2FF"
+    },
+    "lowestTileContrast": 7.8
+  },
+  {
+    "id": "clear",
+    "name": "Clear Sight",
+    "status": "per-child mode",
+    "base": {
+      "background": "#FFF8E6",
+      "surface": "#FFFFFF",
+      "ink": "#000000",
+      "primary": "#0B4F9C",
+      "success": "#145C25"
+    },
+    "tileInk": "#000000",
+    "word": {
+      "people": "#FFCB1F",
+      "actions": "#46C267",
+      "describing": "#78BEF7",
+      "things": "#FF8A2B",
+      "social": "#FF7FA8",
+      "feelings": "#AE84F6"
+    },
+    "lowestTileContrast": 7.4
+  },
+  {
+    "id": "quiet",
+    "name": "Quiet",
+    "status": "per-child mode",
+    "base": {
+      "background": "#EFEAE0",
+      "surface": "#F8F5EE",
+      "ink": "#2B2F33",
+      "primary": "#3D6B6A",
+      "success": "#4A6B3C"
+    },
+    "tileInk": "#2B2F33",
+    "word": {
+      "people": "#EDE0BC",
+      "actions": "#DDEBCF",
+      "describing": "#D8E6F2",
+      "things": "#E8C6AE",
+      "social": "#EBD5DA",
+      "feelings": "#D3C4E5"
+    },
+    "lowestTileContrast": 8.2
+  },
+  {
+    "id": "peach",
+    "name": "Peach & Navy",
+    "status": "not shortlisted",
+    "base": {
+      "background": "#FCE9DA",
+      "surface": "#FFF7F0",
+      "ink": "#1B2A4A",
+      "primary": "#1B2A4A",
+      "success": "#2F6B45"
+    },
+    "tileInk": "#1B2A4A",
+    "word": {
+      "people": "#F6D77E",
+      "actions": "#CFE6B0",
+      "describing": "#BFDDF6",
+      "things": "#F2A579",
+      "social": "#F4BCD0",
+      "feelings": "#C9B2EA"
+    },
+    "lowestTileContrast": 7.0
+  },
+  {
+    "id": "nineties",
+    "name": "90's Kid",
+    "status": "not shortlisted",
+    "base": {
+      "background": "#FFFBEA",
+      "surface": "#FFFFFF",
+      "ink": "#1A1023",
+      "primary": "#6E0089",
+      "success": "#8EE000"
+    },
+    "tileInk": "#1A1023",
+    "word": {
+      "people": "#FAF700",
+      "actions": "#8EE000",
+      "describing": "#1EA3C2",
+      "things": "#00B38A",
+      "social": "#F2068A",
+      "feelings": "#D9A6E8"
+    },
+    "lowestTileContrast": 4.5
+  }
+]

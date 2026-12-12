@@ -1,0 +1,192 @@
+/* Kelma palettes. Import this file, then set data-palette="kelma" on <html>. See palettes.json for names and status. */
+:root,
+[data-palette="kelma"] {
+  --kelma-background: #FBF3E8;
+  --kelma-surface: #FFFFFF;
+  --kelma-ink: #12202F;
+  --kelma-primary: #0F4C81;
+  --kelma-tile-ink: #12202F;
+  --kelma-word-people: #FBE576;
+  --kelma-word-actions: #D3EFBF;
+  --kelma-word-describing: #AAE0FB;
+  --kelma-word-things: #F49048;
+  --kelma-word-social: #EBB1BF;
+  --kelma-word-feelings: #B69CEA;
+}
+
+[data-palette="kelma-quiet"] {
+  --kelma-background: #F2EDE4;
+  --kelma-surface: #FAF7F1;
+  --kelma-ink: #12202F;
+  --kelma-primary: #2F5570;
+  --kelma-tile-ink: #12202F;
+  --kelma-word-people: #E8E1BA;
+  --kelma-word-actions: #85B39B;
+  --kelma-word-describing: #BDD0E9;
+  --kelma-word-things: #D49E6E;
+  --kelma-word-social: #EBC4C9;
+  --kelma-word-feelings: #B0A1DC;
+}
+
+[data-palette="kelma-strong"] {
+  --kelma-background: #FFFFFF;
+  --kelma-surface: #FFFFFF;
+  --kelma-ink: #000000;
+  --kelma-primary: #0A3A78;
+  --kelma-tile-ink: #000000;
+  --kelma-word-people: #FFE33A;
+  --kelma-word-actions: #3BB46E;
+  --kelma-word-describing: #9ADDFE;
+  --kelma-word-things: #FF6207;
+  --kelma-word-social: #F98DB5;
+  --kelma-word-feelings: #AE7FEE;
+}
+
+[data-palette="kelma-night"] {
+  --kelma-background: #0E1318;
+  --kelma-surface: #1B222B;
+  --kelma-ink: #FFF4D6;
+  --kelma-primary: #1E5890;
+  --kelma-tile-ink: #12202F;
+  --kelma-word-people: #FBE576;
+  --kelma-word-actions: #D3EFBF;
+  --kelma-word-describing: #AAE0FB;
+  --kelma-word-things: #F49048;
+  --kelma-word-social: #EBB1BF;
+  --kelma-word-feelings: #B69CEA;
+}
+
+[data-palette="sage"] {
+  --kelma-background: #F1ECDF;
+  --kelma-surface: #FAF7F0;
+  --kelma-ink: #2A2620;
+  --kelma-primary: #3E6B4C;
+  --kelma-success: #3E6B4C;
+  --kelma-tile-ink: #2A2620;
+  --kelma-word-people: #E9D49A;
+  --kelma-word-actions: #C4DDB2;
+  --kelma-word-describing: #C3D9E6;
+  --kelma-word-things: #DDAC88;
+  --kelma-word-social: #E7C2C2;
+  --kelma-word-feelings: #CDBEDF;
+}
+
+[data-palette="jasmine"] {
+  --kelma-background: #F6EFDF;
+  --kelma-surface: #FFFBF2;
+  --kelma-ink: #24211C;
+  --kelma-primary: #1D5C8F;
+  --kelma-success: #3F6A28;
+  --kelma-tile-ink: #24211C;
+  --kelma-word-people: #F1D184;
+  --kelma-word-actions: #CFE8B4;
+  --kelma-word-describing: #C2E0F7;
+  --kelma-word-things: #EFA877;
+  --kelma-word-social: #F2BCCB;
+  --kelma-word-feelings: #C5ADE6;
+}
+
+[data-palette="sea"] {
+  --kelma-background: #FBF3E8;
+  --kelma-surface: #FFFFFF;
+  --kelma-ink: #14283D;
+  --kelma-primary: #1565A8;
+  --kelma-success: #2D6A3E;
+  --kelma-tile-ink: #14283D;
+  --kelma-word-people: #F4D27A;
+  --kelma-word-actions: #BFE3B5;
+  --kelma-word-describing: #A9D4F5;
+  --kelma-word-things: #F3AE82;
+  --kelma-word-social: #F4B9CC;
+  --kelma-word-feelings: #BFAAF0;
+}
+
+[data-palette="playroom"] {
+  --kelma-background: #FAF5EE;
+  --kelma-surface: #FFFFFF;
+  --kelma-ink: #1F2933;
+  --kelma-primary: #2BB39B;
+  --kelma-success: #2BB39B;
+  --kelma-tile-ink: #1F2933;
+  --kelma-word-people: #FBB92A;
+  --kelma-word-actions: #2BB39B;
+  --kelma-word-describing: #82B3E1;
+  --kelma-word-things: #EB5E5A;
+  --kelma-word-social: #F5B5CC;
+  --kelma-word-feelings: #C9B6E8;
+}
+
+[data-palette="night"] {
+  --kelma-background: #14171C;
+  --kelma-surface: #20252D;
+  --kelma-ink: #FFF4D6;
+  --kelma-primary: #FFD23F;
+  --kelma-success: #7BE495;
+  --kelma-tile-ink: #14171C;
+  --kelma-word-people: #FFD23F;
+  --kelma-word-actions: #7BE495;
+  --kelma-word-describing: #5FB0FF;
+  --kelma-word-things: #FF9F5A;
+  --kelma-word-social: #FF8FB8;
+  --kelma-word-feelings: #E0C2FF;
+}
+
+[data-palette="clear"] {
+  --kelma-background: #FFF8E6;
+  --kelma-surface: #FFFFFF;
+  --kelma-ink: #000000;
+  --kelma-primary: #0B4F9C;
+  --kelma-success: #145C25;
+  --kelma-tile-ink: #000000;
+  --kelma-word-people: #FFCB1F;
+  --kelma-word-actions: #46C267;
+  --kelma-word-describing: #78BEF7;
+  --kelma-word-things: #FF8A2B;
+  --kelma-word-social: #FF7FA8;
+  --kelma-word-feelings: #AE84F6;
+}
+
+[data-palette="quiet"] {
+  --kelma-background: #EFEAE0;
+  --kelma-surface: #F8F5EE;
+  --kelma-ink: #2B2F33;
+  --kelma-primary: #3D6B6A;
+  --kelma-success: #4A6B3C;
+  --kelma-tile-ink: #2B2F33;
+  --kelma-word-people: #EDE0BC;
+  --kelma-word-actions: #DDEBCF;
+  --kelma-word-describing: #D8E6F2;
+  --kelma-word-things: #E8C6AE;
+  --kelma-word-social: #EBD5DA;
+  --kelma-word-feelings: #D3C4E5;
+}
+
+[data-palette="peach"] {
+  --kelma-background: #FCE9DA;
+  --kelma-surface: #FFF7F0;
+  --kelma-ink: #1B2A4A;
+  --kelma-primary: #1B2A4A;
+  --kelma-success: #2F6B45;
+  --kelma-tile-ink: #1B2A4A;
+  --kelma-word-people: #F6D77E;
+  --kelma-word-actions: #CFE6B0;
+  --kelma-word-describing: #BFDDF6;
+  --kelma-word-things: #F2A579;
+  --kelma-word-social: #F4BCD0;
+  --kelma-word-feelings: #C9B2EA;
+}
+
+[data-palette="nineties"] {
+  --kelma-background: #FFFBEA;
+  --kelma-surface: #FFFFFF;
+  --kelma-ink: #1A1023;
+  --kelma-primary: #6E0089;
+  --kelma-success: #8EE000;
+  --kelma-tile-ink: #1A1023;
+  --kelma-word-people: #FAF700;
+  --kelma-word-actions: #8EE000;
+  --kelma-word-describing: #1EA3C2;
+  --kelma-word-things: #00B38A;
+  --kelma-word-social: #F2068A;
+  --kelma-word-feelings: #D9A6E8;
+}
