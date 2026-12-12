@@ -35,10 +35,16 @@ class Settings(BaseSettings):
     LLM_MAX_RETRIES: int = Field(2, ge=0, le=5)
     AGENT_MAX_ITERATIONS: int = Field(10, ge=1, le=30)
     AGENT_MAX_REPAIR_ATTEMPTS: int = Field(2, ge=0, le=5)
-    OPIK_API_KEY: SecretStr = SecretStr("")
-    OPIK_WORKSPACE: str = ""
-    OPIK_PROJECT_NAME: str = "kelma"
-    OPIK_TRACK_DISABLE: bool = False
+    LANGSMITH_API_KEY: SecretStr = SecretStr("")
+    LANGSMITH_PROJECT: str = "kelma"
+    LANGSMITH_ENDPOINT: str = ""
+    LANGSMITH_WORKSPACE_ID: str = ""
+    LANGSMITH_TRACING: bool = True
+    # OpenTelemetry export to Grafana LGTM (backend/Grafana/docker-compose.yml).
+    OTEL_ENABLED: bool = True
+    OTEL_SERVICE_NAME: str = "kelma-api"
+    OTEL_EXPORTER_OTLP_ENDPOINT: str = "http://localhost:4318"
+    OTEL_TRACES_SAMPLER_ARG: float = 1.0
     TTS_PROVIDER: Literal["azure"] = "azure"
     AZURE_SPEECH_KEY: SecretStr = SecretStr("")
     AZURE_SPEECH_REGION: str = Field("", pattern="^[a-z0-9-]*$")

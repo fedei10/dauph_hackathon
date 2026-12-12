@@ -409,10 +409,9 @@ def test_profile_provisioning(wire):
     assert len(profiles) == len(wire.registry.profiles) == 5
 
 
-def test_opik_node_enrichment(monkeypatch):
+def test_langsmith_node_enrichment(monkeypatch):
     attached = {}
-    span = SimpleNamespace(update=lambda metadata: attached.update(metadata))
-    cb = SimpleNamespace(get_current_span_data_for_run=lambda rid: span)
+    cb = SimpleNamespace(annotate=lambda rid, key, event: attached.update({key: event}))
     manager = SimpleNamespace(parent_run_id="node", handlers=[cb])
     monkeypatch.setattr(
         factory,

@@ -248,6 +248,14 @@ async def fill(llm, rid, s, labels, *, scope):
                 )
             except Exception as e:  # noqa: BLE001 - retain the rest of the draft
                 event["error"] = type(e).__name__
+                if isinstance(e, httpx.HTTPStatusError):
+                    event["status"] = e.response.status_code
+                log.warning(
+                    "Pictogram generation failed run=%s error=%s status=%s",
+                    rid,
+                    event["error"],
+                    event.get("status"),
+                )
             event["seconds"] = round(time.monotonic() - start, 2)
             events.append(event)
     if events:

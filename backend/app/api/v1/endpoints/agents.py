@@ -136,6 +136,7 @@ class Issue(BaseModel):
 
 
 class Run(BaseModel):
+    needs_revision: bool = False
     media_blocker: Literal["disabled", "zero_limit"] | None = None
     memory_cache_hits: int = 0
     issues: list[Issue] = Field(default_factory=list)

@@ -165,6 +165,14 @@ function Review({ run, busy, note, onDecide }: { run: Run; busy: boolean; note: 
   const [feedback, setFeedback] = useState<string | null>(null);
   const plan = run.plan!;
   const g = child!.gender;
+  if (run.needs_revision) return (
+    <>
+      <Note tone="coral">الخطّة هاذي ما تجاوبش على طلبك. نعاودو نحضّروها بنفس الهدف ونزيدو الكلمات والتصاور الناقصة.</Note>
+      {note}
+      <Btn disabled={busy} onClick={() => onDecide("revise", "حافظ على نفس الهدف وزيد الكلمات الناقصة مع تصاورها وحكاية قصيرة.")}>عاود حضّر الخطّة</Btn>
+      <Btn tone="plain" disabled={busy} onClick={() => onDecide("reject")}>ما نحبّهاش</Btn>
+    </>
+  );
   return (
     <>
       <p className="text-lg leading-relaxed">اقرا كل شي قبل ما توافق. تنجّم تبدّل ولا ترفض.</p>

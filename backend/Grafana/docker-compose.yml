@@ -1,0 +1,32 @@
+# Grafana LGTM all-in-one: Grafana + Tempo + Loki + Mimir + Alloy (OTel collector).
+# Docs: https://grafana.com/docs/opentelemetry/get-started/lgtm-docker/
+#
+#   Grafana UI   http://localhost:3030   (admin / admin)
+#   OTLP gRPC    localhost:4317
+#   OTLP HTTP    localhost:4318          <- point OTEL_EXPORTER_OTLP_ENDPOINT here
+#   Alloy UI     http://localhost:12345  (debug only)
+#
+# Data persists in the `lgtm-data` volume. Wipe with:
+#   docker compose -f backend/Grafana/docker-compose.yml down -v
+
+services:
+  lgtm:
+    image: grafana/otel-lgtm:latest
+    container_name: kelma-lgtm
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3030:3000"   # Grafana (3000 is the Next.js dev server)
+      - "127.0.0.1:4317:4317"   # OTLP gRPC
+      - "127.0.0.1:4318:4318"   # OTLP HTTP
+      - "127.0.0.1:12345:12345" # Alloy UI (debug)
+    volumes:
+      - lgtm-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:3000/api/health || exit 1"]  # image has no wget
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  lgtm-data:

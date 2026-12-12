@@ -1,6 +1,7 @@
 "use client";
 /** Calls to the FastAPI backend (docs/API.md). Every answer is {code, message, data}. */
 import type { RemoteExercise, RemoteStory } from "./store";
+import { newTraceparent, reportApiError, setLastTraceparent } from "./telemetry-client";
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
 export type GetToken = () => Promise<string | null>;
@@ -12,11 +13,17 @@ export class ApiError extends Error {
 export async function api<T>(getToken: GetToken, path: string, init?: { method?: string; body?: unknown }): Promise<T> {
   const token = await getToken();
   if (!token) throw new ApiError(401, "signed out");
+  const traceparent = newTraceparent();
+  setLastTraceparent(traceparent);
   let r: Response;
   try {
     r = await fetch(API + path, {
       method: init?.method ?? (init?.body ? "POST" : "GET"),
-      headers: { Authorization: `Bearer ${token}`, ...(init?.body ? { "Content-Type": "application/json" } : {}) },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        traceparent,
+        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+      },
       body: init?.body ? JSON.stringify(init.body) : undefined,
       signal: AbortSignal.timeout(30_000),
     });
@@ -25,7 +32,10 @@ export async function api<T>(getToken: GetToken, path: string, init?: { method?:
   }
   if (r.ok && /^(audio|image)\//.test(r.headers.get("content-type") ?? "")) return (await r.blob()) as T;
   const json = await r.json().catch(() => null);
-  if (!r.ok) throw new ApiError(r.status, json?.message ?? r.statusText);
+  if (!r.ok) {
+    if (r.status >= 500) reportApiError({ path, status: r.status, message: json?.message ?? r.statusText });
+    throw new ApiError(r.status, json?.message ?? r.statusText);
+  }
   return json.data as T;
 }
 
@@ -49,6 +59,7 @@ export type Run = {
   status: RunStatus;
   error: string | null;
   draft_version: number | null;
+  needs_revision?: boolean;
   media_blocker?: "disabled" | "zero_limit" | null;
   plan: null | {
     objective: string;

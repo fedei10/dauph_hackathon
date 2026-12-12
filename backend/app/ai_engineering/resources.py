@@ -85,12 +85,46 @@ def revision_requirements(feedback: str, known: set[str]) -> dict:
     return requirements
 
 
+def goal_requirements(goal, feedback, known, kind):
+    required = revision_requirements(feedback or "", known)
+    if kind == "routine" or "only_target" in required:
+        return required
+    # A short, first-person location statement is itself the message to teach.
+    # Keep the place even when it is missing from the child's catalog.
+    match = re.fullmatch(
+        r"(?:أنا|انا|آنا|إني|اني|راني|أنايا)\s+(?:في|فـ?)\s+([ء-ي]+(?:\s+[ء-ي]+){0,2})[.!؟]?",
+        goal.strip(),
+    )
+    if match:
+        place = match[1]
+        if place not in known and place.removeprefix("ال") in known:
+            place = place.removeprefix("ال")
+        required.update(only_target=place, location_statement=True)
+        required.setdefault("story_pages", 2)
+    return required
+
+
+def unrelated_draft(plan):
+    """Catch refusals disguised as a schema-valid plan, including pending older drafts."""
+    return bool(
+        re.search(
+            r"\b(?:cannot|can't|unable to|could not|not possible to)\s+(?:generate|create|provide|fulfill|support|satisfy)"
+            r"|\bplease provide (?:a |another |a different )?goal\b"
+            r"|(?:لا يمكنني|ما نجمش|ما ننجّمش)\s+(?:إنشاء|توليد|نحضّر|نوفر)",
+            plan.get("decision_summary", ""),
+            re.IGNORECASE,
+        )
+    )
+
+
 def validate(s: State, kind):
     p = s["plan"]
     required = s.get("requirements", {})
     labels = p["words"]
     known = {v["label"] for v in s["context"]["get_existing_vocabulary"]}
     if kind == "planner":
+        if unrelated_draft(p):
+            return "The catalog is extensible. Propose the missing Derja word for the actual message. Never substitute a fallback exercise."
         if "only_target" in required and labels != [required["only_target"]]:
             return f"Use only {required['only_target']} in plan.words. Distractors are for choices only."
         if any(w not in known and not arabic_text(w) for w in labels):
@@ -116,12 +150,14 @@ def validate(s: State, kind):
         pages = story["pages"]
         if len(pages) != required.get("story_pages", len(pages)):
             return f"Caregiver requires exactly {required['story_pages']} story pages"
-        if (
-            len(story["title"]) > 200
-            or not 2 <= len(pages) <= 6
-            or len({r["text"] for r in pages}) != len(pages)
-        ):
+        if len({r["text"] for r in pages}) != len(pages):
+            return "Repeated page text. Give each page a different sentence, alternating speaker and response."
+        if len(story["title"]) > 200 or not 2 <= len(pages) <= 6:
             return "Use short title and 2-6 distinct pages"
+        if required.get("location_statement") and not any(
+            required["only_target"] in r["text"] for r in pages
+        ):
+            return "Include the requested place in a first-person sentence on a story page"
         if not all(r["word"] in labels for r in pages):
             return "Every page must reference a target word"
         if not all(arabic_text(p["text"]) and arabic_text(p["narration"]) for p in pages):

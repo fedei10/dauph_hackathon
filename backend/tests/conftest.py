@@ -45,6 +45,7 @@ os.environ.update(
     {
         **TEST_DB,
         "APP_ENV": "test",
+        "OTEL_ENABLED": "false",  # keep deliberate test failures out of the dev Loki/Tempo
         "ALLOW_DEMO_SYMBOLS": "false",
         "IMAGE_GENERATION_ENABLED": "false",
         "PICTOGRAM_STORAGE": "local",
@@ -61,7 +62,8 @@ os.environ.update(
         "FREELLMAPI_ENABLED": "true",
         "LLM_MODEL": "openai/gpt-oss-120b",
         "LLM_MAX_RETRIES": "2",
-        "OPIK_TRACK_DISABLE": "true",
+        "LANGSMITH_TRACING": "false",
+        "LANGSMITH_API_KEY": "",
         "GROQ_API_KEY": "",
         "AZURE_SPEECH_KEY": "",
         "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_dummy",

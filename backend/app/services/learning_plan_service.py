@@ -8,7 +8,7 @@ from sqlalchemy import select, update
 
 from app.ai_engineering import factory, pictures
 from app.ai_engineering.context import Scope
-from app.ai_engineering.resources import ready, require_media, utterances
+from app.ai_engineering.resources import ready, require_media, unrelated_draft, utterances
 from app.core.exceptions import ConflictError
 from app.db.session import SessionLocal
 from app.models import AgentRunStatus as Status
@@ -66,6 +66,8 @@ async def decide(db, run, actor, version, action, feedback):
     plan, approval = await review_rows(db, run, version)
     if approval.status != ApprovalStatus.PENDING:
         raise ConflictError("Already reviewed")
+    if action in ("approve", "complete-media") and unrelated_draft(plan.plan):
+        raise ConflictError("The draft did not answer the goal. Revise or reject it.")
     if action == "complete-media":
         if reason := pictures.generation_blocker():
             raise ConflictError("Image generation unavailable", {"media_blocker": reason})

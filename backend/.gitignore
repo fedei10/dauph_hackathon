@@ -152,8 +152,9 @@ activemq-data/
 *.sage.py
 
 # Environments
-media/private/
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -229,3 +230,17 @@ gateway-registry.json
 media/.pictogram-retry/
 # copies of frontend/public/assets/pictograms (scripts/build_demo_catalog.py) + generated drafts
 media/pictograms/
+
+# Media written at run time (private uploads, retry staging, pictogram copies and generated drafts)
+media/private/
+
+# Infrastructure state and secrets
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+k8s/**/*secret*.yaml
+
+# Stray editor/agent exports
+/-home-*.txt

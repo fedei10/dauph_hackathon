@@ -275,7 +275,9 @@ on audio downloads too. Never expose the media directory as static files.
 
 Run fields are `run_id`, `status`, nullable `error`, `draft_id`, `draft_version`,
 `approval_id`, and `plan`. IDs are UUIDs. Poll while queued, running or publishing.
-Show the review only at awaiting_approval. Stop on rejected, completed or failed.
+Show the review only at awaiting_approval. When `needs_revision` is true the model
+returned a refusal as a draft. Offer revision of the original goal or rejection.
+Approval and image completion return 409 until a valid revision replaces the draft. Stop on rejected, completed or failed.
 On validation exhaustion the run also carries repair_attempts and issues with resource
 and message. The approved plan supplies the rendering snapshot for active child resources.
 
@@ -381,9 +383,9 @@ initializes LangGraph's private kelma_graph schema separately from Alembic. Chec
 contain personal data. Restrict database access, backups and retention accordingly.
 Keep a persistent MEDIA_ROOT on the API host. Synthetic demo only: set
 `ALLOW_DEMO_SYMBOLS=true` to render seeded Unicode symbols. The default blocks them.
-Production needs verified files. Use GPT-OSS 120B for generation. A legacy model name
-outside the GPT-OSS pair falls back to 120B. Set LLM_TEMPERATURE=0.2 for the baseline.
-Only synthetic CLI runs attach Opik callbacks. The configured inference provider processes
+Production needs verified files. Groq uses the configured model ID. LangSmith receives
+filtered workflow diagnostics when configured. Use the run UUID as the LangSmith thread ID.
+The configured inference provider processes
 goals, vocabulary, communication preferences and activity summaries. Azure receives text
 to speak. See [gateway setup](AI_ENGINE.md#inference-routing) before enabling FreeLLMAPI
 or hybrid routing. Use synthetic profiles only for the gateway demo.
@@ -415,6 +417,6 @@ make run                     # http://localhost:8000/docs
 make test-db                 # separate local Postgres (kelma_test on :55432)
 make test                    # resets the test schema
 uv run python -m scripts.starter_audio  # optional Azure starter cache
-uv run python -m scripts.smoke_ai       # live Groq and Opik
+uv run python -m scripts.smoke_ai       # live Groq and optional LangSmith
 uv run pytest -qs tests/live_personalization.py  # synthetic only, resets local test DB
 ```

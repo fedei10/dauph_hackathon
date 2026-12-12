@@ -74,7 +74,7 @@ KELMA_LIVE_MODE=hybrid FREELLMAPI_MODEL=auto uv run pytest -qs tests/live_person
 ```
 
 Pytest resets the loopback test database. The live fixture enables restricted routing,
-uses local signed Clerk-format tokens, real Azure and Opik, and simulates Groq 429
+uses local signed Clerk-format tokens, real Azure and optional LangSmith, and simulates Groq 429
 only for the hybrid test. The live script signs off on synthetic data. Never automate
 approval for actual caregivers. To use the demo server, retain the database exports
 in the demo section above and start **one** of these commands from backend/.
@@ -159,12 +159,26 @@ separate budgets. Generation remains sequential given observed token pressure.
 With the gateway offline, direct Groq works independently. In hybrid, missing
 gateway configuration leaves direct retries available. Gateway-only runs can fail
 and require resubmission. No alternate route silently takes over an approval.
-Synthetic Opik graph callbacks attach a routing record to each existing model node.
-Inspect attempts for provider, requested and served model, rate-limit headers,
-fallback trail, waiting, timing and reported usage. Missing measurements are null
-or unknown. The app logs routing metadata only. It never logs input text, response
-bodies, credentials or complete HTTP headers. Cloud traces are disabled for ordinary
-API runs. Do not enable third-party raw prompt logging for private profiles.
+### LangSmith diagnostics
+
+Set `LANGSMITH_API_KEY` in `backend/.env` and restart FastAPI. The default project is
+`kelma`. Use `LANGSMITH_PROJECT`, `LANGSMITH_ENDPOINT` and `LANGSMITH_WORKSPACE_ID`
+to select a different project, region or workspace. Set `LANGSMITH_TRACING=false`
+to opt out. Keep these settings backend-only. Avoid enabling automatic raw tracing
+in the shell. The graph uses an explicit filtered callback.
+
+Search the project for the thread whose `thread_id` equals the UUID from
+`POST /agents/plan`. Generation, approval and revision have separate roots.
+Node metadata shows routing attempts, served model, timing, rate limits,
+validation reasons, image outcomes and HTTP status when available. The callback
+omits raw graph inputs, provider bodies, vocabulary, child profiles and image URLs.
+Review counts on the save step before checking publication. Old Opik links below
+document historical experiments only.
+
+A missing word triggers the vocabulary step, catalog search and generation of any
+remaining pictograms. A short first-person place statement preserves the place as
+the target and uses two distinct story pages by default. A refusal disguised as a
+plan triggers bounded repair. A previously saved refusal must be revised or rejected.
 
 ### Routing experiments on 12 December 2026
 

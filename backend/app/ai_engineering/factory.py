@@ -3,7 +3,6 @@
 import asyncio
 import json
 import logging
-import os
 import re
 import time
 from contextlib import asynccontextmanager, suppress
@@ -18,11 +17,13 @@ from langchain.agents.middleware import ModelCallLimitMiddleware, ToolCallLimitM
 from langchain_core.runnables import ensure_config
 from langchain_groq import ChatGroq
 from langgraph.runtime import Runtime
+from langsmith import tracing_context
 from pydantic import ValidationError
 
 from app.ai_engineering import gateway
 from app.ai_engineering.context_controls import redact
 from app.ai_engineering.gateway import ProviderError
+from app.ai_engineering.tracing import diagnostics
 from app.core.config import settings
 
 PRIMARY = "openai/gpt-oss-120b"
@@ -64,35 +65,16 @@ def model(name=None, *, http=None):
     )
 
 
-def tracer(run_id, *, synthetic=False):
-    if not synthetic or settings.OPIK_TRACK_DISABLE or not settings.OPIK_API_KEY:
-        return None
-    try:
-        os.environ.setdefault("OPIK_API_KEY", settings.OPIK_API_KEY.get_secret_value())
-        if settings.OPIK_WORKSPACE:
-            os.environ.setdefault("OPIK_WORKSPACE", settings.OPIK_WORKSPACE)
-        from opik.integrations.langchain import OpikTracer
-
-        return OpikTracer(
-            project_name=settings.OPIK_PROJECT_NAME,
-            thread_id=run_id,
-            metadata={"run_id": run_id, "workflow": "personalization", "prompt_version": "2"},
-        )
-    except Exception:  # noqa: BLE001 - optional telemetry must not block inference
-        return None
-
-
 def record(event, key="routing"):
     """Enrich the existing graph node without tracing a second LLM span."""
     config = ensure_config()
     event["run_id"] = config["metadata"].get("agent_run_id")
-    log.info("inference %s", json.dumps(event))
+    log.info("inference %s", json.dumps(diagnostics(event)))
     manager = config.get("callbacks")
     for callback in getattr(manager, "handlers", []):
-        if hasattr(callback, "get_current_span_data_for_run"):
+        if hasattr(callback, "annotate"):
             with suppress(Exception):
-                span = callback.get_current_span_data_for_run(manager.parent_run_id)
-                span.update(metadata={key: event})
+                callback.annotate(manager.parent_run_id, key, event)
 
 
 def retry_after(value):
@@ -166,6 +148,9 @@ def response_schema(schema, requirements):
             words = doc["properties"]["words"]
             words["maxItems"] = 1
             words["items"]["enum"] = [target]
+        elif schema.__name__ == "Words":
+            doc["properties"]["items"].update(minItems=1, maxItems=1)
+            doc["$defs"]["Word"]["properties"]["label"]["enum"] = [target]
         elif schema.__name__ == "Story":
             doc["$defs"]["Page"]["properties"]["word"]["enum"] = [target]
         elif schema.__name__ == "Match":
@@ -323,17 +308,18 @@ class Inference:
                         )
                         chain = bind(llm, schema, tools, requirements)
                         budget = settings.LLM_TIMEOUT / 2 if direct and target else None
-                        async with asyncio.timeout(budget):
-                            reply = await chain.ainvoke(
-                                messages,
-                                config={
-                                    "metadata": {
-                                        "requested_model": name,
-                                        "transport": step["transport"],
-                                        "attempt": attempt,
-                                    }
-                                },
-                            )
+                        with tracing_context(enabled=False):
+                            async with asyncio.timeout(budget):
+                                reply = await chain.ainvoke(
+                                    messages,
+                                    config={
+                                        "metadata": {
+                                            "requested_model": name,
+                                            "transport": step["transport"],
+                                            "attempt": attempt,
+                                        }
+                                    },
+                                )
                     describe(reply, headers, step)
                     if routes and headers.get("x-routed-via") not in routes:
                         raise ProviderError("Unverified upstream route")
