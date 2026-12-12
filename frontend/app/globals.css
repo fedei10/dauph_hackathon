@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-ink: #1f2933;
+  --color-soft: #4b5866;
+  --color-paper: #faf5ee;
+  --color-teal: #2bb39b;
+  --color-sun: #fbb92a;
+  --color-sky: #82b3e1;
+  --color-coral: #eb5e5a;
+  --color-pink: #f5b5cc;
+  --color-lilac: #c9b6e8;
+  /* Lighter versions: word tiles and quiet panels. */
+  --color-teal-soft: #bfe8df;
+  --color-sun-soft: #fee3a8;
+  --color-sky-soft: #cfe1f4;
+  --color-coral-soft: #f9c6c3;
+  --color-pink-soft: #fbdde7;
+  --color-lilac-soft: #e6dcf5;
+  --font-sans: var(--font-readex), "Noto Sans Arabic", "Geeza Pro", sans-serif;
+  --shadow-hard: 4px 4px 0 var(--color-ink);
+  --shadow-hard-sm: 3px 3px 0 var(--color-ink);
+  --animate-peek-start: peek-start 0.5s ease-out both;
+  --animate-peek-end: peek-end 0.5s ease-out both;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  @keyframes peek-start {
+    from { translate: 70% 0; }
+  }
+  @keyframes peek-end {
+    from { translate: -70% 0; }
   }
 }
 
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  overscroll-behavior: none;
+}
+button, a, summary { touch-action: manipulation; }
+button:not(:disabled) { cursor: pointer; }
+/* The keypad takes focus only so that keyboard digits work. */
+:focus-visible:not([tabindex="-1"]) { outline: 4px solid #2f6fd0; outline-offset: 3px; }
+
+/* The button moves into its shadow when pressed. */
+.press { transition: translate 80ms, box-shadow 80ms; }
+.press:active:not(:disabled) { translate: 3px 3px; box-shadow: 0 0 0 var(--color-ink); }
+
+[data-motion="off"] *, [data-motion="off"] *::before { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }
