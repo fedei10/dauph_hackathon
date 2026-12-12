@@ -7,5 +7,4 @@ export const SAY = {
   here: "هاو",
   bravo: "باهي! لقيتها",
   done: "كمّلت! يعطيك الصحّة",
-  listenVoice: "عسلامة، نحب ماء",
 } as const;

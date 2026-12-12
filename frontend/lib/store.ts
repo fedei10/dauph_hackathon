@@ -17,7 +17,6 @@ export type Child = {
   health: Health;
   loves: string[];
   grid: Grid;
-  voice: "reem" | "hedi";
   motion: boolean;
   games: 2 | 3 | 4;
 };
