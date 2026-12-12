@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import manifest from "@/lib/audio-manifest.json";
 import pictograms from "@/public/assets/pictograms/index.json";
 import { setSpeechToken } from "@/lib/speech";
+import { activityAudioFiles } from "@/lib/activity-audio";
 import { sync } from "@/lib/sync";
 import { update, useAppOrNull } from "@/lib/store";
 
@@ -15,6 +16,7 @@ const offlineFiles = (voice: string) => [
   ...["hello", "well-done", "love"].map((m) => `/assets/mascots/fahm/${m}.svg`),
   ...pictograms.flatMap((e) => e.files.map((f) => `/assets/pictograms/colour/${f}.svg`)),
   ...Object.values(manifest).map((f) => `/audio/${voice}/${f}.mp3`),
+  ...activityAudioFiles,
 ];
 
 /** Background work: server sync when signed in and online, and the offline cache. */
