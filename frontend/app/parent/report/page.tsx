@@ -55,7 +55,7 @@ export default function Report() {
             <ul className="mt-2 flex flex-col gap-3">
               {r.top.map(({ word, n }) => (
                 <li key={word.id} className="flex items-center gap-3 text-lg">
-                  <MiniPic src={word.img} cls={word.cls} />
+                  <MiniPic src={word.img} pictogramId={word.pictogramId} cls={word.cls} />
                   <span className="flex-1 font-semibold">{word.text}</span>
                   <span className="text-soft">{count(n, "مرّة", "مرّتين", "مرّات")}</span>
                 </li>

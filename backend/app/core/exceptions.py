@@ -54,8 +54,11 @@ def envelope(code: int, message: str, data: Any = None) -> dict[str, Any]:
 
 
 def register_exception_handlers(app: FastAPI) -> None:
+    # 4xx reasons go to request.state.error; log_requests (telemetry.py) writes
+    # them on the request's single access line instead of a second log record.
     @app.exception_handler(AppError)
-    async def _app_error(_: Request, exc: AppError) -> JSONResponse:
+    async def _app_error(request: Request, exc: AppError) -> JSONResponse:
+        request.state.error = f"{type(exc).__name__}: {exc.message}"
         headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
         return JSONResponse(
             envelope(exc.status_code, exc.message, exc.data),
@@ -64,7 +67,8 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(StarletteHTTPException)
-    async def _http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
+    async def _http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        request.state.error = str(exc.detail)
         return JSONResponse(
             envelope(exc.status_code, str(exc.detail)),
             status_code=exc.status_code,
@@ -72,16 +76,35 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(RequestValidationError)
-    async def _validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+    async def _validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
         errors = [
             {"loc": e.get("loc"), "msg": e.get("msg"), "type": e.get("type")} for e in exc.errors()
         ]
+        # Field paths and error types only: submitted values may be child data.
+        request.state.error = "validation: " + ", ".join(
+            f"{'.'.join(map(str, e['loc'] or ()))} {e['type']}" for e in errors
+        )
         return JSONResponse(envelope(422, "Validation failed", errors), status_code=422)
 
     @app.exception_handler(IntegrityError)
-    async def _integrity_error(_: Request, exc: IntegrityError) -> JSONResponse:
+    async def _integrity_error(request: Request, exc: IntegrityError) -> JSONResponse:
         # Constraint names are useful in logs; the raw DB message never reaches the client.
         logger.warning("Integrity error: %s", exc.orig)
+        request.state.error = "IntegrityError"
         return JSONResponse(
             envelope(409, "The request conflicts with existing data"), status_code=409
+        )
+
+    @app.exception_handler(Exception)
+    async def _unhandled(request: Request, exc: Exception) -> JSONResponse:
+        # Stack trace + trace context land in Loki (exception.stacktrace); the client
+        # gets the trace ID to report instead of a bare "Internal Server Error".
+        from app.core.telemetry import current_trace_id
+
+        logger.exception(
+            "Unhandled %s on %s %s", type(exc).__name__, request.method, request.url.path
+        )
+        return JSONResponse(
+            envelope(500, "Internal server error", {"trace_id": current_trace_id()}),
+            status_code=500,
         )

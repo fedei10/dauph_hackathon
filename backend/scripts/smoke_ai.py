@@ -9,7 +9,8 @@ from langchain_core.tools import tool
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict
 
-from app.ai_engineering.factory import FAST, PRIMARY, Inference, tracer
+from app.ai_engineering.factory import FAST, PRIMARY, Inference
+from app.ai_engineering.tracing import tracer
 from app.core.config import settings
 
 
@@ -59,7 +60,7 @@ async def main():
             print("models", PRIMARY in ids, FAST in ids)
     except GroqError as e:
         print("model listing unavailable", type(e).__name__)
-    callback = tracer(rid, synthetic=True)
+    callback = tracer(rid)
     try:
         await graph.ainvoke(
             {"goal": "Ask for help"}, config={"callbacks": [callback] if callback else []}
@@ -71,16 +72,11 @@ async def main():
     finally:
         if callback:
             callback.flush()
-            print("Opik flush requested")
-            import opik
-
-            matches = opik.Opik().search_traces(
-                project_name=settings.OPIK_PROJECT_NAME,
-                filter_string=f'thread_id = "{rid}"',
-                wait_for_at_least=1,
-                wait_for_timeout=30,
-            )
-            print("Opik API readback", len(matches))
+            if not callback.root:
+                raise RuntimeError("Missing LangSmith root")
+            trace = callback.sdk.read_run(callback.root.id)
+            assert trace.metadata["thread_id"] == str(rid)
+            print("LangSmith readback", trace.id)
 
 
 if __name__ == "__main__":

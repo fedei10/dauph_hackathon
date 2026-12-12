@@ -1,6 +1,7 @@
 "use client";
 import { api, type ChildRead, type GetToken, type Page, type Snapshot } from "./api";
-import { getApp, update, type Child, type RemoteExercise, type RemoteStory } from "./store";
+import { getApp, update, type Child, type RoundProgress, type RemoteExercise, type RemoteStory } from "./store";
+import type { Round } from "./game";
 import { SERVER_SLUG } from "./words";
 
 /** The only part of the profile that is sent. Health answers are left out on purpose. */
@@ -35,21 +36,62 @@ async function run(getToken: GetToken) {
     const made = await api<ChildRead>(getToken, "/children", { body: profileForServer(child) });
     update({ remote: { childId: made.id, boardId: null, tiles: {} } });
   }
-  if (!getApp().remote!.boardId) await loadBoard(getToken);
+  for (const progress of getApp().pendingRounds) {
+    await sendRound(getToken, progress);
+  }
+  await loadBoard(getToken);
   await sendEvents(getToken);
   await loadContent(getToken);
 }
 
-async function loadBoard(getToken: GetToken) {
+export async function loadBoard(getToken: GetToken) {
   const { childId } = getApp().remote!;
-  const boards = await api<Page<{ id: string; is_default: boolean }>>(getToken, `/children/${childId}/boards`);
-  const board = boards.items[0];
-  if (!board) return;
-  const snap = await api<Snapshot>(getToken, `/boards/${board.id}/snapshot`);
+  const boards: Snapshot[] = [];
+  for (let page = 1; ; page++) {
+    const result = await api<Page<{ id: string }>>(getToken, `/children/${childId}/boards?page=${page}&page_size=50`);
+    for (const board of result.items) {
+      boards.push(await api<Snapshot>(getToken, `/boards/${board.id}/snapshot`));
+    }
+    if (!result.items.length || boards.length >= result.pagination.total) break;
+  }
+  if (getApp().remote?.childId !== childId) return;
   const ours = Object.fromEntries(Object.entries(SERVER_SLUG).map(([a, b]) => [b, a]));
   const tiles: Record<string, string> = {};
-  for (const t of snap.tiles) if (t.pictogram) tiles[ours[t.pictogram.slug] ?? t.pictogram.slug] = t.tile_id;
-  update({ remote: { childId, boardId: board.id, tiles } });
+  for (const board of boards) for (const t of board.tiles) {
+    tiles[t.tile_id] = t.tile_id;
+    if (t.pictogram) tiles[ours[t.pictogram.slug] ?? t.pictogram.slug] = t.tile_id;
+  }
+  update({ remote: { childId, boardId: boards[0]?.board_id ?? null, tiles, boards } });
+}
+
+/** Each pick includes its predecessors so reconnects can send only the newest state. */
+export function recordPick(round: Round, picked: string[], getToken: GetToken, userId?: string | null) {
+  const { remote, ownerId } = getApp();
+  if (!remote || !ownerId || (userId && userId !== ownerId)) return;
+  const index = (id: string) => round.choices.findIndex((c) => c.id === id);
+  const progress: RoundProgress = {
+    childId: remote.childId,
+    session_id: round.sessionId,
+    exercise_id: round.exercise?.id ?? null,
+    correct_index: index(round.target.id),
+    choice_count: round.choices.length,
+    picks: picked.map(index),
+  };
+  update((s) => ({ pendingRounds: [...s.pendingRounds.filter((p) => p.session_id !== progress.session_id), progress] }));
+  if (userId === ownerId && navigator.onLine) void sendRound(getToken, progress);
+}
+
+async function sendRound(getToken: GetToken, { childId, ...body }: RoundProgress) {
+  if (getApp().remote?.childId !== childId) return;
+  try {
+    await api(getToken, `/children/${childId}/exercise-sessions`, { body });
+  } catch {
+    // Keep the latest picks for the normal background sync.
+    return;
+  }
+  update((s) => ({
+    pendingRounds: s.pendingRounds.filter((p) => p.session_id !== body.session_id || p.picks.length > body.picks.length),
+  }));
 }
 
 async function sendEvents(getToken: GetToken) {
@@ -78,6 +120,7 @@ export async function loadContent(getToken: GetToken) {
     api<Page<RemoteStory>>(getToken, `/children/${childId}/stories`),
     api<Page<RemoteExercise>>(getToken, `/children/${childId}/exercises`),
   ]);
+  if (getApp().remote?.childId !== childId) return;
   update({ stories: stories.items, exercises: exercises.items });
 }
 

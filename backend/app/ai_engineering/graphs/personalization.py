@@ -2,9 +2,15 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import ValidationError
 
-from app.ai_engineering import factory
+from app.ai_engineering import factory, pictures
 from app.ai_engineering.context_controls import compact, safe_read
-from app.ai_engineering.resources import assemble, resolve_labels, utterances, validate
+from app.ai_engineering.resources import (
+    assemble,
+    goal_requirements,
+    resolve_labels,
+    utterances,
+    validate,
+)
 from app.ai_engineering.state import Match, Plan, State, Story, Words
 from app.core.config import settings
 
@@ -14,7 +20,11 @@ medical claims or guarantees. Never give private reasoning. Use only supplied fa
 PROMPTS = {
     "planner": (
         Plan,
-        """Interpret the objective. Classify a request with a situation or trigger
+        """Interpret only the current goal. A statement is also a valid AAC goal.
+Available words are examples for reuse, NEVER a closed list. If the message is missing,
+propose the new word or phrase in words and include vocabulary. Never substitute unrelated
+common tiles or a generic review. For a place statement teach the place and model the
+original sentence in a short story. Classify a request with a situation or trigger
 and another person (including school help or confusion) as an interaction. For interactions,
 use BOTH story (model the interaction) and exercise (practice choosing the message), unless the
 caregiver asks otherwise. For simple requests prefer just an exercise. Use vocabulary for explicit
@@ -42,7 +52,6 @@ Give a short caregiver-facing decision summary.""",
 BASE = [
     "get_child_profile",
     "get_child_preferences",
-    "get_active_goals",
     "get_existing_vocabulary",
     "get_communication_board",
     "get_activity_statistics",
@@ -52,14 +61,13 @@ LOOKUPS = ("search_pictograms", "search_vocabulary", "get_exercise_statistics")
 
 def prompt_data(s, kind):
     context = s["context"]
-    data = {k: s[k] for k in ("goal", "feedback", "errors", "kind") if s.get(k)}
+    data = {k: s[k] for k in ("goal", "feedback", "requirements", "errors", "kind") if s.get(k)}
     data.update(profile=context["get_child_profile"], preferences=context["get_child_preferences"])
     if kind in ("planner", "exercise"):
         data["available"] = [[v["label"], v["english"]] for v in context["get_existing_vocabulary"]]
     if kind == "planner":
-        data.update(
-            active_goals=context["get_active_goals"], activity=context["get_activity_statistics"]
-        )
+        # A different active goal must never displace the caregiver's current objective.
+        data["activity"] = context["get_activity_statistics"]
     else:
         data["plan"] = {"words": s["plan"]["words"], "objective": s["plan"]["objective"]}
         if kind == "vocabulary":
@@ -79,9 +87,14 @@ def build(runtime, saver):
     tools = runtime.scope.tools()
 
     async def context(s):
+        snapshot = {n: (await safe_read(tools[n], {}))["data"] for n in BASE}
+        known = {v["label"] for v in snapshot["get_existing_vocabulary"]}
         return {
-            "context": {n: (await safe_read(tools[n], {}))["data"] for n in BASE},
+            "context": snapshot,
+            "requirements": goal_requirements(s["goal"], s.get("feedback"), known, s.get("kind")),
+            "generation_revision": s["version"],
             "attempts": 0,
+            "repairs": {},
             "errors": [],
             "words": [],
             "story": {},
@@ -92,6 +105,17 @@ def build(runtime, saver):
         }
 
     def failed(kind, message):
+        # Validation errors may include vocabulary, so report a fixed reason code.
+        reason = "invalid_output"
+        if message.startswith("The catalog"):
+            reason = "catalog_refusal"
+        elif message.startswith("Use only"):
+            reason = "wrong_target"
+        elif message.startswith("Repeated page"):
+            reason = "duplicate_story_pages"
+        elif message.startswith("Invalid retrieval"):
+            reason = "invalid_tool"
+        factory.record({"node": kind, "reason": reason}, key="validation")
         return {"repair": kind, "errors": [{"resource": kind, "message": message}]}
 
     def generate(kind):
@@ -102,6 +126,23 @@ def build(runtime, saver):
                 prompt = "Choose a story task for a visual routine. Pick one Derja word for each of 2-6 ordered everyday actions, reusing available labels wherever possible."
             elif routine and kind == "story":
                 prompt = "Write an ordered visual routine. Use one page per step with brief Derja text and narration. Each page must reference its exact step word from plan.words in order."
+            if s.get("feedback"):
+                prompt += " Revise the current goal using the caregiver's feedback. Follow the requirements exactly."
+            required = s.get("requirements", {})
+            if required.get("location_statement"):
+                prompt += (
+                    " The exact place label is requirements.only_target. The category is places."
+                )
+                if kind == "story":
+                    prompt += (
+                        " Write the first-person location statement on page one only."
+                        " Close with a different sentence acknowledging the speaker and mentioning"
+                        " the same place. Never give commands to repeat, listen or speak."
+                    )
+            if kind == "story" and "story_pages" in required:
+                prompt = prompt.replace("2-6", f"exactly {required['story_pages']}")
+            if kind == "exercise" and "exercise_choices" in required:
+                prompt = prompt.replace("2-4", f"exactly {required['exercise_choices']}")
             data = prompt_data(s, kind)
             if settings.AGENT_MEMORY_ENABLED and kind in ("planner", "story", "exercise"):
                 from app.services.preference_service import recall
@@ -121,7 +162,16 @@ def build(runtime, saver):
                 result["tasks"] = ["story"]
             if kind == "planner" and not routine:
                 known = {v["label"] for v in s["context"]["get_existing_vocabulary"]}
-                result["words"] = resolve_labels(result["words"], known)
+                if required.get("location_statement"):
+                    if not s.get("feedback"):
+                        result["tasks"] = ["vocabulary", "story"]
+                    elif "story" not in result["tasks"]:
+                        result["tasks"].append("story")
+                elif not required.get("only_target"):
+                    result["words"] = resolve_labels(result["words"], known)
+                for key, task in (("story_pages", "story"), ("exercise_choices", "exercise")):
+                    if key in s.get("requirements", {}) and task not in result["tasks"]:
+                        result["tasks"].append(task)
             update = (
                 {"plan": result}
                 if kind == "planner"
@@ -179,12 +229,24 @@ def build(runtime, saver):
 
     async def check(s):
         try:
-            return {"draft": await assemble(s, tools), "errors": []}
+            draft = await assemble(s, tools)
+            if draft["media_requirements"]:
+                made = await pictures.fill(
+                    runtime.llm, runtime.rid, s, draft["media_requirements"], scope=runtime.scope
+                )
+                if made:
+                    draft = await assemble(s, tools, made)
+            return {"draft": draft, "errors": []}
         except ValueError as e:
             return failed("exercise", str(e))
 
     def repair(s):
-        return {"attempts": s["attempts"] + 1}
+        # Earlier planner repairs must not consume an exercise's first retry.
+        # The inference middleware still caps model calls across the whole run.
+        counts = dict(s.get("repairs", {}))
+        kind = s["repair"]
+        counts[kind] = counts.get(kind, 0) + 1
+        return {"attempts": s["attempts"] + 1, "repairs": counts}
 
     def approval(s):
         decision = interrupt({"run_id": s["run_id"], "draft_version": s["version"]})
@@ -216,6 +278,7 @@ def build(runtime, saver):
         "repair_node": repair,
         "save": runtime.save,
         "approval": approval,
+        "complete_media": runtime.complete_media,
         "audio_node": audio,
         "publish": runtime.publish,
         "failed": lambda s: {"status": "failed"},
@@ -234,7 +297,7 @@ def build(runtime, saver):
         "repair_node",
         lambda s: (
             "failed"
-            if s["attempts"] > settings.AGENT_MAX_REPAIR_ATTEMPTS
+            if s["repairs"][s["repair"]] > settings.AGENT_MAX_REPAIR_ATTEMPTS
             else ("retrieval_node" if s["repair"] == "retrieval" else s["repair"])
         ),
     )
@@ -242,8 +305,14 @@ def build(runtime, saver):
     graph.add_conditional_edges(
         "approval",
         lambda s: s["decision"],
-        {"approve": "audio_node", "reject": "rejected", "revise": "context_node"},
+        {
+            "complete-media": "complete_media",
+            "approve": "audio_node",
+            "reject": "rejected",
+            "revise": "context_node",
+        },
     )
+    graph.add_edge("complete_media", "approval")
     graph.add_edge("audio_node", "publish")
     for name in ("publish", "failed", "rejected"):
         graph.add_edge(name, END)

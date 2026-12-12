@@ -37,7 +37,7 @@ class ApprovalStatus(StrEnum):
 
 
 class AgentRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
-    """One execution of an agent workflow (LangGraph). Linked to its Opik trace by id."""
+    """One execution of an agent workflow (LangGraph). LangSmith threads use the agent run UUID."""
 
     __tablename__ = "agent_runs"
     __table_args__ = (Index("ix_agent_runs_child_created", "child_id", "created_at"),)
@@ -58,6 +58,7 @@ class AgentRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     # Structured output, validated by the agent's Pydantic output schema before storage.
     output: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     error: Mapped[str | None] = mapped_column(Text)
+    # Retain historical trace links on existing databases. New runs use their own UUID.
     opik_trace_id: Mapped[str | None] = mapped_column(String(64), index=True)
     triggered_by_user_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")

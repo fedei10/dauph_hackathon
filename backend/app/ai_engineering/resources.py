@@ -9,10 +9,16 @@ from app.services.pictogram_service import verified_image
 
 
 def ready(p):
-    if not p:
+    if not p or p.get("review_status") == "rejected":
         return False
     if p["source"] == "kelma-placeholder":
-        return settings.ALLOW_DEMO_SYMBOLS and bool(p["glyph"])
+        return settings.APP_ENV != "production" and settings.ALLOW_DEMO_SYMBOLS and bool(p["glyph"])
+    if p.get("object_key"):
+        return bool(
+            p["source"] in ("kelma-generated", "kelma-verified")
+            and p["license"]
+            and (p.get("manifest") or {}).get("sha256")
+        )
     return verified_image(p) is not None
 
 
@@ -30,11 +36,97 @@ def arabic_text(text):
     return bool(re.search("[ء-ي]", text)) and not re.search("[a-zA-Z]", text)
 
 
+def revision_requirements(feedback: str, known: set[str]) -> dict:
+    """Enforce explicit counts and unambiguous catalog lists in revision feedback."""
+    numbers = {
+        "two": 2,
+        "three": 3,
+        "four": 4,
+        "five": 5,
+        "six": 6,
+        "زوز": 2,
+        "ثلاثة": 3,
+        "ثلاث": 3,
+        "أربع": 4,
+        "أربعة": 4,
+        "deux": 2,
+        "trois": 3,
+        "quatre": 4,
+    }
+    count = r"(?<!\w)و?(" + "|".join(numbers) + r"|\d+)\s+"
+    requirements = {}
+    # A named single target and the exercise distractors have different roles.
+    target = re.search(
+        r"(?:استعمل كان كلمة|استعمل فقط كلمة|use only(?: the word)?)\s+«?([\w]+)(?:»?)(?=\s|[.,،]|$)",
+        feedback,
+        re.IGNORECASE,
+    )
+    if target and target[1] in known:
+        requirements["only_target"] = target[1]
+    for key, noun, dual in (
+        ("story_pages", r"(?:story\s+)?pages?|صفحات|صفحة", r"صفحتين|صفحتان"),
+        (
+            "exercise_choices",
+            r"(?:exercise\s+)?(?:choices|options)|اختيارات|خيارات|choix",
+            r"اختيارين|خيارين",
+        ),
+    ):
+        match = re.search(count + "(?:" + noun + r")\b", feedback, re.IGNORECASE)
+        if match:
+            value = match[1].lower()
+            requirements[key] = int(value) if value.isdecimal() else numbers[value]
+        elif match := re.search(rf"\bو?(?:{dual})\b", feedback):
+            requirements[key] = 2
+        if key == "exercise_choices" and match:
+            tail = re.split(r"[.!\n؟]", feedback[match.end() :], maxsplit=1)[0].strip(" :،")
+            labels = re.split(r"\s*[,،]\s*|\s+(?:and\s+|et\s+|و\s*)", tail, flags=re.IGNORECASE)
+            if len(labels) == requirements[key] and set(labels) <= known:
+                requirements["choice_labels"] = labels
+    return requirements
+
+
+def goal_requirements(goal, feedback, known, kind):
+    required = revision_requirements(feedback or "", known)
+    if kind == "routine" or "only_target" in required:
+        return required
+    # A short, first-person location statement is itself the message to teach.
+    # Keep the place even when it is missing from the child's catalog.
+    match = re.fullmatch(
+        r"(?:أنا|انا|آنا|إني|اني|راني|أنايا)\s+(?:في|فـ?)\s+([ء-ي]+(?:\s+[ء-ي]+){0,2})[.!؟]?",
+        goal.strip(),
+    )
+    if match:
+        place = match[1]
+        if place not in known and place.removeprefix("ال") in known:
+            place = place.removeprefix("ال")
+        required.update(only_target=place, location_statement=True)
+        required.setdefault("story_pages", 2)
+    return required
+
+
+def unrelated_draft(plan):
+    """Catch refusals disguised as a schema-valid plan, including pending older drafts."""
+    return bool(
+        re.search(
+            r"\b(?:cannot|can't|unable to|could not|not possible to)\s+(?:generate|create|provide|fulfill|support|satisfy)"
+            r"|\bplease provide (?:a |another |a different )?goal\b"
+            r"|(?:لا يمكنني|ما نجمش|ما ننجّمش)\s+(?:إنشاء|توليد|نحضّر|نوفر)",
+            plan.get("decision_summary", ""),
+            re.IGNORECASE,
+        )
+    )
+
+
 def validate(s: State, kind):
     p = s["plan"]
+    required = s.get("requirements", {})
     labels = p["words"]
     known = {v["label"] for v in s["context"]["get_existing_vocabulary"]}
     if kind == "planner":
+        if unrelated_draft(p):
+            return "The catalog is extensible. Propose the missing Derja word for the actual message. Never substitute a fallback exercise."
+        if "only_target" in required and labels != [required["only_target"]]:
+            return f"Use only {required['only_target']} in plan.words. Distractors are for choices only."
         if any(w not in known and not arabic_text(w) for w in labels):
             return "Use Arabic script for new Derja labels"
         if (
@@ -56,12 +148,16 @@ def validate(s: State, kind):
     if kind == "story":
         story = s["story"]
         pages = story["pages"]
-        if (
-            len(story["title"]) > 200
-            or not 2 <= len(pages) <= 6
-            or len({r["text"] for r in pages}) != len(pages)
-        ):
+        if len(pages) != required.get("story_pages", len(pages)):
+            return f"Caregiver requires exactly {required['story_pages']} story pages"
+        if len({r["text"] for r in pages}) != len(pages):
+            return "Repeated page text. Give each page a different sentence, alternating speaker and response."
+        if len(story["title"]) > 200 or not 2 <= len(pages) <= 6:
             return "Use short title and 2-6 distinct pages"
+        if required.get("location_statement") and not any(
+            required["only_target"] in r["text"] for r in pages
+        ):
+            return "Include the requested place in a first-person sentence on a story page"
         if not all(r["word"] in labels for r in pages):
             return "Every page must reference a target word"
         if not all(arabic_text(p["text"]) and arabic_text(p["narration"]) for p in pages):
@@ -73,19 +169,24 @@ def validate(s: State, kind):
         if not arabic_text(e["instruction"]):
             return "Write the matching instruction in Tunisian Arabic script"
         choices = e["choices"]
+        if len(choices) != required.get("exercise_choices", len(choices)):
+            return f"Caregiver requires exactly {required['exercise_choices']} exercise choices"
+        if "choice_labels" in required and set(choices) != set(required["choice_labels"]):
+            return f"Use exactly these caregiver-requested choices: {required['choice_labels']}"
         index = e["correct_choice_index"]
-        if not (
-            2 <= len(choices) <= 4
-            and len(set(choices)) == len(choices)
-            and set(choices) <= known.union(labels)
-            and e["target"] in labels
-            and 0 <= index < len(choices)
-            and choices[index] == e["target"]
-        ):
-            return "Use distinct available labels and one target at the zero-based correct index"
+        allowed = known.union(labels)
+        # Specific messages: the repair prompt only sees this text, so it must name what to change.
+        if e["target"] not in labels:
+            return f"target must be exactly one of plan.words: {labels}"
+        if not 2 <= len(choices) <= 4 or len(set(choices)) != len(choices):
+            return "Use 2-4 distinct choices"
+        if unknown := [c for c in choices if c not in allowed]:
+            return f"Not available: {unknown}. Every choice must be an exact label from available or plan.words"
+        if not 0 <= index < len(choices) or choices[index] != e["target"]:
+            return "correct_choice_index must be the zero-based position of target in choices"
 
 
-async def assemble(s: State, tools):
+async def assemble(s: State, tools, extra=None):
     plan = s["plan"]
     board = s["context"]["get_communication_board"]
     known = {v["label"]: v for v in s["context"]["get_existing_vocabulary"]}
@@ -136,6 +237,8 @@ async def assemble(s: State, tools):
                 }
             ]
             pic = next((p for p in exact if ready(p)), pic or next(iter(exact), None))
+        if not ready(pic) and label in (extra or {}):
+            pic = extra[label]
         if not ready(pic):
             media.append(label)
         ref = {
@@ -201,4 +304,4 @@ def utterances(plan):
 
 def require_media(plan):
     if plan["media_requirements"]:
-        raise ConflictError("Unresolved symbols. Import verified media and request revision.")
+        raise ConflictError("Unresolved symbols. Complete missing pictograms first.")

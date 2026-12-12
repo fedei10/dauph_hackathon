@@ -409,10 +409,9 @@ def test_profile_provisioning(wire):
     assert len(profiles) == len(wire.registry.profiles) == 5
 
 
-def test_opik_node_enrichment(monkeypatch):
+def test_langsmith_node_enrichment(monkeypatch):
     attached = {}
-    span = SimpleNamespace(update=lambda metadata: attached.update(metadata))
-    cb = SimpleNamespace(get_current_span_data_for_run=lambda rid: span)
+    cb = SimpleNamespace(annotate=lambda rid, key, event: attached.update({key: event}))
     manager = SimpleNamespace(parent_run_id="node", handlers=[cb])
     monkeypatch.setattr(
         factory,
@@ -446,3 +445,31 @@ def test_repair_language_and_story_quality():
     assert "Arabic script" in validate(state, "exercise")
     state["exercise"]["instruction"] = "وين يزي؟"
     assert validate(state, "exercise") is None
+    # The repair prompt only sees the message, so it must name the offending choice/target.
+    state["exercise"]["choices"] = ["قهوة", "يزي"]
+    assert "قهوة" in validate(state, "exercise")
+    state["exercise"]["target"] = "ماء من فضلك"
+    assert "plan.words" in validate(state, "exercise")
+
+
+async def test_direct_configured_model_reaches_groq(wire, monkeypatch):
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "groq")
+    monkeypatch.setattr(settings, "LLM_MODEL", "qwen/qwen3.8-27b")
+    await generate(factory.create())
+    assert wire.calls == [("api.groq.com", "qwen/qwen3.8-27b")]
+    assert factory.model().model_name == "qwen/qwen3.8-27b"
+    async with factory.memory_model() as llm:
+        assert llm.model_name == "qwen/qwen3.8-27b"
+
+
+def test_revision_constrains_provider_schema_without_changing_future_requests():
+    from app.ai_engineering.state import Match, Story
+
+    requirements = {"story_pages": 2, "exercise_choices": 2, "choice_labels": ["ماء", "خبز"]}
+    for model, field in ((Story, "pages"), (Match, "choices")):
+        doc = factory.response_schema(model, requirements)
+        array = doc["properties"][field]
+        assert array["minItems"] == array["maxItems"] == 2
+        if field == "choices":
+            assert array["items"]["enum"] == requirements["choice_labels"]
+        assert factory.response_schema(model, {}) == model.model_json_schema()

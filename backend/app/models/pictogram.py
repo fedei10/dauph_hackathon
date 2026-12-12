@@ -1,4 +1,6 @@
-from sqlalchemy import Index, String, text
+import uuid
+
+from sqlalchemy import CheckConstraint, ForeignKey, Index, String, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,8 +17,18 @@ class Pictogram(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, DefaultFla
     """A symbol in the catalog. `source` and `license` must say where the symbol really comes from."""
 
     __tablename__ = "pictograms"
-    __table_args__ = (Index("ix_pictograms_keywords", "keywords", postgresql_using="gin"),)
+    __table_args__ = (
+        CheckConstraint(
+            "review_status IN ('catalog','pending','approved','rejected')", name="pictogram_review"
+        ),
+        Index("ix_pictograms_keywords", "keywords", postgresql_using="gin"),
+    )
 
+    child_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("child_profiles.id", ondelete="CASCADE"), index=True
+    )
+    review_status: Mapped[str] = mapped_column(String(16), server_default="catalog")
+    object_key: Mapped[str | None] = mapped_column(String(255))
     slug: Mapped[str] = mapped_column(String(80), unique=True)
     manifest: Mapped[dict | None] = mapped_column(JSONB)
     label: Mapped[str] = mapped_column(String(120), index=True)

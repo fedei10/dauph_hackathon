@@ -1,4 +1,5 @@
 "use client";
+import { useAuth } from "@clerk/nextjs";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { ChildBar } from "./child-bar";
 import { Icon } from "./icon";
@@ -9,6 +10,7 @@ import type { Round } from "@/lib/game";
 import { closeEyes, FRAME, inFrame, look } from "@/lib/show";
 import { hush, say } from "@/lib/speech";
 import { getApp } from "@/lib/store";
+import { recordPick } from "@/lib/sync";
 import { TILE } from "@/lib/words";
 
 const GO = "h-16 shrink-0 text-xl";
@@ -65,9 +67,9 @@ export function Game({ make }: { make: () => Round[] }) {
   );
 }
 
-function Ask({ words, label }: { words: string[]; label: string }) {
+function Ask({ onSay, label }: { onSay: () => void; label: string }) {
   return (
-    <button type="button" onClick={() => say(words)} className="flex min-h-20 shrink-0 items-center justify-center gap-4 text-3xl font-bold leading-normal">
+    <button type="button" onClick={onSay} className="flex min-h-20 shrink-0 items-center justify-center gap-4 text-3xl font-bold leading-normal">
       <Icon name="sound" size={38} />
       {label}
     </button>
@@ -79,20 +81,26 @@ const Done = () => (
   </span>
 );
 
-function PickRound({ round: { target, choices }, onNext }: { round: Round; onNext: () => void }) {
+/** A lesson from the server has its own instruction and recording. */
+const askPick = ({ exercise, target }: Round) => (exercise ? say(exercise.instruction, undefined, exercise.audio_id) : say([SAY.where, target.text]));
+
+function PickRound({ round, onNext }: { round: Round; onNext: () => void }) {
+  const { target, choices } = round;
+  const { userId, getToken } = useAuth();
   const [wrong, setWrong] = useState<string[]>([]);
   const [found, setFound] = useState(false);
   useEffect(() => {
-    void say([SAY.where, target.text]);
-  }, [target.text]);
+    void askPick(round);
+  }, [round]);
   // After two misses only the answer stays, so the child always ends on a success.
   const help = wrong.length >= Math.min(2, choices.length - 1);
   function pick(id: string) {
-    if (found) return;
+    if (found || wrong.includes(id)) return;
+    recordPick(round, [...wrong, id], getToken, userId);
     if (id === target.id) {
       setFound(true);
       void say([target.text, SAY.bravo]);
-    } else if (!wrong.includes(id)) {
+    } else {
       const next = [...wrong, id];
       setWrong(next);
       void say(next.length >= Math.min(2, choices.length - 1) ? [SAY.here, target.text] : SAY.tryAgain);
@@ -100,7 +108,7 @@ function PickRound({ round: { target, choices }, onNext }: { round: Round; onNex
   }
   return (
     <>
-      <Ask words={[SAY.where, target.text]} label={`وين «${target.text}»؟`} />
+      <Ask onSay={() => askPick(round)} label={round.exercise?.instruction ?? `وين «${target.text}»؟`} />
       <div className={cx("grid min-h-0 flex-1 gap-4", choices.length === 2 ? "grid-rows-2 landscape:grid-cols-2 landscape:grid-rows-1" : "grid-cols-2 grid-rows-2")}>
         {choices.map((c) => {
           const out = wrong.includes(c.id) || (found && c.id !== target.id);
@@ -114,7 +122,7 @@ function PickRound({ round: { target, choices }, onNext }: { round: Round; onNex
               onClick={() => pick(c.id)}
               className={cx("relative flex min-h-0 items-center justify-center rounded-3xl border-3 p-4 transition-opacity", out ? "border-dashed border-soft opacity-30" : "border-ink", light ? "bg-sun" : TILE[c.cls])}
             >
-              <Pic src={c.img} className="size-full" />
+              <Pic pictogramId={c.pictogramId} src={c.img} className="size-full" />
               {found && c.id === target.id && <Done />}
             </button>
           );
@@ -151,7 +159,7 @@ function ShowRound({ round: { target }, onNext, onSkip }: { round: Round; onNext
   }, [id, text, frame, found]);
   return (
     <>
-      <Ask words={[SAY.show, text]} label={`${SAY.show} «${text}»`} />
+      <Ask onSay={() => say([SAY.show, text])} label={`${SAY.show} «${text}»`} />
       <div className={cx("relative min-h-0 flex-1 overflow-hidden rounded-3xl border-ink", near || found ? "border-8 bg-sun" : "border-3 bg-sky-soft")}>
         <video ref={video} muted playsInline aria-hidden className={cx("absolute inset-0 size-full object-cover", !live && "invisible", live === "mirror" && "-scale-x-100")} />
         <span className={cx("absolute rounded-2xl", live ? "bottom-3 left-3 size-28 border-3 border-ink bg-white p-2" : "inset-8")}>

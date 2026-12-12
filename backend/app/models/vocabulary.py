@@ -48,6 +48,8 @@ class Vocabulary(UUIDPrimaryKeyMixin, TimestampMixin, SoftDeleteMixin, DefaultFl
     )
     text: Mapped[str] = mapped_column(String(120))
     transliteration: Mapped[str | None] = mapped_column(String(120))
+    gloss_fr: Mapped[str | None] = mapped_column(String(500))
+    gloss_ar: Mapped[str | None] = mapped_column(String(500))
     gloss_en: Mapped[str | None] = mapped_column(String(120))
     language: Mapped[str] = mapped_column(String(16), default="aeb", server_default="aeb")
     category: Mapped[VocabularyCategory] = mapped_column(

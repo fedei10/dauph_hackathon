@@ -1,0 +1,1124 @@
+[
+ {
+  "external_id": "hello",
+  "label_derja": "عسلامة",
+  "label_ar": "مرحبا",
+  "label_fr": "salut",
+  "label_en": "hello",
+  "keywords": [
+   "عسلامة",
+   "hello",
+   "hi",
+   "greetings"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/hello-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "thank-you",
+  "label_derja": "عيشك",
+  "label_ar": "شكرا",
+  "label_fr": "merci",
+  "label_en": "thank you",
+  "keywords": [
+   "عيشك",
+   "thanks",
+   "thank you"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/thank-you-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "yes",
+  "label_derja": "إيه",
+  "label_ar": "نعم",
+  "label_fr": "oui",
+  "label_en": "yes",
+  "keywords": [
+   "إيه",
+   "yes",
+   "agree"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/yes-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "no",
+  "label_derja": "لا",
+  "label_ar": "لا",
+  "label_fr": "non",
+  "label_en": "no",
+  "keywords": [
+   "لا",
+   "no",
+   "refuse"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/no-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "stop",
+  "label_derja": "يزّي",
+  "label_ar": "كفى",
+  "label_fr": "stop",
+  "label_en": "stop / enough",
+  "keywords": [
+   "يزّي",
+   "stop",
+   "enough",
+   "finished"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/stop.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "confused",
+  "label_derja": "ما فهمتش",
+  "label_ar": "لا أفهم",
+  "label_fr": "je ne comprends pas",
+  "label_en": "I don't understand",
+  "keywords": [
+   "ما فهمتش",
+   "confused",
+   "what",
+   "don't understand"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/confused-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "what",
+  "label_derja": "شنوة",
+  "label_ar": "ماذا",
+  "label_fr": "quoi",
+  "label_en": "what",
+  "keywords": [
+   "شنوة",
+   "what",
+   "question"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/what.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "where",
+  "label_derja": "وين",
+  "label_ar": "أين",
+  "label_fr": "où",
+  "label_en": "where",
+  "keywords": [
+   "وين",
+   "where",
+   "place"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/where-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "want",
+  "label_derja": "نحب",
+  "label_ar": "أريد",
+  "label_fr": "je veux",
+  "label_en": "I want",
+  "keywords": [
+   "نحب",
+   "want",
+   "need",
+   "like"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/want-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "dont-want",
+  "label_derja": "ما نحبش",
+  "label_ar": "لا أريد",
+  "label_fr": "je ne veux pas",
+  "label_en": "I don't want",
+  "keywords": [
+   "ما نحبش",
+   "don't want",
+   "no",
+   "refuse"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/dont-want-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "give",
+  "label_derja": "أعطيني",
+  "label_ar": "أعطني",
+  "label_fr": "donne-moi",
+  "label_en": "give me",
+  "keywords": [
+   "أعطيني",
+   "give",
+   "hand over"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/give-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "help",
+  "label_derja": "عاوني",
+  "label_ar": "ساعدني",
+  "label_fr": "aide-moi",
+  "label_en": "help me",
+  "keywords": [
+   "عاوني",
+   "help",
+   "assist"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/help-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "more",
+  "label_derja": "زادة",
+  "label_ar": "المزيد",
+  "label_fr": "encore",
+  "label_en": "more",
+  "keywords": [
+   "زادة",
+   "more",
+   "again"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/more.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "now",
+  "label_derja": "توّا",
+  "label_ar": "الآن",
+  "label_fr": "maintenant",
+  "label_en": "now",
+  "keywords": [
+   "توّا",
+   "now"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/now.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "big",
+  "label_derja": "كبير",
+  "label_ar": "كبير",
+  "label_fr": "grand",
+  "label_en": "big",
+  "keywords": [
+   "كبير",
+   "big",
+   "large"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/big.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "small",
+  "label_derja": "صغير",
+  "label_ar": "صغير",
+  "label_fr": "petit",
+  "label_en": "small",
+  "keywords": [
+   "صغير",
+   "small",
+   "little"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/small.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "hot",
+  "label_derja": "سخون",
+  "label_ar": "ساخن",
+  "label_fr": "chaud",
+  "label_en": "hot",
+  "keywords": [
+   "سخون",
+   "hot",
+   "warm"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/hot.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "cold",
+  "label_derja": "بارد",
+  "label_ar": "بارد",
+  "label_fr": "froid",
+  "label_en": "cold",
+  "keywords": [
+   "بارد",
+   "cold",
+   "cool"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/cold.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "eat",
+  "label_derja": "ناكل",
+  "label_ar": "آكل",
+  "label_fr": "manger",
+  "label_en": "eat",
+  "keywords": [
+   "ناكل",
+   "eat",
+   "hungry",
+   "food"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/eat-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "drink",
+  "label_derja": "نشرب",
+  "label_ar": "أشرب",
+  "label_fr": "boire",
+  "label_en": "drink",
+  "keywords": [
+   "نشرب",
+   "drink",
+   "thirsty"
+  ],
+  "category": "core-communication",
+  "image_path": "pictograms/drink-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "water",
+  "label_derja": "ماء",
+  "label_ar": "ماء",
+  "label_fr": "eau",
+  "label_en": "water",
+  "keywords": [
+   "ماء",
+   "water",
+   "drink",
+   "thirsty"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/water.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "milk",
+  "label_derja": "حليب",
+  "label_ar": "حليب",
+  "label_fr": "lait",
+  "label_en": "milk",
+  "keywords": [
+   "حليب",
+   "milk"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/milk.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "juice",
+  "label_derja": "عصير",
+  "label_ar": "عصير",
+  "label_fr": "jus",
+  "label_en": "juice",
+  "keywords": [
+   "عصير",
+   "juice"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/juice.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "tea",
+  "label_derja": "تاي",
+  "label_ar": "شاي",
+  "label_fr": "thé",
+  "label_en": "tea",
+  "keywords": [
+   "تاي",
+   "tea"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/tea.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "bread",
+  "label_derja": "خبز",
+  "label_ar": "خبز",
+  "label_fr": "pain",
+  "label_en": "bread",
+  "keywords": [
+   "خبز",
+   "bread",
+   "food"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/bread.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "apple",
+  "label_derja": "تفّاحة",
+  "label_ar": "تفاحة",
+  "label_fr": "pomme",
+  "label_en": "apple",
+  "keywords": [
+   "تفّاحة",
+   "apple",
+   "fruit"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/apple.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "banana",
+  "label_derja": "بنانة",
+  "label_ar": "موز",
+  "label_fr": "banane",
+  "label_en": "banana",
+  "keywords": [
+   "بنانة",
+   "banana",
+   "fruit"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/banana.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "cheese",
+  "label_derja": "فرماج",
+  "label_ar": "جبن",
+  "label_fr": "fromage",
+  "label_en": "cheese",
+  "keywords": [
+   "فرماج",
+   "cheese"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/cheese.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "couscous",
+  "label_derja": "كسكسي",
+  "label_ar": "كسكس",
+  "label_fr": "couscous",
+  "label_en": "couscous",
+  "keywords": [
+   "كسكسي",
+   "couscous",
+   "tunisian food"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/couscous.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "dates",
+  "label_derja": "دقلة",
+  "label_ar": "تمر",
+  "label_fr": "dattes",
+  "label_en": "dates",
+  "keywords": [
+   "دقلة",
+   "dates",
+   "fruit"
+  ],
+  "category": "food-drinks",
+  "image_path": "pictograms/dates.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "happy",
+  "label_derja": "فرحان",
+  "label_ar": "سعيد",
+  "label_fr": "heureux",
+  "label_en": "happy",
+  "keywords": [
+   "فرحان",
+   "happy",
+   "glad"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/happy-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "sad",
+  "label_derja": "حزين",
+  "label_ar": "حزين",
+  "label_fr": "triste",
+  "label_en": "sad",
+  "keywords": [
+   "حزين",
+   "sad"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/sad-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "angry",
+  "label_derja": "غضبان",
+  "label_ar": "غاضب",
+  "label_fr": "en colère",
+  "label_en": "angry",
+  "keywords": [
+   "غضبان",
+   "angry",
+   "mad"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/angry-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "upset",
+  "label_derja": "مقلق",
+  "label_ar": "منزعج",
+  "label_fr": "contrarié",
+  "label_en": "upset",
+  "keywords": [
+   "مقلق",
+   "upset",
+   "angry",
+   "annoyed",
+   "worried"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/upset-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "scared",
+  "label_derja": "خايف",
+  "label_ar": "خائف",
+  "label_fr": "effrayé",
+  "label_en": "scared",
+  "keywords": [
+   "خايف",
+   "scared",
+   "afraid"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/scared-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "tired",
+  "label_derja": "تاعب",
+  "label_ar": "متعب",
+  "label_fr": "fatigué",
+  "label_en": "tired",
+  "keywords": [
+   "تاعب",
+   "tired"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/tired-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "pain",
+  "label_derja": "كرشي توجع",
+  "label_ar": "ألم في البطن",
+  "label_fr": "j'ai mal au ventre",
+  "label_en": "my tummy hurts",
+  "keywords": [
+   "كرشي توجع",
+   "pain",
+   "belly hurts"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/pain-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "hurt",
+  "label_derja": "يوجعني",
+  "label_ar": "يؤلمني",
+  "label_fr": "ça fait mal",
+  "label_en": "it hurts",
+  "keywords": [
+   "يوجعني",
+   "hurt",
+   "pain"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/hurt-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "sick",
+  "label_derja": "مريض",
+  "label_ar": "مريض",
+  "label_fr": "malade",
+  "label_en": "sick",
+  "keywords": [
+   "مريض",
+   "sick",
+   "ill"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/sick-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "toilet",
+  "label_derja": "الطواليت",
+  "label_ar": "المرحاض",
+  "label_fr": "toilettes",
+  "label_en": "toilet",
+  "keywords": [
+   "الطواليت",
+   "toilet",
+   "bathroom",
+   "potty"
+  ],
+  "category": "emotions-needs",
+  "image_path": "pictograms/toilet.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "school",
+  "label_derja": "مكتب",
+  "label_ar": "مدرسة",
+  "label_fr": "école",
+  "label_en": "school",
+  "keywords": [
+   "مكتب",
+   "school"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/school.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "book",
+  "label_derja": "كتاب",
+  "label_ar": "كتاب",
+  "label_fr": "livre",
+  "label_en": "book",
+  "keywords": [
+   "كتاب",
+   "book",
+   "read"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/book.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "pen",
+  "label_derja": "ستيلو",
+  "label_ar": "قلم",
+  "label_fr": "stylo",
+  "label_en": "pen",
+  "keywords": [
+   "ستيلو",
+   "pen",
+   "pencil"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/pen.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "crayons",
+  "label_derja": "ألوان",
+  "label_ar": "ألوان",
+  "label_fr": "crayons",
+  "label_en": "crayons",
+  "keywords": [
+   "ألوان",
+   "crayons",
+   "colors",
+   "drawing"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/crayons.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "bag",
+  "label_derja": "كرطابلة",
+  "label_ar": "حقيبة",
+  "label_fr": "sac",
+  "label_en": "bag",
+  "keywords": [
+   "كرطابلة",
+   "bag",
+   "schoolbag"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/bag.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "apron",
+  "label_derja": "طابلية",
+  "label_ar": "مريلة",
+  "label_fr": "tablier",
+  "label_en": "apron",
+  "keywords": [
+   "طابلية",
+   "apron"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/apron-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "draw",
+  "label_derja": "نرسم",
+  "label_ar": "أرسم",
+  "label_fr": "dessiner",
+  "label_en": "draw",
+  "keywords": [
+   "نرسم",
+   "draw",
+   "painting"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/draw-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "puzzle",
+  "label_derja": "بوزل",
+  "label_ar": "لغز",
+  "label_fr": "puzzle",
+  "label_en": "puzzle",
+  "keywords": [
+   "بوزل",
+   "puzzle"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/puzzle.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "blocks",
+  "label_derja": "مكعّبات",
+  "label_ar": "مكعبات",
+  "label_fr": "cubes",
+  "label_en": "blocks",
+  "keywords": [
+   "مكعّبات",
+   "blocks",
+   "building"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/blocks.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "playdough",
+  "label_derja": "عجينة",
+  "label_ar": "صلصال",
+  "label_fr": "pâte à modeler",
+  "label_en": "playdough",
+  "keywords": [
+   "عجينة",
+   "playdough",
+   "clay"
+  ],
+  "category": "school-learning",
+  "image_path": "pictograms/playdough.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "wake",
+  "label_derja": "نفيق",
+  "label_ar": "أستيقظ",
+  "label_fr": "se réveiller",
+  "label_en": "wake up",
+  "keywords": [
+   "نفيق",
+   "wake",
+   "morning"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/wake-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "wash",
+  "label_derja": "نغسل وجهي",
+  "label_ar": "أغسل وجهي",
+  "label_fr": "se laver le visage",
+  "label_en": "wash my face",
+  "keywords": [
+   "نغسل وجهي",
+   "wash",
+   "face"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/wash-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "brushteeth",
+  "label_derja": "نغسل سنّي",
+  "label_ar": "أنظف أسناني",
+  "label_fr": "se brosser les dents",
+  "label_en": "brush my teeth",
+  "keywords": [
+   "نغسل سنّي",
+   "teeth",
+   "brush"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/brushteeth-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "washhands",
+  "label_derja": "نغسل يدّي",
+  "label_ar": "أغسل يدي",
+  "label_fr": "se laver les mains",
+  "label_en": "wash my hands",
+  "keywords": [
+   "نغسل يدّي",
+   "hands",
+   "wash"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/washhands.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "shower",
+  "label_derja": "ندوّش",
+  "label_ar": "أستحم",
+  "label_fr": "prendre une douche",
+  "label_en": "shower",
+  "keywords": [
+   "ندوّش",
+   "shower",
+   "bath"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/shower-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "dress",
+  "label_derja": "نلبس حوايجي",
+  "label_ar": "ألبس ملابسي",
+  "label_fr": "m'habiller",
+  "label_en": "get dressed",
+  "keywords": [
+   "نلبس حوايجي",
+   "dress",
+   "clothes"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/dress-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "breakfast",
+  "label_derja": "نفطر",
+  "label_ar": "أفطر",
+  "label_fr": "petit-déjeuner",
+  "label_en": "breakfast",
+  "keywords": [
+   "نفطر",
+   "breakfast",
+   "morning"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/breakfast.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "goschool",
+  "label_derja": "نمشي للمكتب",
+  "label_ar": "أذهب إلى المدرسة",
+  "label_fr": "aller à l'école",
+  "label_en": "go to school",
+  "keywords": [
+   "نمشي للمكتب",
+   "school",
+   "go"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/goschool-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "sleep",
+  "label_derja": "نرقد",
+  "label_ar": "أنام",
+  "label_fr": "dormir",
+  "label_en": "sleep",
+  "keywords": [
+   "نرقد",
+   "sleep",
+   "bed",
+   "tired"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/sleep-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "play",
+  "label_derja": "نلعب",
+  "label_ar": "ألعب",
+  "label_fr": "jouer",
+  "label_en": "play",
+  "keywords": [
+   "نلعب",
+   "play",
+   "toy",
+   "fun"
+  ],
+  "category": "daily-activities",
+  "image_path": "pictograms/play-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "mama",
+  "label_derja": "ماما",
+  "label_ar": "أمي",
+  "label_fr": "maman",
+  "label_en": "mom",
+  "keywords": [
+   "ماما",
+   "mom",
+   "mother",
+   "mama"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/mama-no-scarf.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "baba",
+  "label_derja": "بابا",
+  "label_ar": "أبي",
+  "label_fr": "papa",
+  "label_en": "dad",
+  "keywords": [
+   "بابا",
+   "dad",
+   "father"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/baba.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "brother",
+  "label_derja": "خويا",
+  "label_ar": "أخي",
+  "label_fr": "frère",
+  "label_en": "brother",
+  "keywords": [
+   "خويا",
+   "brother"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/brother-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "sister",
+  "label_derja": "أختي",
+  "label_ar": "أختي",
+  "label_fr": "sœur",
+  "label_en": "sister",
+  "keywords": [
+   "أختي",
+   "sister"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/sister-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "grandma",
+  "label_derja": "ميمتي",
+  "label_ar": "جدتي",
+  "label_fr": "grand-mère",
+  "label_en": "grandma",
+  "keywords": [
+   "ميمتي",
+   "grandma",
+   "granny"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/grandma-boy.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "grandpa",
+  "label_derja": "جدّي",
+  "label_ar": "جدي",
+  "label_fr": "grand-père",
+  "label_en": "grandpa",
+  "keywords": [
+   "جدّي",
+   "grandpa"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/grandpa.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "home",
+  "label_derja": "دار",
+  "label_ar": "الدار",
+  "label_fr": "maison",
+  "label_en": "home",
+  "keywords": [
+   "دار",
+   "home",
+   "house"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/home.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "outside",
+  "label_derja": "برّا",
+  "label_ar": "برّا",
+  "label_fr": "dehors",
+  "label_en": "outside",
+  "keywords": [
+   "برّا",
+   "outside",
+   "out"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/outside.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "shop",
+  "label_derja": "حانوت",
+  "label_ar": "حانوت",
+  "label_fr": "magasin",
+  "label_en": "shop",
+  "keywords": [
+   "حانوت",
+   "shop",
+   "store"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/shop.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ },
+ {
+  "external_id": "sea",
+  "label_derja": "بحر",
+  "label_ar": "البحر",
+  "label_fr": "mer",
+  "label_en": "sea",
+  "keywords": [
+   "بحر",
+   "sea",
+   "ocean",
+   "beach"
+  ],
+  "category": "people-places",
+  "image_path": "pictograms/sea.svg",
+  "creator": "Kelma team",
+  "license": "Kelma team original artwork — internal hackathon demo use"
+ }
+]

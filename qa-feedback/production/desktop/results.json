@@ -1,0 +1,155 @@
+{
+  "log": [
+    {
+      "route": "/",
+      "status": 500,
+      "landed": "/",
+      "overflow": 0,
+      "broken": [],
+      "ms": 40465,
+      "shot": "welcome.png"
+    }
+  ],
+  "issues": [
+    {
+      "route": "/",
+      "type": 500,
+      "v": "http://localhost:3317/"
+    },
+    {
+      "route": "/",
+      "type": "error",
+      "v": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "/child",
+      "type": 500,
+      "v": "http://localhost:3317/child"
+    },
+    {
+      "route": "/child",
+      "type": "error",
+      "v": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    },
+    {
+      "route": "/child",
+      "type": "interaction",
+      "v": "page.waitForTimeout: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/child/day",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/child/photos",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/child/play",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/child/stories",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/child/talk",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/board",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/board/mine",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/board/photos",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/board/routines",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/board/words",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/goals",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/report",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/settings",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/settings/account",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/settings/child",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/settings/health",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/settings/help",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/settings/pin",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/settings/privacy",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/settings/screen",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/parent/settings/voice",
+      "type": "interaction",
+      "v": "page.goto: Target page, context or browser has been closed"
+    },
+    {
+      "route": "/setup",
+      "type": "interaction",
+      "v": "page.evaluate: Target page, context or browser has been closed"
+    }
+  ]
+}

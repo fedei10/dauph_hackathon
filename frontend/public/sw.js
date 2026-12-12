@@ -32,6 +32,7 @@ const save = (req, res) => {
 };
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
+  if (e.request.headers.has("Authorization") || url.pathname.startsWith("/api/")) return;
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   if (/^\/(assets|audio|_next\/static)\//.test(url.pathname)) {
     // Audio elements ask for byte ranges: always answer with the whole file.
