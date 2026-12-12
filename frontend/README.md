@@ -23,6 +23,9 @@ The backend is optional: «نجرّب توّا» skips the account and everythin
 
 | Path | What |
 | --- | --- |
+| `app/page.tsx`, `app/fr`, `app/en` | Landing page in Derja, French and English. Families already set up go from `/` to `/child` |
+| `lib/landing/config.ts` | Demo video, partner contact and team names for the landing page |
+| `lib/landing/copy.ts` | Landing page texts |
 | `app/setup` | First opening: the parent describes the child and chooses the PIN |
 | `app/child` | Child's screens: talk, day, play, stories, photos |
 | `app/parent` | Adult area, behind the PIN (`components/gate.tsx`) |
@@ -31,7 +34,7 @@ The backend is optional: «نجرّب توّا» skips the account and everythin
 | `lib/words.ts` | Words, pages and their fixed places |
 | `lib/show.ts` | «ورّيني» camera game: the objects it knows and how it looks for them |
 | `public/assets/vision` | Object recognition, on the phone. `wide.js`: SigLIP, 65 words, needs a graphics chip. `worker.js`: MediaPipe, 8 words, every phone |
-| `scripts/make-audio.mjs` | Records the built-in words with the two Azure voices. Run it after changing a word or a story |
+| `scripts/make-audio.mjs` | Records the built-in words with the Azure voice. Run it after changing a word or a story |
 | `scripts/make-mascot.mjs` | Recolours the fennec |
 
 ## Rules
@@ -39,7 +42,7 @@ The backend is optional: «نجرّب توّا» skips the account and everythin
 - Health answers (`child.health`) stay on the device. Never add them to `profileForServer`.
 - A word never changes place on its page. Hiding a word leaves its place empty.
 - The fennec never goes on the talking board or next to a question.
-- All text is Derja.
+- All text is Derja, except the French and English landing pages.
 - Camera pictures are never saved or sent. MediaPipe reports usage to Google, so `worker.js` and the policy in `next.config.ts` block every outside address. Keep both.
 - Phones only open the camera on an `https` address (`localhost` works too).
 - Files under `/assets` stay in the offline cache. After changing one, change the cache name in `public/sw.js`.
