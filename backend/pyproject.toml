@@ -16,6 +16,7 @@ dependencies = [
     "langchain>=0.3",
     "langgraph>=0.2",
     "opik>=1.0",
+    "groq>=1.7.0",
 ]
 
 [dependency-groups]
