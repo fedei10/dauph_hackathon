@@ -82,7 +82,7 @@ const Done = () => (
 );
 
 /** A lesson from the server has its own instruction and recording. */
-const askPick = ({ exercise, target }: Round) => (exercise ? say(exercise.instruction, undefined, exercise.audio_id) : say([SAY.where, target.text]));
+const askPick = ({ exercise, target }: Round) => (exercise ? say(exercise.instruction, { audioId: exercise.audio_id }) : say([SAY.where, target.text]));
 
 function PickRound({ round, onNext }: { round: Round; onNext: () => void }) {
   const { target, choices } = round;

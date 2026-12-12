@@ -8,6 +8,9 @@ import { api, type GetToken } from "./api";
 import { getFile, putFile } from "./files";
 import { getApp } from "./store";
 
+/** The one voice of the app: a folder in public/audio. Becomes "yasmin" once all her recordings are there. */
+export const VOICE = "reem";
+
 const files = manifest as Record<string, string>;
 let token: GetToken = async () => null;
 export const setSpeechToken = (t: GetToken) => {
@@ -22,14 +25,15 @@ async function source(text: string, voice: string, audioId?: string | null): Pro
     if (recording) return URL.createObjectURL(recording);
   }
   if (files[text]) return `/audio/${voice}/${files[text]}.mp3`;
-  const key = `${voice}:${text}`;
+  // "2": recordings without the long silence around them.
+  const key = `2:${text}`;
   const kept = await getFile("audio", key).catch(() => undefined);
   if (kept) return URL.createObjectURL(kept);
   const childId = getApp().remote?.childId;
   if (!childId || !navigator.onLine) return null;
   try {
     const { audio_id } = await api<{ audio_id: string }>(token, "/speech/generate", {
-      body: { child_id: childId, text, voice: voice === "hedi" ? "ar-TN-HediNeural" : "ar-TN-ReemNeural" },
+      body: { child_id: childId, text },
     });
     const blob = await api<Blob>(token, `/speech/${audio_id}`);
     await putFile("audio", key, blob).catch(() => undefined);
@@ -38,9 +42,9 @@ async function source(text: string, voice: string, audioId?: string | null): Pro
     return null;
   }
 }
-function play(url: string) {
+function play(a: HTMLAudioElement) {
   return new Promise<void>((done) => {
-    const a = new Audio(url);
+    const url = a.src;
     current = a;
     const end = () => {
       if (url.startsWith("blob:")) URL.revokeObjectURL(url);
@@ -68,17 +72,29 @@ export function hush() {
   current?.pause();
   if (typeof window !== "undefined" && "speechSynthesis" in window) speechSynthesis.cancel();
 }
-/** Says the parts one after the other. A new call stops the one before. */
-export async function say(parts: string | string[], voice = getApp().child?.voice ?? "reem", audioId?: string | null) {
+/**
+ * Says the parts one after the other, with only a very short pause between them. A new call stops the one before.
+ * `on` gets the number of the part being said. `audioId` is a recording kept on the server.
+ */
+export async function say(parts: string | string[], { audioId, on, voice = VOICE }: { audioId?: string | null; on?: (n: number) => void; voice?: string } = {}) {
   hush();
   const mine = turn;
-  for (const text of Array.isArray(parts) ? parts : [parts]) {
+  const list = Array.isArray(parts) ? parts : [parts];
+  // All are loaded from the start, so that nothing is waited for between two words.
+  const clips = list.map(async (text) => {
     const url = await source(text, voice, audioId);
-    if (mine !== turn) {
-      if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
-      return;
-    }
-    await (url ? play(url) : phoneVoice(text));
-    if (mine !== turn) return;
+    if (!url) return null;
+    const a = new Audio(url);
+    a.preload = "auto";
+    return a;
+  });
+  for (const [i, text] of list.entries()) {
+    const clip = await clips[i];
+    if (mine !== turn) break;
+    on?.(i);
+    await (clip ? play(clip) : phoneVoice(text));
+    if (mine !== turn) break;
   }
+  // What was loaded and not played.
+  if (mine !== turn) for (const c of clips) void c.then((a) => a?.src.startsWith("blob:") && URL.revokeObjectURL(a.src));
 }
