@@ -1,11 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MusicToggle, useActivityAudio } from "@/components/activity-audio";
+import type { Effect } from "@/lib/activity-audio";
 import { ChildBar } from "@/components/child-bar";
 import { Cheer } from "@/components/mascot";
 import { Btn, cx, Pic } from "@/components/ui";
 import { Icon } from "@/components/icon";
 import { SAY } from "@/lib/copy";
-import { say } from "@/lib/speech";
+import { hush, say } from "@/lib/speech";
 import { today, update, useApp } from "@/lib/store";
 import { word } from "@/lib/words";
 
@@ -19,20 +21,29 @@ export default function Day() {
   const steps = routine?.steps ?? [];
   const now = steps[done] ? word(steps[done], g) : null;
   const after = steps[done + 1] ? word(steps[done + 1], g) : null;
+  const audio = useActivityAudio(now ? "daily_routine" : null);
+  const pendingCue = useRef<Effect | undefined>("activity_start");
+  useEffect(() => hush, []);
   useEffect(() => {
-    if (now) void say(now.text);
+    if (now) {
+      const cue = pendingCue.current;
+      pendingCue.current = undefined;
+      void say(now.text, undefined, cue);
+    }
     // Only when the step changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [now?.id, routine?.id]);
+  }, [now?.id, routine?.id, done]);
 
   const setDone = (n: number) => {
+    pendingCue.current = n === 0 ? "activity_start" : "next";
     update((s) => ({ progress: { day, done: { ...(s.progress.day === day ? s.progress.done : {}), [routine.id]: n } } }));
-    if (n >= steps.length) void say(SAY.done);
+    if (n >= steps.length) { pendingCue.current = undefined; void say(SAY.done, undefined, "complete"); }
   };
   if (!routine) return null;
   return (
     <main className="mx-auto flex h-dvh max-w-2xl flex-col gap-4 px-5 pt-4 pb-6">
       <ChildBar>
+        <div className="flex items-center justify-end gap-2"><MusicToggle control={audio} />
         {routines.length > 1 && (
           <div className="flex justify-end gap-2" role="tablist">
             {routines.map((r) => (
@@ -41,7 +52,7 @@ export default function Day() {
                 type="button"
                 role="tab"
                 aria-selected={r.id === routine.id}
-                onClick={() => setOpen(r.id)}
+                onClick={() => { if (r.id !== routine.id) { hush(); pendingCue.current = "select"; setOpen(r.id); } }}
                 className={cx("flex h-14 items-center gap-2 rounded-xl px-3 text-lg font-bold", r.id === routine.id && "bg-sun")}
               >
                 <Pic src={word(r.icon, g).img} size={36} />
@@ -49,7 +60,7 @@ export default function Day() {
               </button>
             ))}
           </div>
-        )}
+        )}</div>
       </ChildBar>
       {now ? (
         <>
