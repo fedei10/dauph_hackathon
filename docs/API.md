@@ -18,7 +18,7 @@ credentials. Missing/invalid/expired token → `401` with `WWW-Authenticate: Bea
 
 ## Response envelope
 
-Every response, success or error:
+JSON responses use the following envelope (health and binary media are exceptions).
 
 ```json
 { "code": 200, "message": "OK", "data": { ... } }
@@ -223,12 +223,115 @@ or `503` with `connected: false`.
 
 ---
 
-## Data model (16 tables)
+## Personalization
+
+See the [engine handoff](AI_ENGINE.md) for local demo commands, the file map and evaluation.
+
+Only owners and caregivers can start, review or decide a run. All readers with a live
+child grant can retrieve published content and use speech. The API does not accept
+an actor ID, a checkpoint thread ID, a tool list or a model override from the client.
+
+| Method and route under /api/v1 | Input | Successful data |
+| --- | --- | --- |
+| POST /agents/plan | `{"child_id":"<uuid>","goal":"Ask for water"}` | 202 Run |
+| GET /agents/runs/{run_id} | UUID path | 200 Run |
+| POST /agents/runs/{run_id}/approve | Decision | 202 Run |
+| POST /agents/runs/{run_id}/reject | Decision | 202 Run |
+| POST /agents/runs/{run_id}/revise | Decision with feedback | 202 Run |
+| GET /children/{child_id}/stories | pagination | 200 Page of Story |
+| GET /children/{child_id}/exercises | pagination | 200 Page of Exercise |
+| POST /speech/generate | `{"child_id":"<uuid>","text":"نحب ماء","voice":"ar-TN-ReemNeural"}` | 200 `{"audio_id":"<uuid>"}` |
+| GET /speech/voices | none | 200 array of voice names |
+| GET /speech/{audio_id} | UUID path | 200 private audio/mpeg bytes |
+
+Goal length is 1–1000. A Decision is `{"draft_version":1,"feedback":"Use two pages"}`.
+Use the exact positive integer from review. Feedback is optional except for revisions
+(1–1000 characters). A new POST creates a separate goal. Poll the returned ID instead
+of resubmitting a goal. Decision conflicts and unresolved media return 409. Request
+revision after adding missing symbols. Speech accepts up to 2000 characters and an
+optional voice from /speech/voices. Azure unavailability returns 503. Send bearer auth
+on audio downloads too. Never expose the media directory as static files.
+
+Run fields are `run_id`, `status`, nullable `error`, `draft_id`, `draft_version`,
+`approval_id`, and `plan`. IDs are UUIDs. Poll while queued, running or publishing.
+Show the review only at awaiting_approval. Stop on rejected, completed or failed.
+On validation exhaustion the run also carries repair_attempts and issues with resource
+and message. The approved plan supplies the rendering snapshot for active child resources.
+
+- Plan includes objective, decision_summary, board_version, reused_vocabulary,
+  proposed_vocabulary, stories, exercises and media_requirements (unresolved labels).
+- Entries include label, spoken, pictogram_id, source, glyph, image_path, audio_required,
+  audio_id and vocabulary id when stored. Proposals add arabic, french, english, category,
+  reason, symbol, board_id, new_board and zero-based position. The symbol is a search term.
+- Story includes id, title and ordered pages. Each page includes page_number (from 1),
+  text, narration, word, vocabulary_id, label, pictogram_id, source, image_path, glyph and audio_id.
+- Exercise includes id, exercise_type (picture_matching), instruction, target_word,
+  choices, correct_choice_index (from 0), hint_after_attempts, show_answer_after_attempts
+  and audio_id. Choice fields are label, vocabulary_id, pictogram_id, source, image_path
+  and glyph. Compare the selected index locally. Render an optional hint after one
+  miss and offer the answer after two. Never send a child's selections to the LLM.
+- Before publication audio and new vocabulary IDs are absent or null. Unresolved
+  symbols can have a null pictogram_id. Image paths refer to the team's local catalog.
+  Fetch verified artwork with authenticated GET /pictograms/{pictogram_id}/image.
+  SVG, PNG, JPEG and WebP files up to 5 MB are supported. The route returns 404
+  for placeholders, missing or modified files and unverified redistribution terms.
+
+### Related features
+
+Use `"kind":"routine"` alongside child_id and goal on POST /agents/plan to request
+an ordered visual routine. Approved routines appear in stories with kind routine.
+The default kind practice generates stories with kind story and/or matching exercises.
+
+| Route | Contract |
+| --- | --- |
+| GET /children/{child_id}/activity-report | Owner/caregiver only. Returns counts by event type, summary and optional next_goal. Groq can select a focus and an available word. The server computes and renders the numbers. |
+| POST /children/{child_id}/suggestions | Any reader. Accepts sentence (up to 500 chars) and context (up to 120), both optional strings. Returns up to three visible board choices with label and vocabulary_id. No automatic speech, insertion or tile changes. |
+| GET /children/{child_id}/tutor | Owner/caregiver only. Returns attempts, completed, hints and nullable proposed_choices for up to 30 recent sessions. Set child preferences.tutor to {"min_choices":2,"max_choices":4} for proposals. Hints come from integer result.hints, completion from ended_at. Nothing is applied automatically. |
+
+These are activity summaries and practice proposals. They do not establish ability or clinical improvement.
+
+### Browser example
+
+Pass Clerk's getToken function, fetch a new token on each poll and download speech as a blob.
+
+```ts
+async function kelma(getToken: () => Promise<string | null>, path: string, body?: object) {
+  const token = await getToken()
+  if (!token) throw new Error("Sign in first")
+  const r = await fetch("http://localhost:8000/api/v1" + path, {
+    method: body ? "POST" : "GET",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined
+  })
+  if (r.ok && r.headers.get("content-type")?.startsWith("audio/")) return r.blob()
+  const result = await r.json()
+  if (!r.ok) throw new Error(result.message)
+  return result.data
+}
+
+const { children } = await kelma(getToken, "/auth/me")
+const child_id = children[0].child_id // use the caregiver's selection
+const run = await kelma(getToken, "/agents/plan", {
+  child_id, goal: "Help Adam ask his teacher for help when he doesn't understand an exercise."
+})
+const path = "/agents/runs/" + run.run_id
+const review = await kelma(getToken, path) // poll every 1–2 seconds until review
+// Attach this handler to the adult's explicit approval button only.
+const approve = () => kelma(getToken, path + "/approve", { draft_version: review.draft_version })
+// Once polling returns completed
+const stories = await kelma(getToken, "/children/" + child_id + "/stories")
+const exercises = await kelma(getToken, "/children/" + child_id + "/exercises")
+// Ordinary Speak uses no graph.
+const clip = await kelma(getToken, "/speech/generate", { child_id, text: "نحب ماء" })
+const blob = await kelma(getToken, "/speech/" + clip.audio_id)
+```
+
+## Data model (17 application tables)
 
 `users`, `child_profiles`, `child_access`, `pictograms`, `vocabulary`,
 `communication_boards`, `board_tiles`, `communication_goals`, `learning_plans`,
 `social_stories`, `social_story_pages`, `exercises`, `exercise_sessions`,
-`communication_events`, `agent_runs`, `approvals`.
+`communication_events`, `agent_runs`, `approvals`, `audio_assets`.
 
 - UUID primary keys (`gen_random_uuid()`), `timestamptz` timestamps; DB sessions run in UTC.
 - Soft delete (`deleted_at`) on user-editable entities; `communication_events` is append-only.
@@ -243,11 +346,44 @@ or `503` with `connected: false`.
 
 ## Running locally
 
+Configure backend/.env from .env.example. Use a direct or session PostgreSQL connection
+with schema creation privileges. Do not use a transaction pooler. On startup the app
+initializes LangGraph's private kelma_graph schema separately from Alembic. Checkpoints
+contain personal data. Restrict database access, backups and retention accordingly.
+Keep a persistent MEDIA_ROOT on the API host. Synthetic demo only: set
+`ALLOW_DEMO_SYMBOLS=true` to render seeded Unicode symbols. The default blocks them.
+Production needs verified files. Use GPT-OSS 120B for generation. A legacy model name
+outside the GPT-OSS pair falls back to 120B. Set LLM_TEMPERATURE=0.2 for the baseline.
+Only synthetic CLI runs attach Opik callbacks. Groq processes supplied goals, vocabulary,
+communication preferences and activity summaries. Azure receives text to speak.
+
+Each FastAPI process runs one consumer. The database holds the queue, decisions and
+thread IDs. A transaction advisory lock serializes workers per run. On restart a consumer
+picks up queued, running and publishing jobs from the last durable checkpoint. An external
+call interrupted before checkpointing may repeat. Review survives restart. Failed runs
+require a new submission. Keep the API running while polling. Use a single host for audio.
+
+For a custom catalog, put files under MEDIA_ROOT/pictograms and pass a JSON array to
+`uv run python -m scripts.import_symbols symbols.json`. Review creator, ownership and
+redistribution rights manually. Repeat with `--verified` only after review and with
+license terms populated. Use a fresh external_id for changed artwork. Unverified
+records cannot satisfy publication. Example manifest entry:
+
+```json
+{"external_id":"help_001","label_derja":"عاوني","label_ar":"مساعدة","label_fr":"aide-moi",
+ "label_en":"help me","keywords":["help","assistance","عاون"],"category":"action",
+ "image_path":"pictograms/help_001.svg","creator":"Kelma team","license":null}
+```
+
 ```bash
 cd backend
 make install                 # uv sync
 make migrate                 # alembic upgrade head on the DB in .env
 make seed clerk=user_xxx     # synthetic Adam + 24-tile Derja board, owned by your Clerk user
 make run                     # http://localhost:8000/docs
-make test-db && make test    # separate local Postgres (kelma_test on :55432)
+make test-db                 # separate local Postgres (kelma_test on :55432)
+make test                    # resets the test schema
+uv run python -m scripts.starter_audio  # optional Azure starter cache
+uv run python -m scripts.smoke_ai       # live Groq and Opik
+uv run pytest -qs tests/live_personalization.py  # synthetic only, resets local test DB
 ```

@@ -41,6 +41,7 @@ class PictogramRead(ORMModel):
     )
 
     id: uuid.UUID
+    manifest: dict | None = None
     slug: str
     label: str
     language: str

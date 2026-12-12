@@ -1,6 +1,7 @@
 """Import every model so Base.metadata is complete for Alembic and relationship resolution."""
 
 from app.models.agent import AgentRun, AgentRunStatus, Approval, ApprovalStatus, ApprovalSubjectType
+from app.models.audio import AudioAsset
 from app.models.board import BoardTile, CommunicationBoard
 from app.models.child import ChildAccess, ChildAccessRole, ChildProfile
 from app.models.event import CommunicationEvent, CommunicationEventType
@@ -17,6 +18,7 @@ __all__ = [
     "Approval",
     "ApprovalStatus",
     "ApprovalSubjectType",
+    "AudioAsset",
     "BoardTile",
     "ChildAccess",
     "ChildAccessRole",

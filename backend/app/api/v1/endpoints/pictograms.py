@@ -1,6 +1,7 @@
 from typing import Annotated
+from uuid import UUID
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 
 from app.api.dependencies import CurrentUser, DbSession, PageDep
 from app.schemas.common import ERROR_RESPONSES, ApiResponse, Page, ok, paginated
@@ -27,3 +28,19 @@ async def search_pictograms(
 ):
     items, total = await pictogram_service.search(db, q, params, language=language)
     return ok(paginated([PictogramRead.model_validate(p) for p in items], total, params))
+
+
+@router.get(
+    "/{pictogram_id}/image", response_class=Response, responses={200: {"content": {"image/*": {}}}}
+)
+async def image(pictogram_id: UUID, user: CurrentUser, db: DbSession):
+    data, mime = await pictogram_service.image(db, pictogram_id)
+    return Response(
+        data,
+        media_type=mime,
+        headers={
+            "Content-Security-Policy": "default-src 'none'; sandbox",
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store",
+        },
+    )

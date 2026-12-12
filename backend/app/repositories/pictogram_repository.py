@@ -23,6 +23,10 @@ class PictogramRepository(BaseRepository[Pictogram]):
             or_(
                 Pictogram.label.ilike(pattern, escape="\\"),
                 Pictogram.slug.ilike(pattern, escape="\\"),
+                *(
+                    Pictogram.manifest[k].astext.ilike(pattern, escape="\\")
+                    for k in ("label_derja", "label_ar", "label_fr", "label_en", "category")
+                ),
                 Pictogram.keywords.contains([term]),  # keywords @> ARRAY[term], uses the GIN index
             )
         ]

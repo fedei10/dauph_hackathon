@@ -5,8 +5,10 @@ from app.api.v1.endpoints import health
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
+from app.services.agent_service import lifespan
 
 app = FastAPI(
+    lifespan=lifespan,
     title="Kelma API",
     version="0.1.0",
     description="Agentic AAC personalization platform. Authenticate with a Clerk session "

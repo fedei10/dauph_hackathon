@@ -1,0 +1,159 @@
+from typing import Literal
+from uuid import UUID
+
+from fastapi import APIRouter
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.api.dependencies import CurrentUser, DbSession, PageDep
+from app.models import AgentRunStatus
+from app.repositories.agent_repository import AgentRepository
+from app.schemas.common import ApiResponse, ErrorResponse, Page, ok, paginated
+from app.services import agent_service
+from app.services.authorization import require_child_role
+
+router = APIRouter(responses={i: {"model": ErrorResponse} for i in (401, 403, 404, 409, 422)})
+
+
+class Goal(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    child_id: UUID
+    goal: str = Field(min_length=1, max_length=1000)
+    kind: Literal["practice", "routine"] = "practice"
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    draft_version: int = Field(ge=1, strict=True)
+    feedback: str = Field("", max_length=1000)
+
+
+class Revision(Decision):
+    feedback: str = Field(min_length=1, max_length=1000)
+
+
+class Symbol(BaseModel):
+    label: str
+    pictogram_id: UUID | None
+    glyph: str | None
+    image_path: str | None
+    source: str | None
+    vocabulary_id: UUID | None = None
+
+
+class Entry(Symbol):
+    id: UUID | None = None
+    english: str | None
+    spoken: str
+    audio_id: UUID | None = None
+    audio_required: bool
+
+
+class Proposal(Entry):
+    french: str
+    arabic: str
+    category: str
+    symbol: str
+    reason: str
+    position: int
+    board_id: UUID | None
+    new_board: bool
+
+
+class StoryPage(Symbol):
+    text: str
+    word: str
+    narration: str
+    page_number: int
+    audio_id: UUID | None = None
+
+
+class Story(BaseModel):
+    kind: Literal["story", "routine"] = "story"
+    id: UUID
+    title: str
+    pages: list[StoryPage]
+
+
+class Exercise(BaseModel):
+    id: UUID
+    exercise_type: str
+    instruction: str
+    choices: list[Symbol]
+    target_word: str
+    correct_choice_index: int
+    hint_after_attempts: int
+    show_answer_after_attempts: int
+    audio_id: UUID | None = None
+
+
+class Draft(BaseModel):
+    objective: str
+    decision_summary: str
+    board_version: int | None
+    reused_vocabulary: list[Entry]
+    proposed_vocabulary: list[Proposal]
+    stories: list[Story]
+    exercises: list[Exercise]
+    media_requirements: list[str]
+
+
+class Issue(BaseModel):
+    resource: str
+    message: str
+
+
+class Run(BaseModel):
+    issues: list[Issue] = Field(default_factory=list)
+    repair_attempts: int | None = None
+    run_id: UUID
+    status: AgentRunStatus
+    error: str | None
+    draft_version: int | None = None
+    draft_id: UUID | None = None
+    approval_id: UUID | None = None
+    plan: Draft | None = None
+
+
+@router.post("/agents/plan", status_code=202, response_model=ApiResponse[Run])
+async def plan(body: Goal, user: CurrentUser, db: DbSession):
+    return ok(await agent_service.start(db, user, body), "Queued", 202)
+
+
+@router.get("/agents/runs/{run_id}", response_model=ApiResponse[Run])
+async def progress(run_id: UUID, user: CurrentUser, db: DbSession):
+    return ok(await agent_service.access(db, user, run_id))
+
+
+@router.post("/agents/runs/{run_id}/approve", status_code=202, response_model=ApiResponse[Run])
+async def approve(run_id: UUID, body: Decision, user: CurrentUser, db: DbSession):
+    return ok(
+        await agent_service.access(db, user, run_id, "approve", body), "Decision recorded", 202
+    )
+
+
+@router.post("/agents/runs/{run_id}/reject", status_code=202, response_model=ApiResponse[Run])
+async def reject(run_id: UUID, body: Decision, user: CurrentUser, db: DbSession):
+    return ok(
+        await agent_service.access(db, user, run_id, "reject", body), "Decision recorded", 202
+    )
+
+
+@router.post("/agents/runs/{run_id}/revise", status_code=202, response_model=ApiResponse[Run])
+async def revise(run_id: UUID, body: Revision, user: CurrentUser, db: DbSession):
+    return ok(
+        await agent_service.access(db, user, run_id, "revise", body), "Decision recorded", 202
+    )
+
+
+@router.get("/children/{child_id}/stories", response_model=ApiResponse[Page[Story]])
+async def stories(child_id: UUID, user: CurrentUser, db: DbSession, params: PageDep):
+    await require_child_role(db, user, child_id)
+    items, total = await AgentRepository(db).published(child_id, "stories", params)
+    return ok(paginated(items, total, params))
+
+
+@router.get("/children/{child_id}/exercises", response_model=ApiResponse[Page[Exercise]])
+async def exercises(child_id: UUID, user: CurrentUser, db: DbSession, params: PageDep):
+    await require_child_role(db, user, child_id)
+    items, total = await AgentRepository(db).published(child_id, "exercises", params)
+    return ok(paginated(items, total, params))

@@ -1,11 +1,39 @@
 from functools import lru_cache
+from pathlib import Path
+from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
+    ALLOW_DEMO_SYMBOLS: bool = False
+    GROQ_API_KEY: SecretStr = SecretStr("")
+    LLM_PROVIDER: Literal["groq"] = "groq"
+    LLM_MODEL: str = "openai/gpt-oss-120b"
+    LLM_FAST_MODEL: str = "openai/gpt-oss-20b"
+    LLM_TEMPERATURE: float = 0.2
+    LLM_TIMEOUT: float = Field(60, gt=0)
+    LLM_MAX_RETRIES: int = Field(2, ge=0, le=5)
+    AGENT_MAX_ITERATIONS: int = Field(10, ge=1, le=30)
+    AGENT_MAX_REPAIR_ATTEMPTS: int = Field(2, ge=0, le=5)
+    OPIK_API_KEY: SecretStr = SecretStr("")
+    OPIK_WORKSPACE: str = ""
+    OPIK_PROJECT_NAME: str = "kelma"
+    OPIK_TRACK_DISABLE: bool = False
+    TTS_PROVIDER: Literal["azure"] = "azure"
+    AZURE_SPEECH_KEY: SecretStr = SecretStr("")
+    AZURE_SPEECH_REGION: str = Field("", pattern="^[a-z0-9-]*$")
+    TTS_LANGUAGE: Literal["ar-TN"] = "ar-TN"
+    TTS_VOICE: str = "ar-TN-ReemNeural"
+    TTS_ALTERNATIVE_VOICE: str = "ar-TN-HediNeural"
+    TTS_OUTPUT_FORMAT: Literal["audio-24khz-48kbitrate-mono-mp3"] = (
+        "audio-24khz-48kbitrate-mono-mp3"
+    )
+    TTS_TIMEOUT: float = Field(30, gt=0)
+    TTS_CACHE_ENABLED: bool = True
+    MEDIA_ROOT: Path = Path("./media")
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # Clerk

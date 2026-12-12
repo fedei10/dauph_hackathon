@@ -29,7 +29,9 @@ TEST_DB = {
     "POSTGRES_DB": os.environ.get("TEST_POSTGRES_DB", "kelma_test"),
     "POSTGRES_SSLMODE": os.environ.get("TEST_POSTGRES_SSLMODE", "disable"),
 }
-if not TEST_DB["POSTGRES_DB"].endswith("_test"):
+if TEST_DB["POSTGRES_HOST"] not in ("127.0.0.1", "localhost", "::1") or not TEST_DB[
+    "POSTGRES_DB"
+].endswith("_test"):
     raise RuntimeError(
         "Refusing to run: TEST_POSTGRES_DB must end with '_test' (the suite drops all tables)."
     )
@@ -42,6 +44,11 @@ AUTHORIZED_PARTY = "http://localhost:3000"
 os.environ.update(
     {
         **TEST_DB,
+        "LLM_MODEL": "openai/gpt-oss-120b",
+        "LLM_MAX_RETRIES": "2",
+        "OPIK_TRACK_DISABLE": "true",
+        "GROQ_API_KEY": "",
+        "AZURE_SPEECH_KEY": "",
         "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_dummy",
         "CLERK_SECRET_KEY": "sk_test_dummy",
         "CLERK_JWT_KEY": SIGNING_KEY.public_key()
@@ -61,6 +68,13 @@ from sqlalchemy import text
 
 from app.db.base import Base
 from app.db.session import SessionLocal, engine
+
+if (
+    engine.url.host != TEST_DB["POSTGRES_HOST"]
+    or engine.url.database != TEST_DB["POSTGRES_DB"]
+    or engine.url.port != int(TEST_DB["POSTGRES_PORT"])
+):
+    raise RuntimeError("Invalid test database binding")
 from app.main import app
 from scripts.seed import seed
 

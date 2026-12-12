@@ -11,6 +11,10 @@ from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin, str_enum
 
 
 class AgentRunStatus(StrEnum):
+    AWAITING_APPROVAL = "awaiting_approval"
+    PUBLISHING = "publishing"
+    COMPLETED = "completed"
+    REJECTED = "rejected"
     QUEUED = "queued"
     RUNNING = "running"
     SUCCEEDED = "succeeded"
@@ -42,6 +46,7 @@ class AgentRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         ForeignKey("child_profiles.id", ondelete="CASCADE")
     )
     agent_name: Mapped[str] = mapped_column(String(80))
+    thread_id: Mapped[str | None] = mapped_column(String(64), unique=True)
     status: Mapped[AgentRunStatus] = mapped_column(
         str_enum(AgentRunStatus, "agent_run_status"),
         default=AgentRunStatus.QUEUED,

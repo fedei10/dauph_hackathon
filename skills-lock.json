@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "skills": {
+    "deep-agents-core": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/deep-agents-core/SKILL.md",
+      "computedHash": "6e0833829c230eeeb21de0e240a38b6b4c2bfcc9d23ef5f693fb2657dc1c2178"
+    },
+    "deep-agents-memory": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/deep-agents-memory/SKILL.md",
+      "computedHash": "545f946106a8346cdcfbf034c6959289f68bb8712e3273bcbbd02a8c4a8cc69e"
+    },
+    "deep-agents-orchestration": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/deep-agents-orchestration/SKILL.md",
+      "computedHash": "a56db50d68774571d86750be1ad327eaf7beb6f11b574a456ff318f8aeda4169"
+    },
+    "deepagents-python-quickstart": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/deepagents-python-quickstart/SKILL.md",
+      "computedHash": "36ec18df1d0dd957c2a25578e3d4487f8c410c7644dd28d5f4916248a38bb30d"
+    },
+    "deepagents-typescript-quickstart": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/deepagents-typescript-quickstart/SKILL.md",
+      "computedHash": "3febd251ede250674dbd199ec76e2fdef8ee8985cc86c900569038d28e409cdd"
+    },
+    "ecosystem-primer": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/ecosystem-primer/SKILL.md",
+      "computedHash": "c33a80383dd1527722c60dcdad848fee0edebf366f90c809a10eb13ef80234eb"
+    },
+    "eval-engineering": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/eval-engineering/SKILL.md",
+      "computedHash": "90d29383a51ebb1afc1b6dfb4fbf829343cb25e3c008828a4766df884efaa19b"
+    },
+    "langchain-agent-experiments": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/langchain-agent-experiments/SKILL.md",
+      "computedHash": "b268f9e3826d6b643be594e0844f0c5282bd6ed35a435c836330f62bd6bf6d64"
+    },
+    "langchain-agent-monitoring": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/langchain-agent-monitoring/SKILL.md",
+      "computedHash": "708d8f3d91ea379499288729c10c31080f79e4eb58aabfd010e2fa42f5cb4f49"
+    },
+    "langchain-agent-tracing": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/langchain-agent-tracing/SKILL.md",
+      "computedHash": "0f01962853a8f9314bad58773892c095c4d3ceebf55b5fd4f64c26db59426cc6"
+    },
+    "langchain-build-agent": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/langchain-build-agent/SKILL.md",
+      "computedHash": "d07dbbdfcf66fb97c4ac2cdfa039e4fb8c548b80d12c6fadc28e733aabaf4d42"
+    },
+    "langchain-dependencies": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langchain-dependencies/SKILL.md",
+      "computedHash": "9edb6a86bd915924b4d48dbae28864080dd5f81fc465e1021330a5d7e579a781"
+    },
+    "langchain-eval-engineering": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/langchain-eval-engineering/SKILL.md",
+      "computedHash": "50b7c77636d164ffaf11e48e1e3f4e08733d947461ec2bd41d5eefc6396eaf76"
+    },
+    "langchain-fundamentals": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langchain-fundamentals/SKILL.md",
+      "computedHash": "702084dfd0de9714577221c626127bcfa24a8b7f742d1f8914725ffaebbc0747"
+    },
+    "langchain-managed-deep-agents": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/langchain-managed-deep-agents/SKILL.md",
+      "computedHash": "054b66839a4f019ec767156a1c7158e150b5f263ea86efaf3da851621d747e13"
+    },
+    "langchain-middleware": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langchain-middleware/SKILL.md",
+      "computedHash": "aa84c896d969f60056aef009025a0dbf78ad57815e464172245610be2ac5fe1e"
+    },
+    "langchain-python-quickstart": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langchain-python-quickstart/SKILL.md",
+      "computedHash": "213b69b91348c78b011b4e098f8ef3abc71169fee1eaaa566e0b17258dc39f43"
+    },
+    "langchain-rag": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langchain-rag/SKILL.md",
+      "computedHash": "3c1914776e7ac04cf988e02d51a5a2365123aa81d229767a99a3cc1e8b4c6899"
+    },
+    "langchain-typescript-quickstart": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langchain-typescript-quickstart/SKILL.md",
+      "computedHash": "69c4c2ddee384c079655a158c4acb59c353c68e168e1b5edd6255603367f681b"
+    },
+    "langgraph-cli": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langgraph-cli/SKILL.md",
+      "computedHash": "f76db9319076db88f54cb769db4779ddd02ea7ec643f14995c0bef32b73ff0ee"
+    },
+    "langgraph-decision-models": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langgraph-decision-models/SKILL.md",
+      "computedHash": "93273f64803be95f4e79655ea8aaf7c2e31340fe29292decefd5fa5ef8417659"
+    },
+    "langgraph-fundamentals": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langgraph-fundamentals/SKILL.md",
+      "computedHash": "65abf8474c302203e96e31922d97576f453818b702bff7d2df661bf3e2510176"
+    },
+    "langgraph-human-in-the-loop": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langgraph-human-in-the-loop/SKILL.md",
+      "computedHash": "bd97e9e0a17709138264b5a12f55567471f1c54bc814fc9381f869ed0e56ffb2"
+    },
+    "langgraph-persistence": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langgraph-persistence/SKILL.md",
+      "computedHash": "92514ede4fbb93c4199ac38579dca04fb88d125b733c41f2d91c53781b884f69"
+    },
+    "langgraph-python-quickstart": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langgraph-python-quickstart/SKILL.md",
+      "computedHash": "3d8223e943b683a00db998bd1f162ca3359fd64b5966c5106f4012cbcf3233fb"
+    },
+    "langgraph-typescript-quickstart": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/langgraph-typescript-quickstart/SKILL.md",
+      "computedHash": "b301660fa5db22abd7568875a8842c5db8f3a50bf8e4b8467fb942aadf00b670"
+    },
+    "managed-deep-agents": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/managed-deep-agents/SKILL.md",
+      "computedHash": "c10b7abe487196df5e7f59af0e7924d6cf370e6c3d212e9e0bd9734a4aad73cd"
+    },
+    "swarm": {
+      "source": "langchain-ai/langchain-skills",
+      "sourceType": "github",
+      "skillPath": "skills/.legacy/swarm/SKILL.md",
+      "computedHash": "e0a4a5023bd669dedfaf2afe4aa88f81a6f5dadef30224ecbd1e55b60f031370"
+    }
+  }
+}
