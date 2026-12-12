@@ -1,0 +1,1388 @@
+[
+ {
+  "id": "ana",
+  "derja": "أنا",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "ana-boy",
+   "ana-girl"
+  ]
+ },
+ {
+  "id": "mama",
+  "derja": "ماما",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "mama-no-scarf",
+   "mama-scarf"
+  ]
+ },
+ {
+  "id": "baba",
+  "derja": "بابا",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "baba"
+  ]
+ },
+ {
+  "id": "grandma",
+  "derja": "ميمتي",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "grandma-boy",
+   "grandma-girl"
+  ]
+ },
+ {
+  "id": "grandpa",
+  "derja": "جدّي",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "grandpa"
+  ]
+ },
+ {
+  "id": "brother",
+  "derja": "خويا",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "brother-boy",
+   "brother-girl"
+  ]
+ },
+ {
+  "id": "sister",
+  "derja": "أختي",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "sister-boy",
+   "sister-girl"
+  ]
+ },
+ {
+  "id": "baby",
+  "derja": "ببّي",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "baby"
+  ]
+ },
+ {
+  "id": "friend",
+  "derja": "صاحبي",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "friend-boy",
+   "friend-girl"
+  ]
+ },
+ {
+  "id": "teacher",
+  "derja": "المعلمة",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "teacher"
+  ]
+ },
+ {
+  "id": "doctor",
+  "derja": "الطبيب",
+  "class": "people",
+  "group": "People",
+  "files": [
+   "doctor"
+  ]
+ },
+ {
+  "id": "hello",
+  "derja": "عسلامة",
+  "class": "social",
+  "group": "Talking",
+  "files": [
+   "hello-boy",
+   "hello-girl"
+  ]
+ },
+ {
+  "id": "yes",
+  "derja": "إيه",
+  "class": "social",
+  "group": "Talking",
+  "files": [
+   "yes-boy",
+   "yes-girl"
+  ]
+ },
+ {
+  "id": "no",
+  "derja": "لا",
+  "class": "social",
+  "group": "Talking",
+  "files": [
+   "no-boy",
+   "no-girl"
+  ]
+ },
+ {
+  "id": "stop",
+  "derja": "يزّي",
+  "class": "social",
+  "group": "Talking",
+  "files": [
+   "stop"
+  ]
+ },
+ {
+  "id": "confused",
+  "derja": "ما فهمتش",
+  "class": "social",
+  "group": "Talking",
+  "files": [
+   "confused-boy",
+   "confused-girl"
+  ]
+ },
+ {
+  "id": "want",
+  "derja": "نحب",
+  "class": "actions",
+  "group": "Talking",
+  "files": [
+   "want-boy",
+   "want-girl"
+  ]
+ },
+ {
+  "id": "give",
+  "derja": "أعطيني",
+  "class": "actions",
+  "group": "Talking",
+  "files": [
+   "give-boy",
+   "give-girl"
+  ]
+ },
+ {
+  "id": "help",
+  "derja": "عاوني",
+  "class": "actions",
+  "group": "Talking",
+  "files": [
+   "help-boy",
+   "help-girl"
+  ]
+ },
+ {
+  "id": "more",
+  "derja": "زادة",
+  "class": "describing",
+  "group": "Talking",
+  "files": [
+   "more"
+  ]
+ },
+ {
+  "id": "drink",
+  "derja": "نشرب",
+  "class": "actions",
+  "group": "Actions",
+  "files": [
+   "drink-boy",
+   "drink-girl"
+  ]
+ },
+ {
+  "id": "eat",
+  "derja": "ناكل",
+  "class": "actions",
+  "group": "Actions",
+  "files": [
+   "eat-boy",
+   "eat-girl"
+  ]
+ },
+ {
+  "id": "play",
+  "derja": "نلعب",
+  "class": "actions",
+  "group": "Actions",
+  "files": [
+   "play-boy",
+   "play-girl"
+  ]
+ },
+ {
+  "id": "draw",
+  "derja": "نرسم",
+  "class": "actions",
+  "group": "Actions",
+  "files": [
+   "draw-boy",
+   "draw-girl"
+  ]
+ },
+ {
+  "id": "sleep",
+  "derja": "نرقد",
+  "class": "actions",
+  "group": "Actions",
+  "files": [
+   "sleep-boy",
+   "sleep-girl"
+  ]
+ },
+ {
+  "id": "wake",
+  "derja": "نفيق",
+  "class": "actions",
+  "group": "Morning and hygiene",
+  "files": [
+   "wake-boy",
+   "wake-girl"
+  ]
+ },
+ {
+  "id": "wash",
+  "derja": "نغسل وجهي",
+  "class": "actions",
+  "group": "Morning and hygiene",
+  "files": [
+   "wash-boy",
+   "wash-girl"
+  ]
+ },
+ {
+  "id": "brushteeth",
+  "derja": "نغسل سنّي",
+  "class": "actions",
+  "group": "Morning and hygiene",
+  "files": [
+   "brushteeth-boy",
+   "brushteeth-girl"
+  ]
+ },
+ {
+  "id": "washhands",
+  "derja": "نغسل يدّي",
+  "class": "actions",
+  "group": "Morning and hygiene",
+  "files": [
+   "washhands"
+  ]
+ },
+ {
+  "id": "shower",
+  "derja": "ندوّش",
+  "class": "actions",
+  "group": "Morning and hygiene",
+  "files": [
+   "shower-boy",
+   "shower-girl"
+  ]
+ },
+ {
+  "id": "dress",
+  "derja": "نلبس حوايجي",
+  "class": "actions",
+  "group": "Morning and hygiene",
+  "files": [
+   "dress-boy",
+   "dress-girl"
+  ]
+ },
+ {
+  "id": "breakfast",
+  "derja": "نفطر",
+  "class": "actions",
+  "group": "Morning and hygiene",
+  "files": [
+   "breakfast"
+  ]
+ },
+ {
+  "id": "goschool",
+  "derja": "نمشي للمكتب",
+  "class": "actions",
+  "group": "Morning and hygiene",
+  "files": [
+   "goschool-boy",
+   "goschool-girl"
+  ]
+ },
+ {
+  "id": "toilet",
+  "derja": "الطواليت",
+  "class": "things",
+  "group": "Toilet",
+  "files": [
+   "toilet"
+  ]
+ },
+ {
+  "id": "pee",
+  "derja": "نعمل بيبي",
+  "class": "actions",
+  "group": "Toilet",
+  "files": [
+   "pee"
+  ]
+ },
+ {
+  "id": "poo",
+  "derja": "نعمل كاكا",
+  "class": "actions",
+  "group": "Toilet",
+  "files": [
+   "poo"
+  ]
+ },
+ {
+  "id": "happy",
+  "derja": "فرحان",
+  "class": "feelings",
+  "group": "Feelings",
+  "files": [
+   "happy-boy",
+   "happy-girl"
+  ]
+ },
+ {
+  "id": "sad",
+  "derja": "حزين",
+  "class": "feelings",
+  "group": "Feelings",
+  "files": [
+   "sad-boy",
+   "sad-girl"
+  ]
+ },
+ {
+  "id": "angry",
+  "derja": "غضبان",
+  "class": "feelings",
+  "group": "Feelings",
+  "files": [
+   "angry-boy",
+   "angry-girl"
+  ]
+ },
+ {
+  "id": "scared",
+  "derja": "خايف",
+  "class": "feelings",
+  "group": "Feelings",
+  "files": [
+   "scared-boy",
+   "scared-girl"
+  ]
+ },
+ {
+  "id": "tired",
+  "derja": "تاعب",
+  "class": "feelings",
+  "group": "Feelings",
+  "files": [
+   "tired-boy",
+   "tired-girl"
+  ]
+ },
+ {
+  "id": "pain",
+  "derja": "كرشي توجع",
+  "class": "feelings",
+  "group": "Pain and illness",
+  "files": [
+   "pain-boy",
+   "pain-girl"
+  ]
+ },
+ {
+  "id": "headache",
+  "derja": "راسي يوجع",
+  "class": "feelings",
+  "group": "Pain and illness",
+  "files": [
+   "headache-boy",
+   "headache-girl"
+  ]
+ },
+ {
+  "id": "toothache",
+  "derja": "سنّي توجع",
+  "class": "feelings",
+  "group": "Pain and illness",
+  "files": [
+   "toothache-boy",
+   "toothache-girl"
+  ]
+ },
+ {
+  "id": "sick",
+  "derja": "مريض",
+  "class": "feelings",
+  "group": "Pain and illness",
+  "files": [
+   "sick-boy",
+   "sick-girl"
+  ]
+ },
+ {
+  "id": "medicine",
+  "derja": "دواء",
+  "class": "things",
+  "group": "Pain and illness",
+  "files": [
+   "medicine"
+  ]
+ },
+ {
+  "id": "big",
+  "derja": "كبير",
+  "class": "describing",
+  "group": "Describing",
+  "files": [
+   "big"
+  ]
+ },
+ {
+  "id": "small",
+  "derja": "صغير",
+  "class": "describing",
+  "group": "Describing",
+  "files": [
+   "small"
+  ]
+ },
+ {
+  "id": "hot",
+  "derja": "سخون",
+  "class": "describing",
+  "group": "Describing",
+  "files": [
+   "hot"
+  ]
+ },
+ {
+  "id": "cold",
+  "derja": "بارد",
+  "class": "describing",
+  "group": "Describing",
+  "files": [
+   "cold"
+  ]
+ },
+ {
+  "id": "water",
+  "derja": "ماء",
+  "class": "things",
+  "group": "Drinks",
+  "files": [
+   "water"
+  ]
+ },
+ {
+  "id": "milk",
+  "derja": "حليب",
+  "class": "things",
+  "group": "Drinks",
+  "files": [
+   "milk"
+  ]
+ },
+ {
+  "id": "juice",
+  "derja": "عصير",
+  "class": "things",
+  "group": "Drinks",
+  "files": [
+   "juice"
+  ]
+ },
+ {
+  "id": "tea",
+  "derja": "تاي",
+  "class": "things",
+  "group": "Drinks",
+  "files": [
+   "tea"
+  ]
+ },
+ {
+  "id": "cup",
+  "derja": "كاس",
+  "class": "things",
+  "group": "Drinks",
+  "files": [
+   "cup"
+  ]
+ },
+ {
+  "id": "apple",
+  "derja": "تفّاحة",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "apple"
+  ]
+ },
+ {
+  "id": "banana",
+  "derja": "بنانة",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "banana"
+  ]
+ },
+ {
+  "id": "orange",
+  "derja": "بردقان",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "orange"
+  ]
+ },
+ {
+  "id": "strawberry",
+  "derja": "فراز",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "strawberry"
+  ]
+ },
+ {
+  "id": "grapes",
+  "derja": "عنب",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "grapes"
+  ]
+ },
+ {
+  "id": "watermelon",
+  "derja": "دلّاع",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "watermelon"
+  ]
+ },
+ {
+  "id": "melon",
+  "derja": "بطّيخ",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "melon"
+  ]
+ },
+ {
+  "id": "pear",
+  "derja": "أنجاص",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "pear"
+  ]
+ },
+ {
+  "id": "peach",
+  "derja": "خوخ",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "peach"
+  ]
+ },
+ {
+  "id": "lemon",
+  "derja": "قارص",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "lemon"
+  ]
+ },
+ {
+  "id": "cherry",
+  "derja": "حب ملوك",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "cherry"
+  ]
+ },
+ {
+  "id": "pomegranate",
+  "derja": "رمّان",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "pomegranate"
+  ]
+ },
+ {
+  "id": "fig",
+  "derja": "كرموس",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "fig"
+  ]
+ },
+ {
+  "id": "cactusfruit",
+  "derja": "هندي",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "cactusfruit"
+  ]
+ },
+ {
+  "id": "dates",
+  "derja": "دقلة",
+  "class": "things",
+  "group": "Fruit",
+  "files": [
+   "dates"
+  ]
+ },
+ {
+  "id": "tomato",
+  "derja": "طماطم",
+  "class": "things",
+  "group": "Vegetables",
+  "files": [
+   "tomato"
+  ]
+ },
+ {
+  "id": "potato",
+  "derja": "بطاطا",
+  "class": "things",
+  "group": "Vegetables",
+  "files": [
+   "potato"
+  ]
+ },
+ {
+  "id": "carrot",
+  "derja": "سفنارية",
+  "class": "things",
+  "group": "Vegetables",
+  "files": [
+   "carrot"
+  ]
+ },
+ {
+  "id": "cucumber",
+  "derja": "فقّوس",
+  "class": "things",
+  "group": "Vegetables",
+  "files": [
+   "cucumber"
+  ]
+ },
+ {
+  "id": "pepper",
+  "derja": "فلفل",
+  "class": "things",
+  "group": "Vegetables",
+  "files": [
+   "pepper"
+  ]
+ },
+ {
+  "id": "peas",
+  "derja": "جلبانة",
+  "class": "things",
+  "group": "Vegetables",
+  "files": [
+   "peas"
+  ]
+ },
+ {
+  "id": "corn",
+  "derja": "قطانيا",
+  "class": "things",
+  "group": "Vegetables",
+  "files": [
+   "corn"
+  ]
+ },
+ {
+  "id": "eggplant",
+  "derja": "بيتنجان",
+  "class": "things",
+  "group": "Vegetables",
+  "files": [
+   "eggplant"
+  ]
+ },
+ {
+  "id": "olives",
+  "derja": "زيتون",
+  "class": "things",
+  "group": "Vegetables",
+  "files": [
+   "olives"
+  ]
+ },
+ {
+  "id": "bread",
+  "derja": "خبز",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "bread"
+  ]
+ },
+ {
+  "id": "egg",
+  "derja": "عظمة",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "egg"
+  ]
+ },
+ {
+  "id": "cheese",
+  "derja": "فرماج",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "cheese"
+  ]
+ },
+ {
+  "id": "yogurt",
+  "derja": "ياغرت",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "yogurt"
+  ]
+ },
+ {
+  "id": "chicken",
+  "derja": "دجاج",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "chicken"
+  ]
+ },
+ {
+  "id": "fish",
+  "derja": "حوت",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "fish"
+  ]
+ },
+ {
+  "id": "couscous",
+  "derja": "كسكسي",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "couscous"
+  ]
+ },
+ {
+  "id": "pasta",
+  "derja": "مقرونة",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "pasta"
+  ]
+ },
+ {
+  "id": "brik",
+  "derja": "بريك",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "brik"
+  ]
+ },
+ {
+  "id": "fricasse",
+  "derja": "فريكاسي",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "fricasse"
+  ]
+ },
+ {
+  "id": "lablabi",
+  "derja": "لبلابي",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "lablabi"
+  ]
+ },
+ {
+  "id": "ojja",
+  "derja": "عجّة",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "ojja"
+  ]
+ },
+ {
+  "id": "soup",
+  "derja": "شربة",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "soup"
+  ]
+ },
+ {
+  "id": "rice",
+  "derja": "روز",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "rice"
+  ]
+ },
+ {
+  "id": "salad",
+  "derja": "سلاطة",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "salad"
+  ]
+ },
+ {
+  "id": "meat",
+  "derja": "لحم",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "meat"
+  ]
+ },
+ {
+  "id": "sandwich",
+  "derja": "كسكروت",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "sandwich"
+  ]
+ },
+ {
+  "id": "pizza",
+  "derja": "بيتزا",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "pizza"
+  ]
+ },
+ {
+  "id": "fries",
+  "derja": "فريت",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "fries"
+  ]
+ },
+ {
+  "id": "harissa",
+  "derja": "هريسة",
+  "class": "things",
+  "group": "Food",
+  "files": [
+   "harissa"
+  ]
+ },
+ {
+  "id": "biscuit",
+  "derja": "بسكوي",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "biscuit"
+  ]
+ },
+ {
+  "id": "chocolate",
+  "derja": "شكلاطة",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "chocolate"
+  ]
+ },
+ {
+  "id": "icecream",
+  "derja": "قلاص",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "icecream"
+  ]
+ },
+ {
+  "id": "candy",
+  "derja": "حلوى",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "candy"
+  ]
+ },
+ {
+  "id": "lollipop",
+  "derja": "مصّاصة",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "lollipop"
+  ]
+ },
+ {
+  "id": "popcorn",
+  "derja": "بوب كورن",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "popcorn"
+  ]
+ },
+ {
+  "id": "croissant",
+  "derja": "كرواسون",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "croissant"
+  ]
+ },
+ {
+  "id": "bambalouni",
+  "derja": "بمبلوني",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "bambalouni"
+  ]
+ },
+ {
+  "id": "youyou",
+  "derja": "يويو",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "youyou"
+  ]
+ },
+ {
+  "id": "makroudh",
+  "derja": "مقروض",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "makroudh"
+  ]
+ },
+ {
+  "id": "baklawa",
+  "derja": "بقلاوة",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "baklawa"
+  ]
+ },
+ {
+  "id": "zlabia",
+  "derja": "زلابية",
+  "class": "things",
+  "group": "Treats",
+  "files": [
+   "zlabia"
+  ]
+ },
+ {
+  "id": "home",
+  "derja": "دار",
+  "class": "things",
+  "group": "Street and places",
+  "files": [
+   "home"
+  ]
+ },
+ {
+  "id": "school",
+  "derja": "مكتب",
+  "class": "things",
+  "group": "Street and places",
+  "files": [
+   "school"
+  ]
+ },
+ {
+  "id": "shop",
+  "derja": "حانوت",
+  "class": "things",
+  "group": "Street and places",
+  "files": [
+   "shop"
+  ]
+ },
+ {
+  "id": "mosque",
+  "derja": "جامع",
+  "class": "things",
+  "group": "Street and places",
+  "files": [
+   "mosque"
+  ]
+ },
+ {
+  "id": "sea",
+  "derja": "بحر",
+  "class": "things",
+  "group": "Street and places",
+  "files": [
+   "sea"
+  ]
+ },
+ {
+  "id": "louage",
+  "derja": "لواج",
+  "class": "things",
+  "group": "Street and places",
+  "files": [
+   "louage"
+  ]
+ },
+ {
+  "id": "taxi",
+  "derja": "تاكسي",
+  "class": "things",
+  "group": "Street and places",
+  "files": [
+   "taxi"
+  ]
+ },
+ {
+  "id": "bus",
+  "derja": "كار",
+  "class": "things",
+  "group": "Street and places",
+  "files": [
+   "bus"
+  ]
+ },
+ {
+  "id": "bag",
+  "derja": "كرطابلة",
+  "class": "things",
+  "group": "School",
+  "files": [
+   "bag"
+  ]
+ },
+ {
+  "id": "book",
+  "derja": "كتاب",
+  "class": "things",
+  "group": "School",
+  "files": [
+   "book"
+  ]
+ },
+ {
+  "id": "pen",
+  "derja": "ستيلو",
+  "class": "things",
+  "group": "School",
+  "files": [
+   "pen"
+  ]
+ },
+ {
+  "id": "crayons",
+  "derja": "ألوان",
+  "class": "things",
+  "group": "School",
+  "files": [
+   "crayons"
+  ]
+ },
+ {
+  "id": "apron",
+  "derja": "طابلية",
+  "class": "things",
+  "group": "School",
+  "files": [
+   "apron-boy",
+   "apron-girl"
+  ]
+ },
+ {
+  "id": "ball",
+  "derja": "كورة",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "ball"
+  ]
+ },
+ {
+  "id": "toycar",
+  "derja": "كرهبة",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "toycar"
+  ]
+ },
+ {
+  "id": "doll",
+  "derja": "عروسة",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "doll"
+  ]
+ },
+ {
+  "id": "teddy",
+  "derja": "دبدوب",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "teddy"
+  ]
+ },
+ {
+  "id": "blocks",
+  "derja": "مكعّبات",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "blocks"
+  ]
+ },
+ {
+  "id": "puzzle",
+  "derja": "بوزل",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "puzzle"
+  ]
+ },
+ {
+  "id": "playdough",
+  "derja": "عجينة",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "playdough"
+  ]
+ },
+ {
+  "id": "train",
+  "derja": "تران",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "train"
+  ]
+ },
+ {
+  "id": "plane",
+  "derja": "طيّارة",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "plane"
+  ]
+ },
+ {
+  "id": "robot",
+  "derja": "روبو",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "robot"
+  ]
+ },
+ {
+  "id": "dinosaur",
+  "derja": "ديناصور",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "dinosaur"
+  ]
+ },
+ {
+  "id": "marbles",
+  "derja": "بيس",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "marbles"
+  ]
+ },
+ {
+  "id": "top",
+  "derja": "زربوط",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "top"
+  ]
+ },
+ {
+  "id": "darbouka",
+  "derja": "دربوكة",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "darbouka"
+  ]
+ },
+ {
+  "id": "balloon",
+  "derja": "نفّاخة",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "balloon"
+  ]
+ },
+ {
+  "id": "bubbles",
+  "derja": "فقاقيع",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "bubbles"
+  ]
+ },
+ {
+  "id": "kite",
+  "derja": "طيّارة ورق",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "kite"
+  ]
+ },
+ {
+  "id": "bucket",
+  "derja": "سطل ورمل",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "bucket"
+  ]
+ },
+ {
+  "id": "bicycle",
+  "derja": "بسكلات",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "bicycle"
+  ]
+ },
+ {
+  "id": "scooter",
+  "derja": "تروتينات",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "scooter"
+  ]
+ },
+ {
+  "id": "swing",
+  "derja": "درجيحة",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "swing-boy",
+   "swing-girl"
+  ]
+ },
+ {
+  "id": "slide",
+  "derja": "زحليقة",
+  "class": "things",
+  "group": "Toys and play",
+  "files": [
+   "slide-boy",
+   "slide-girl"
+  ]
+ },
+ {
+  "id": "eid",
+  "derja": "العيد",
+  "class": "things",
+  "group": "Celebrations",
+  "files": [
+   "eid"
+  ]
+ },
+ {
+  "id": "ramadan",
+  "derja": "رمضان",
+  "class": "things",
+  "group": "Celebrations",
+  "files": [
+   "ramadan"
+  ]
+ },
+ {
+  "id": "birthday",
+  "derja": "عيد ميلاد",
+  "class": "things",
+  "group": "Celebrations",
+  "files": [
+   "birthday"
+  ]
+ },
+ {
+  "id": "henna",
+  "derja": "حنّة",
+  "class": "things",
+  "group": "Celebrations",
+  "files": [
+   "henna"
+  ]
+ }
+]
