@@ -29,6 +29,8 @@ The backend is optional: «نجرّب توّا» skips the account and everythin
 | `lib/store.ts` | Everything saved on the device |
 | `lib/sync.ts` | The only code that sends the profile and events to the server |
 | `lib/words.ts` | Words, pages and their fixed places |
+| `lib/show.ts` | «ورّيني» camera game: the objects it knows and how it looks for them |
+| `public/assets/vision` | Object recognition, on the phone. `wide.js`: SigLIP, 65 words, needs a graphics chip. `worker.js`: MediaPipe, 8 words, every phone |
 | `scripts/make-audio.mjs` | Records the built-in words with the two Azure voices. Run it after changing a word or a story |
 | `scripts/make-mascot.mjs` | Recolours the fennec |
 
@@ -38,3 +40,8 @@ The backend is optional: «نجرّب توّا» skips the account and everythin
 - A word never changes place on its page. Hiding a word leaves its place empty.
 - The fennec never goes on the talking board or next to a question.
 - All text is Derja.
+- Camera pictures are never saved or sent. MediaPipe reports usage to Google, so `worker.js` and the policy in `next.config.ts` block every outside address. Keep both.
+- Phones only open the camera on an `https` address (`localhost` works too).
+- Files under `/assets` stay in the offline cache. After changing one, change the cache name in `public/sw.js`.
+- The SigLIP model (55 MB) is not in git: `scripts/copy-vision.mjs` downloads it before the first `dev` or `build`. Without it the camera game keeps its 8 words.
+- `words.json` and `words.bin` go together: one row of `words.bin` per word. Only add a word to `ask` after testing it on photos.
