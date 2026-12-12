@@ -111,10 +111,13 @@ export function VoiceQuestion({ value, onChange }: { value: Child["voice"]; onCh
     </div>
   );
 }
-export function LovesQuestion({ value, onChange, gender }: { value: string[]; onChange: (v: string[]) => void; gender: Gender }) {
+type Picks = { value: string[]; onChange: (v: string[]) => void; gender: Gender };
+export const LovesQuestion = (p: Picks) => <PicGrid ids={LOVES} {...p} />;
+/** Several words picked by their picture. */
+export function PicGrid({ ids, value, onChange, gender }: Picks & { ids: readonly string[] }) {
   return (
     <div className="grid grid-cols-3 gap-3">
-      {LOVES.map((id) => {
+      {ids.map((id) => {
         const w = word(id, gender);
         const on = value.includes(id);
         return (
