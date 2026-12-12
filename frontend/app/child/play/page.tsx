@@ -1,111 +1,37 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChildBar } from "@/components/child-bar";
-import { Cheer } from "@/components/mascot";
-import { Btn, cx, LinkBtn, Pic } from "@/components/ui";
-import { Icon } from "@/components/icon";
-import { SAY } from "@/lib/copy";
-import { makeGame } from "@/lib/game";
-import { hush, say } from "@/lib/speech";
-import { getApp } from "@/lib/store";
-import { TILE } from "@/lib/words";
+import { Game } from "@/components/game";
+import { cx, Pic } from "@/components/ui";
+import { makeGame, makeShowGame } from "@/lib/game";
+import { atHome } from "@/lib/show";
+import { getApp, useApp } from "@/lib/store";
+import { word } from "@/lib/words";
+
+const pictures = () => makeGame(getApp());
+const objects = () => makeShowGame(getApp());
 
 export default function Play() {
-  const [game, setGame] = useState(() => makeGame(getApp()));
-  const [n, setN] = useState(0);
-  const [wrong, setWrong] = useState<string[]>([]);
-  const [found, setFound] = useState(false);
-  const round = game[n];
-
-  useEffect(() => {
-    if (round) void say([SAY.where, round.target.text]);
-  }, [round]);
-  useEffect(() => hush, []);
-
-  if (!round)
-    return (
-      <main className="mx-auto flex h-dvh max-w-xl flex-col gap-4 px-5 pt-4 pb-8">
-        <ChildBar />
-        <div className="flex flex-1 flex-col items-center justify-center gap-6">
-          <Cheer />
-          <p className="text-3xl font-bold">برافو!</p>
-        </div>
-        <Btn
-          className="h-16 text-xl"
-          icon="again"
-          onClick={() => {
-            setGame(makeGame(getApp()));
-            setN(0);
-          }}
-        >
-          نلعب زادة
-        </Btn>
-        <LinkBtn href="/child" tone="plain" className="h-16 text-xl">
-          يزّي
-        </LinkBtn>
-      </main>
-    );
-
-  const { target, choices } = round;
-  // After two misses only the answer stays, so the child always ends on a success.
-  const help = wrong.length >= Math.min(2, choices.length - 1);
-  function pick(id: string) {
-    if (found) return;
-    if (id === target.id) {
-      setFound(true);
-      void say([target.text, SAY.bravo]);
-    } else if (!wrong.includes(id)) {
-      const next = [...wrong, id];
-      setWrong(next);
-      void say(next.length >= Math.min(2, choices.length - 1) ? [SAY.here, target.text] : SAY.tryAgain);
-    }
-  }
+  const { show, child } = useApp();
+  const home = atHome(show);
+  // Without the camera there is only one game: nothing to choose.
+  const [make, setMake] = useState<"pictures" | "objects" | null>(show.on && home.length ? null : "pictures");
+  if (make) return <Game make={make === "objects" ? objects : pictures} />;
+  const pic = (id: string) => word(id, child!.gender).img;
   return (
     <main className="mx-auto flex h-dvh max-w-3xl flex-col gap-5 px-5 pt-4 pb-8">
-      <ChildBar>
-        <div className="flex justify-end gap-2" role="status" aria-label={`${n + 1} / ${game.length}`}>
-          {game.map((_, i) => (
-            <span key={i} className={cx("size-4 rounded-full border-3 border-ink", i < n ? "bg-ink" : i === n ? "bg-sun" : "bg-white")} />
-          ))}
-        </div>
-      </ChildBar>
-      <button type="button" onClick={() => say([SAY.where, target.text])} className="flex min-h-20 items-center justify-center gap-4 text-3xl font-bold leading-normal">
-        <Icon name="sound" size={38} />
-        وين «{target.text}»؟
-      </button>
-      <div className={cx("grid min-h-0 flex-1 gap-4", choices.length === 2 ? "grid-rows-2 landscape:grid-cols-2 landscape:grid-rows-1" : "grid-cols-2 grid-rows-2")}>
-        {choices.map((c) => {
-          const out = wrong.includes(c.id) || (found && c.id !== target.id);
-          const light = c.id === target.id && (found || help);
-          return (
-            <button
-              key={c.id}
-              type="button"
-              aria-label={c.text}
-              disabled={out}
-              onClick={() => pick(c.id)}
-              className={cx("relative flex min-h-0 items-center justify-center rounded-3xl border-3 p-4 transition-opacity", out ? "border-dashed border-soft opacity-30" : "border-ink", light ? "bg-sun" : TILE[c.cls])}
-            >
-              <Pic src={c.img} className="size-full" />
-              {found && c.id === target.id && (
-                <span className="absolute top-3 right-3 flex size-12 items-center justify-center rounded-full border-3 border-ink bg-teal">
-                  <Icon name="check" size={28} />
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      <Btn
-        className={cx("h-16 text-xl", !found && "invisible")}
-        onClick={() => {
-          setFound(false);
-          setWrong([]);
-          setN(n + 1);
-        }}
-      >
-        كمّل
-      </Btn>
+      <ChildBar />
+      {(
+        [
+          ["pictures", "نلقى التصويرة", "where", "bg-sky"],
+          ["objects", "نورّي حاجة", home[0], "bg-pink"],
+        ] as const
+      ).map(([id, label, img, bg]) => (
+        <button key={id} type="button" onClick={() => setMake(id)} className={cx("press flex min-h-0 flex-1 flex-col items-center justify-center rounded-3xl border-3 border-ink p-4 shadow-hard", bg)}>
+          <Pic src={pic(img)} className="min-h-0 w-full flex-1" />
+          <span className="text-3xl font-bold leading-[1.7]">{label}</span>
+        </button>
+      ))}
     </main>
   );
 }
