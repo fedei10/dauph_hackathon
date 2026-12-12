@@ -31,8 +31,12 @@ export type Spot = { id: string; word: string; x: number; y: number };
 export type PhotoBoard = { id: string; title: string; spots: Spot[] };
 export type Routine = { id: string; title: string; icon: string; steps: string[] };
 
+export type AudioPreferences = { effectsEnabled: boolean; effectsVolume: number; musicEnabled: boolean; musicVolume: number };
+const defaultAudio: AudioPreferences = { effectsEnabled: true, effectsVolume: 0.35, musicEnabled: false, musicVolume: 0.15 };
+
 export type AppState = {
   v: 1;
+  audio: AudioPreferences;
   draft: Draft | null;
   child: Child | null;
   pin: Pin | null;
@@ -59,6 +63,7 @@ export type RemoteExercise = { id: string; instruction: string; target_word: str
 export const emptyHealth: Health = { conditions: [], conditionOther: "", difficulties: [], allergy: "" };
 const initial: AppState = {
   v: 1,
+  audio: defaultAudio,
   draft: null,
   child: null,
   pin: null,
@@ -87,7 +92,8 @@ function read(): AppState {
   if (state) return state;
   try {
     const saved = localStorage.getItem(KEY);
-    state = saved ? { ...initial, ...JSON.parse(saved) } : initial;
+    const parsed = saved ? JSON.parse(saved) : null;
+    state = parsed ? { ...initial, ...parsed, audio: { ...defaultAudio, ...parsed.audio } } : initial;
   } catch {
     state = initial;
   }
