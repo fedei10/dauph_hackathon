@@ -7,6 +7,7 @@ import manifest from "./audio-manifest.json";
 import { api, type GetToken } from "./api";
 import { getFile, putFile } from "./files";
 import { getApp } from "./store";
+import { beginSpeech, endSpeech, playEffect, stopEffect, type Effect } from "./activity-audio";
 
 const files = manifest as Record<string, string>;
 let token: GetToken = async () => null;
@@ -62,16 +63,29 @@ function phoneVoice(text: string) {
 export function hush() {
   turn++;
   current?.pause();
+  current = null;
+  stopEffect();
   if (typeof window !== "undefined" && "speechSynthesis" in window) speechSynthesis.cancel();
+  endSpeech();
 }
 /** Says the parts one after the other. A new call stops the one before. */
-export async function say(parts: string | string[], voice = getApp().child?.voice ?? "reem") {
+export async function say(parts: string | string[], voice = getApp().child?.voice ?? "reem", cue?: Effect) {
   hush();
   const mine = turn;
-  for (const text of Array.isArray(parts) ? parts : [parts]) {
-    const url = await source(text, voice);
+  beginSpeech();
+  try {
+    if (cue) await playEffect(cue, true);
     if (mine !== turn) return;
-    await (url ? play(url) : phoneVoice(text));
-    if (mine !== turn) return;
+    for (const text of Array.isArray(parts) ? parts : [parts]) {
+      const url = await source(text, voice);
+      if (mine !== turn) {
+        if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
+        return;
+      }
+      await (url ? play(url) : phoneVoice(text));
+      if (mine !== turn) return;
+    }
+  } finally {
+    if (mine === turn) endSpeech();
   }
 }
