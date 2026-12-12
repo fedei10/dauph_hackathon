@@ -1,0 +1,27 @@
+"use client";
+import { Icon, type IconName } from "@/components/icon";
+import { Page, Row } from "@/components/ui";
+import { useApp } from "@/lib/store";
+
+export default function Settings() {
+  const { child } = useApp();
+  const rows: [string, IconName, string, string?][] = [
+    ["child", "user", child!.name, "الاسم، العمر، كيفاش يتواصل"],
+    ["health", "help", "الصحّة والصعوبات", "تقعد في التليفون هذا"],
+    ["screen", "grid", "الشاشة واللعب", `${child!.grid} تصويرة`],
+    ["voice", "sound", "الصوت", child!.voice === "hedi" ? "صوت راجل" : "صوت مرا"],
+    ["pin", "lock", "الكود"],
+    ["account", "user", "الحساب"],
+    ["privacy", "eye", "المعلومات متاعكم"],
+    ["help", "help", "المعاونة"],
+  ];
+  return (
+    <Page title="الإعدادات">
+      <div className="flex flex-col divide-y-2 divide-ink/15">
+        {rows.map(([href, icon, title, sub]) => (
+          <Row key={href} href={`/parent/settings/${href}`} title={title} sub={sub} lead={<Icon name={icon} />} />
+        ))}
+      </div>
+    </Page>
+  );
+}

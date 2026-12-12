@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Fahm (فهم), frontend
 
-## Getting Started
+Talking board in Tunisian Derja for children who speak little or not at all. Next.js 16, right-to-left, works offline once installed.
 
-First, run the development server:
+## Run
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` (not committed):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The backend is optional: «نجرّب توّا» skips the account and everything except AI plans and new voices works on the device alone. The offline cache is only active after `npm run build && npm start`.
 
-## Learn More
+## Where things are
 
-To learn more about Next.js, take a look at the following resources:
+| Path | What |
+| --- | --- |
+| `app/setup` | First opening: the parent describes the child and chooses the PIN |
+| `app/child` | Child's screens: talk, day, play, stories, photos |
+| `app/parent` | Adult area, behind the PIN (`components/gate.tsx`) |
+| `lib/store.ts` | Everything saved on the device |
+| `lib/sync.ts` | The only code that sends the profile and events to the server |
+| `lib/words.ts` | Words, pages and their fixed places |
+| `scripts/make-audio.mjs` | Records the built-in words with the two Azure voices. Run it after changing a word or a story |
+| `scripts/make-mascot.mjs` | Recolours the fennec |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Rules
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Health answers (`child.health`) stay on the device. Never add them to `profileForServer`.
+- A word never changes place on its page. Hiding a word leaves its place empty.
+- The fennec never goes on the talking board or next to a question.
+- All text is Derja.
