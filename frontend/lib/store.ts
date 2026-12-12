@@ -50,6 +50,13 @@ export type AppState = {
   run: string | null;
   stories: RemoteStory[];
   exercises: RemoteExercise[];
+  /** Camera game: off until the parent allows it, with the objects they have at home. */
+  show: {
+    on: boolean;
+    words: string[];
+    /** Can this phone run the larger model? Unknown until it has been tried. */
+    wide?: boolean;
+  };
 };
 export type RemotePage = { text: string; narration: string; label: string; glyph: string | null; audio_id?: string | null };
 export type RemoteStory = { id: string; title: string; kind: "story" | "routine"; pages: RemotePage[] };
@@ -77,6 +84,7 @@ const initial: AppState = {
   run: null,
   stories: [],
   exercises: [],
+  show: { on: false, words: ["cup", "apple", "banana"] },
 };
 
 const KEY = "fahm.v1";
