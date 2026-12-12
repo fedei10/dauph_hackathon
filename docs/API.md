@@ -3,6 +3,24 @@
 Base URL: `/api/v1`. Live, interactive docs (with request/response examples) are served by
 FastAPI at `/docs` (Swagger) and `/redoc`; the raw spec is at `/openapi.json`.
 
+## Caregiver memory review
+
+Only an owner or caregiver with current access can use these child-scoped endpoints.
+The normal response envelope wraps the following data.
+
+* `GET /api/v1/children/{child_id}/memories` returns pending and approved preferences, newest first.
+  Each has `id`, `source_run_id`, `topic`, `aspect`, `value` and `status`.
+* `POST /api/v1/children/{child_id}/memories/{memory_id}/review` accepts
+  `{"action":"approve"}` or `{"action":"reject"}` on a pending item.
+  Use `{"action":"revoke"}` on an approved item. A successful response contains the
+  updated item. A stale decision returns 409. Unknown or cross-child IDs return 404.
+
+Approving a plan never approves a preference. After publication, extraction can finish
+later or produce no proposals. Approving a replacement revokes the previous value
+for that child, topic and aspect in the same transaction. Review remains available
+when extraction and recall are disabled. A draft's `memory_cache_hits` counts reused
+topic classifications. See [memory setup and limitations](MEMORY.md).
+
 ## Authentication
 
 Clerk is the only identity provider. Send the Clerk **session token** on every request:
@@ -284,7 +302,7 @@ The default kind practice generates stories with kind story and/or matching exer
 
 | Route | Contract |
 | --- | --- |
-| GET /children/{child_id}/activity-report | Owner/caregiver only. Returns counts by event type, summary and optional next_goal. Groq can select a focus and an available word. The server computes and renders the numbers. |
+| GET /children/{child_id}/activity-report | Owner/caregiver only. Returns counts by event type, summary and optional next_goal. The configured LLM can select a focus and an available word. The server computes and renders the numbers. |
 | POST /children/{child_id}/suggestions | Any reader. Accepts sentence (up to 500 chars) and context (up to 120), both optional strings. Returns up to three visible board choices with label and vocabulary_id. No automatic speech, insertion or tile changes. |
 | GET /children/{child_id}/tutor | Owner/caregiver only. Returns attempts, completed, hints and nullable proposed_choices for up to 30 recent sessions. Set child preferences.tutor to {"min_choices":2,"max_choices":4} for proposals. Hints come from integer result.hints, completion from ended_at. Nothing is applied automatically. |
 
@@ -354,8 +372,10 @@ Keep a persistent MEDIA_ROOT on the API host. Synthetic demo only: set
 `ALLOW_DEMO_SYMBOLS=true` to render seeded Unicode symbols. The default blocks them.
 Production needs verified files. Use GPT-OSS 120B for generation. A legacy model name
 outside the GPT-OSS pair falls back to 120B. Set LLM_TEMPERATURE=0.2 for the baseline.
-Only synthetic CLI runs attach Opik callbacks. Groq processes supplied goals, vocabulary,
-communication preferences and activity summaries. Azure receives text to speak.
+Only synthetic CLI runs attach Opik callbacks. The configured inference provider processes
+goals, vocabulary, communication preferences and activity summaries. Azure receives text
+to speak. See [gateway setup](AI_ENGINE.md#inference-routing) before enabling FreeLLMAPI
+or hybrid routing. Use synthetic profiles only for the gateway demo.
 
 Each FastAPI process runs one consumer. The database holds the queue, decisions and
 thread IDs. A transaction advisory lock serializes workers per run. On restart a consumer

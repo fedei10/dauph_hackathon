@@ -8,9 +8,24 @@ from sqlalchemy import URL
 
 
 class Settings(BaseSettings):
+    AGENT_MEMORY_ENABLED: bool = False
+    AGENT_CONTEXT_ENABLED: bool = True
+    AGENT_MODEL_CALL_LIMIT: int = Field(10, ge=1, le=30)
+    MEMORY_EMBED_CACHE: Path = Path(".cache/kelma")
+    MEMORY_MIN_SCORE: float = Field(0.37, ge=0, le=1)
     ALLOW_DEMO_SYMBOLS: bool = False
     GROQ_API_KEY: SecretStr = SecretStr("")
-    LLM_PROVIDER: Literal["groq"] = "groq"
+    LLM_PROVIDER: Literal["groq", "freellmapi", "hybrid"] = "groq"
+    FREELLMAPI_ENABLED: bool = True
+    FREELLMAPI_BASE_URL: str = "http://localhost:3001/v1"
+    FREELLMAPI_API_KEY: SecretStr = SecretStr("")
+    FREELLMAPI_MODEL: str = "auto"
+    FREELLMAPI_REGISTRY: Path = Path("gateway-registry.json")
+    FREELLMAPI_NODE_MODELS: dict[str, str] = Field(default_factory=dict)
+    LLM_NODE_MODELS: dict[str, str] = Field(default_factory=dict)
+    LLM_FALLBACK_ENABLED: bool = True
+    LLM_DYNAMIC_ROUTING_ENABLED: bool = False
+    LLM_MAX_CONCURRENT_REQUESTS: int = Field(2, ge=1, le=32)
     LLM_MODEL: str = "openai/gpt-oss-120b"
     LLM_FAST_MODEL: str = "openai/gpt-oss-20b"
     LLM_TEMPERATURE: float = 0.2

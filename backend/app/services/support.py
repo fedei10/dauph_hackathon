@@ -26,7 +26,7 @@ async def report(user, cid):
     focus = word = None
     if counts and words:
         try:
-            result = await factory.Groq().generate(
+            result = await factory.create().generate(
                 Focus,
                 "Select a recorded event_type to describe and one exact existing word for a proposed practice goal. Never infer progress or diagnosis.",
                 {"counts": counts, "words": words},

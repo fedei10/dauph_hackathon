@@ -7,6 +7,7 @@ from app.models.child import ChildAccess, ChildAccessRole, ChildProfile
 from app.models.event import CommunicationEvent, CommunicationEventType
 from app.models.exercise import Exercise, ExerciseSession, ExerciseStatus, ExerciseType
 from app.models.goal import CommunicationGoal, GoalStatus, LearningPlan, ReviewStatus
+from app.models.memory import PreferenceMemory
 from app.models.pictogram import Pictogram
 from app.models.story import SocialStory, SocialStoryPage
 from app.models.user import User
@@ -34,6 +35,7 @@ __all__ = [
     "GoalStatus",
     "LearningPlan",
     "Pictogram",
+    "PreferenceMemory",
     "ReviewStatus",
     "SocialStory",
     "SocialStoryPage",

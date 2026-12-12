@@ -76,6 +76,7 @@ async def execute(rid, saver, *, callbacks=None, model=None):
     graph = build(runtime, saver)
     cfg = {
         "configurable": {"thread_id": run.thread_id},
+        "metadata": {"agent_run_id": str(rid)},
         "recursion_limit": 100,
         "callbacks": callbacks or [],
     }
@@ -101,6 +102,10 @@ async def execute(rid, saver, *, callbacks=None, model=None):
     if arg is not None or (snap.next and not snap.interrupts):
         await graph.ainvoke(arg, config=cfg, durability="sync")
         snap = await graph.aget_state(cfg)
+        if settings.AGENT_MEMORY_ENABLED and snap.values.get("status") == "completed":
+            from app.services.preference_service import after_publication
+
+            await after_publication(scope, rid)
     async with SessionLocal.begin() as db:
         run = await AgentRepository(db).run(rid, True)
         if callbacks:

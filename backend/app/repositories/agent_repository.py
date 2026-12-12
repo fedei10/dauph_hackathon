@@ -85,11 +85,13 @@ class AgentRepository(BaseRepository[AgentRun]):
         event = CommunicationEvent
         ex = ExerciseSession
         queries = {
-            "get_active_goals": select(CommunicationGoal.title).where(
+            "get_active_goals": select(CommunicationGoal.title)
+            .where(
                 CommunicationGoal.child_id == cid,
                 CommunicationGoal.status == GoalStatus.ACTIVE,
                 CommunicationGoal.deleted_at.is_(None),
-            ),
+            )
+            .order_by(CommunicationGoal.created_at.desc(), CommunicationGoal.id.desc()),
             "get_communication_history": select(
                 event.event_type, event.occurred_at, event.vocabulary_id
             )

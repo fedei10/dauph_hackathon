@@ -4,11 +4,12 @@ from uuid import UUID
 from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.ai_engineering.context import Scope
 from app.api.dependencies import CurrentUser, DbSession, PageDep
 from app.models import AgentRunStatus
 from app.repositories.agent_repository import AgentRepository
 from app.schemas.common import ApiResponse, ErrorResponse, Page, ok, paginated
-from app.services import agent_service
+from app.services import agent_service, preference_service
 from app.services.authorization import require_child_role
 
 router = APIRouter(responses={i: {"model": ErrorResponse} for i in (401, 403, 404, 409, 422)})
@@ -29,6 +30,37 @@ class Decision(BaseModel):
 
 class Revision(Decision):
     feedback: str = Field(min_length=1, max_length=1000)
+
+
+class MemoryReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["approve", "reject", "revoke"]
+
+
+class PreferenceRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: UUID
+    source_run_id: UUID
+    topic: str
+    aspect: str
+    value: str
+    status: str
+
+
+@router.get("/children/{child_id}/memories", response_model=ApiResponse[list[PreferenceRead]])
+async def memories(child_id: UUID, user: CurrentUser, db: DbSession):
+    rows = await preference_service.list_entries(db, Scope(child_id, user.id))
+    return ok([PreferenceRead.model_validate(row) for row in rows])
+
+
+@router.post(
+    "/children/{child_id}/memories/{memory_id}/review", response_model=ApiResponse[PreferenceRead]
+)
+async def review_memory(
+    child_id: UUID, memory_id: UUID, body: MemoryReview, user: CurrentUser, db: DbSession
+):
+    row = await preference_service.review(db, Scope(child_id, user.id), memory_id, body.action)
+    return ok(PreferenceRead.model_validate(row))
 
 
 class Symbol(BaseModel):
@@ -103,6 +135,7 @@ class Issue(BaseModel):
 
 
 class Run(BaseModel):
+    memory_cache_hits: int = 0
     issues: list[Issue] = Field(default_factory=list)
     repair_attempts: int | None = None
     run_id: UUID

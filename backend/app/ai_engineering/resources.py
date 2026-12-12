@@ -1,5 +1,7 @@
 """Resolve every reference from the authorized snapshot or catalog, never a generated ID."""
 
+import re
+
 from app.ai_engineering.state import State
 from app.core.config import settings
 from app.core.exceptions import ConflictError
@@ -23,11 +25,18 @@ def resolve_labels(labels, known):
     return list(dict.fromkeys(result))
 
 
+def arabic_text(text):
+    # Script check only. Dialect and meaning still require adult review.
+    return bool(re.search("[ء-ي]", text)) and not re.search("[a-zA-Z]", text)
+
+
 def validate(s: State, kind):
     p = s["plan"]
     labels = p["words"]
     known = {v["label"] for v in s["context"]["get_existing_vocabulary"]}
     if kind == "planner":
+        if any(w not in known and not arabic_text(w) for w in labels):
+            return "Use Arabic script for new Derja labels"
         if (
             not 1 <= len(labels) <= 6
             or len(set(labels)) != len(labels)
@@ -55,8 +64,14 @@ def validate(s: State, kind):
             return "Use short title and 2-6 distinct pages"
         if not all(r["word"] in labels for r in pages):
             return "Every page must reference a target word"
+        if not all(arabic_text(p["text"]) and arabic_text(p["narration"]) for p in pages):
+            return "Use Arabic script for page text and narration"
+        if s.get("kind") != "routine" and all(p["text"] in labels for p in pages):
+            return "Write a connected scene with short sentences instead of isolated labels"
     if kind == "exercise":
         e = s["exercise"]
+        if not arabic_text(e["instruction"]):
+            return "Write the matching instruction in Tunisian Arabic script"
         choices = e["choices"]
         index = e["correct_choice_index"]
         if not (

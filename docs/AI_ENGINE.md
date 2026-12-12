@@ -1,5 +1,8 @@
 # Kelma personalization handoff
 
+See [reviewed preferences and controlled experiments](MEMORY.md) for the opt-in LangMem
+path, local embedding setup, A–E results, optimizer commands and quota limits.
+
 The [API contracts and browser example](API.md#personalization) describe review, publication,
 audio playback and related supports. See [local startup](API.md#running-locally) for configuration.
 
@@ -30,6 +33,219 @@ a classroom story and picture matching using the existing target عاوني. If 
 draft adds unavailable symbols, revise with the exact draft_version and that feedback.
 Inspect the actual story and exercise before approving. The automated live test
 scripts the adult decision on synthetic data only.
+
+## Inference routing
+
+The backend on the host reached the Docker gateway at `http://localhost:3001/v1`.
+Its port binding is `127.0.0.1:3001`. The running image reported revision
+`2ef10455e67004ab98c241b122ec4de6f28b84f5`, server package 0.2.1 and OpenAPI
+document 0.4.1. Use the running image to resolve differences with the
+[upstream API guide](https://github.com/tashfeenahmed/freellmapi/blob/main/docs/en/api/01-rest-api.md).
+The [local OpenAPI document](http://localhost:3001/v1/openapi.json) lists the compatible
+chat, responses, messages, completions, models, usage, decision, search, embedding,
+image, video, speech, transcription, Gemini and Ollama routes. Kelma uses chat completions
+and model discovery. The gateway's speech endpoints are unused.
+
+Keep the gateway private. Local routing can forward input to external providers.
+For this demo use only synthetic profiles and goals. Keep API keys in backend/.env
+or secret environment variables. Never put them in registry files or frontend settings.
+In another container localhost targets that container. Use a private, shared Docker network
+and a service URL reachable on that network, then rerun discovery inside the backend.
+The host's loopback binding alone does not establish container access.
+
+### Setup and verification
+
+Run in the repo root with backend/.env configured as in .env.example. Set
+`FREELLMAPI_API_KEY` to the gateway client key. The probes send synthetic data and consume
+quota. Only probe identifiers shown by the current ready catalog.
+
+```bash
+cd backend
+uv sync --locked
+uv run python -m scripts.smoke_gateway
+uv run python -m scripts.smoke_gateway gemini-3-flash-preview gemini-3.5-flash gemini-2.5-flash
+uv run python -m scripts.smoke_gateway agnes-2.5-flash
+LLM_PROVIDER=groq uv run python -m scripts.smoke_ai
+make test-db
+uv run pytest -q
+KELMA_LIVE_MODE=groq uv run pytest -qs tests/live_personalization.py
+KELMA_LIVE_MODE=freellmapi FREELLMAPI_MODEL=auto uv run pytest -qs tests/live_personalization.py
+KELMA_LIVE_MODE=hybrid FREELLMAPI_MODEL=auto uv run pytest -qs tests/live_personalization.py
+```
+
+Pytest resets the loopback test database. The live fixture enables restricted routing,
+uses local signed Clerk-format tokens, real Azure and Opik, and simulates Groq 429
+only for the hybrid test. The live script signs off on synthetic data. Never automate
+approval for actual caregivers. To use the demo server, retain the database exports
+in the demo section above and start **one** of these commands from backend/.
+
+```bash
+LLM_PROVIDER=groq uv run uvicorn app.main:app
+LLM_PROVIDER=freellmapi FREELLMAPI_MODEL=gemini-2.5-flash uv run uvicorn app.main:app
+LLM_PROVIDER=hybrid LLM_DYNAMIC_ROUTING_ENABLED=true FREELLMAPI_MODEL=auto uv run uvicorn app.main:app
+```
+
+Direct Groq remains the default. The main model is `openai/gpt-oss-120b`. Supported
+Groq assignments are the two GPT-OSS models. Set `LLM_NODE_MODELS` and
+`FREELLMAPI_NODE_MODELS` to JSON maps keyed by planner, retrieval, vocabulary,
+story, exercise, routine or report. For example, `{"retrieval":"gemini-3.5-flash-lite"}`
+overrides only tool selection on the gateway. Adaptive tutoring and slot, exercise,
+approval and publication checks stay deterministic. The report falls back to counts
+if generation is unavailable.
+
+### Verified routes
+
+The first discovery returned 103 ready IDs. A [later snapshot](GATEWAY_CATALOG.md)
+had 88. The gateway reported 15 platforms via `GET /v1/providers`. Health and
+catalog flags are hints. Neither guarantees that a particular request will succeed.
+The smoke script lists `/v1/models?execution_status=ready` and records actual
+`X-Routed-Via` values with passing capabilities in gitignored `gateway-registry.json`.
+It rejects ambiguous upstreams. Re-probe when the catalog, endpoint or schemas change.
+
+| Candidate | Observed route | Successful synthetic probes |
+| --- | --- | --- |
+| gemini-2.5-flash | google | Text, lookup, Plan, Words, Story, Match, routine, Focus |
+| gemini-3-flash-preview and gemini-3.5-flash | google | Same except Focus, rate limited |
+| gemini-3.6-flash | google | Text, lookup, Plan, Words and Story before a 429 |
+| gemini-3.5-flash-lite | google | Text and lookup before a 502 |
+| agnes-2.5-flash | agnes | Lookup, Plan, Story, Match, routine, Focus. Text and Words missed expectations |
+| mistral-small-3.2-24b and qwen3.6-27b | ovh | Text only before a 429 |
+| nemotron-3.5-lightning-30b-a3b | nvidia | Text only before a 502 |
+
+Probes request strict JSON Schema and validate returned objects with Kelma's
+Pydantic schemas and resource checks. Plan tests the interaction decision and word
+reuse. Lookup tests the actual tool and argument. Passing confirms observed behavior
+on one case. It cannot prove native constrained decoding or linguistic quality.
+
+With dynamic routing enabled, `auto` selects the corresponding verified named chain
+or falls back to an ordered list of locally verified provider pins for the node.
+The unqualified auto ID is never sent. With dynamic routing off, use explicit IDs
+or a verified single-route chain. An explicit ID is translated to the provider-specific
+`platform:model_id` syntax supported by this image. A bare gateway ID can span
+several upstreams. A Groq route is ineligible, including after direct quota exhaustion.
+An unexpected or missing route header fails closed. Keep the registry private and
+trusted. Revalidate membership whenever administrators edit a named chain.
+
+For dashboard-managed chains, set a temporary `FREELLMAPI_DASHBOARD_TOKEN` in
+the setup environment and run `uv run python -m scripts.gateway_profiles`.
+Remove the token after setup. The setup client calls /api/models and /api/profiles,
+creates only missing empty chains with eligible members and verifies membership
+by reading it back. It leaves existing chains and the active selection untouched.
+The names are kelma-reasoning, kelma-tools, kelma-structured, kelma-multilingual
+and kelma-lightweight. The inference key cannot manage dashboard profiles.
+
+### Failure and telemetry behavior
+
+The execution budget covers waiting for concurrency, backoff and model calls.
+Defaults are two simultaneous requests per worker, a 60-second deadline per
+invocation and two extra attempts. Both managed SDK clients disable retries.
+Hybrid reserves half the deadline for an alternative when one is available.
+The gateway has its own upstream loop with a default 45-second time budget and
+retry ceiling of 20 in this build. Kelma avoids replaying an exhausted chain.
+It can switch a failed provider pin to another eligible pin, wait for a gateway
+pre-dispatch cooldown, or return to direct Groq after its cooldown within budget.
+HTTP 429, 500, 502, 503, 504, temporary unavailability, connection errors and timeouts
+are recoverable. Authentication errors and invalid requests terminate the call.
+Malformed generated JSON and invalid tools use the graph's bounded repair path.
+No inference retry calls a tool, saves a draft, synthesizes speech or publishes.
+The worker shares cooldowns across runs in one event loop. Other processes have
+separate budgets. Generation remains sequential given observed token pressure.
+
+With the gateway offline, direct Groq works independently. In hybrid, missing
+gateway configuration leaves direct retries available. Gateway-only runs can fail
+and require resubmission. No alternate route silently takes over an approval.
+Synthetic Opik graph callbacks attach a routing record to each existing model node.
+Inspect attempts for provider, requested and served model, rate-limit headers,
+fallback trail, waiting, timing and reported usage. Missing measurements are null
+or unknown. The app logs routing metadata only. It never logs input text, response
+bodies, credentials or complete HTTP headers. Cloud traces are disabled for ordinary
+API runs. Do not enable third-party raw prompt logging for private profiles.
+
+### Routing experiments on 12 December 2026
+
+Each Opik experiment scores ten attempts on the same synthetic goals and seeded
+24-word demo catalog. Times cover generation through review or failure, including
+provider waits. They exclude speech and approval. The p95 is nearest rank, so for
+ten cases it is the slowest attempt. Rates, available routes and prompt versions
+changed between runs. These are observations under load, not a controlled speedup.
+
+| Route | Review / valid match | Resolved media | Story when expected | Mean / median / p95 s | 429s | Wait s | Input + output tokens |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| Historical 120B | 9 / 9 | 5 | 6 total, expectation not scored | 46.74 / 45.63 / — | — | — | — |
+| [Direct 120B](https://www.comet.com/opik/fedi-bellakhel/experiments/01a26a83-1c10-76fd-a34c-74b22ec3fa66/compare?experiments=%5B%2201a26acf-75aa-76cd-b949-18f79f89b822%22%5D) | 8 / 8 | 5 | 1/2 | 22.74 / 22.10 / 39.35 | 42 | 161 | 33,158 |
+| [Direct 20B](https://www.comet.com/opik/fedi-bellakhel/experiments/01a26a83-1c10-76fd-a34c-74b22ec3fa66/compare?experiments=%5B%2201a26acf-8aae-735a-a074-ba5cbf422089%22%5D) | 7 / 7 | 6 | 1/2 | 16.54 / 18.17 / 28.02 | 32 | 121 | 29,116 |
+| [Pinned Gemini 2.5 Flash](https://www.comet.com/opik/fedi-bellakhel/experiments/01a26a83-1c10-76fd-a34c-74b22ec3fa66/compare?experiments=%5B%2201a26ad1-c9d2-7b96-9fc7-d94883e1812a%22%5D) | 0 / 0 | 0 | 0/2 | 4.12 / 0.31 / 23.45 | 12 | 35 | 813 |
+| [Restricted local selection](https://www.comet.com/opik/fedi-bellakhel/experiments/01a26a83-1c10-76fd-a34c-74b22ec3fa66/compare?experiments=%5B%2201a26ad2-f601-74ec-bbdc-08c543cc90a3%22%5D) | 0 / 0 | 0 | 0/2 | 4.06 / 0.25 / 38.46 | 4 | 0 | 1,417 |
+| [Hybrid, real Groq](https://www.comet.com/opik/fedi-bellakhel/experiments/01a26a83-1c10-76fd-a34c-74b22ec3fa66/compare?experiments=%5B%2201a26ad6-46b1-72d1-bb25-6b67beaa52ff%22%5D) | 7 / 7 | 5 | 1/2 | 13.73 / 12.31 / 29.17 | 16 | 18.38 | 48,727 |
+
+Failure times are not useful response latencies. Review-only means were 25.73,
+18.06 and 9.76 seconds for 120B, 20B and hybrid. Both gateway-only batches ran
+into provider quotas. Some calls returned 502. Once the worker eliminated every
+eligible route it failed further cases without requesting inference. No named
+dashboard chain was used. Hybrid excluded exhausted Google routes at startup.
+It sent 18 gateway requests and received 16 parsed responses, including Agnes.
+The other two attempts at Gemini Flash Lite failed. Parsed outputs still require
+resource validation. Correct matching requires distinct choices and the correct
+indexed target. Resolved media counts only reviewable drafts with zero missing
+assets. A missing symbol is separate from a failed model lookup.
+
+Direct 120B used 35 model invocations across ten goals, 77 HTTP attempts and
+49.84 seconds of request time after first attempts, separate from the 161 seconds
+waiting. Direct 20B used 31 invocations, 61 attempts and 25.01 seconds of repeat
+requests. Hybrid used 44 invocations, 61 attempts and 45.69 seconds of repeat requests.
+The table below sums reported usage for direct 120B. Reasoning is part of output.
+The gateway sometimes reports a larger total than the sum of input and output.
+No reliable cost was available.
+
+| Node | Responses reporting usage | Input | Output | Reasoning | Provider completion s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Planner | 10 | 7,195 | 5,262 | 4,556 | 11.40 |
+| Retrieval | 8 | 2,070 | 1,761 | 1,518 | 3.67 |
+| Vocabulary | 4 | 2,265 | 2,683 | 1,913 | 5.60 |
+| Story | 1 | 487 | 1,125 | 855 | 2.35 |
+| Exercise | 10 | 5,903 | 4,407 | 3,857 | 10.17 |
+
+The earlier Adam draft used 5,274 input and 2,958 output tokens including 2,369
+reasoning tokens. A single draft could exceed 8,000 TPM. The new retrieval prompt
+exposes three relevant tools instead of fourteen. Its Adam input fell from 614
+to 273 tokens including tool schemas and prompt. Board positions, internal IDs and
+full retrieval payloads stay outside LLM inputs. The revised story input fell from
+1,045 to 534 tokens. A live exercise call waited 10 seconds after a 429 and reported
+about one second of completion time.
+
+Only the classroom help and teacher confusion cases explicitly required a story
+in this comparison. This is an evaluation assumption. 20B planned a classroom
+story, yet missed the confusion story and picked a generic desire for hunger and
+bread. Its two stories overall do not establish reliable task selection. The
+120B and hybrid classroom stories were sequences of isolated labels. Hybrid also
+used English for a break instruction and proposed Latin-script refusal labels.
+The final version rejects these patterns and requests bounded repair. This can also
+reject mixed-script names and code switching. The original direct comparisons
+preceded a correction for nested Groq tool errors. A [later 120B run](https://www.comet.com/opik/fedi-bellakhel/experiments/01a26a83-1c10-76fd-a34c-74b22ec3fa66/compare?experiments=%5B%2201a26ad7-620b-7165-bea5-38cfbc66ac5e%22%5D)
+hit the daily token limit on the first goal with Retry-After 392 seconds. The
+remaining nine attempts made no model requests during cooldown. The final checks
+have automated coverage. Live quality after those changes remains unmeasured.
+No LLM judge score was used given the invalid earlier judge trials. Inspect
+semantic fit, Derja and narration with a native speaker and caregiver.
+
+### Live publication checks
+
+The following synthetic Adam runs completed before the final language checks.
+All resumed from PostgreSQL, published after scripted approval, downloaded Azure
+audio with an authorized session and returned indexed Opik traces. The direct run
+required revision. The two gateway runs succeeded on their first drafts after
+earlier unsuccessful test runs. No real child information was used.
+
+| Path | Run ID | Pages / choices | Audio bytes | Traces |
+| --- | --- | ---: | ---: | ---: |
+| Direct 120B | 4ebdd974-93cf-4e66-a311-b4ce67063a4c | 4 / 4 | 21,024 | 3 |
+| Gateway, Google gemini-3.5-flash | a3a895d9-c347-4fcf-84c4-540e0dda590f | 3 / 3 | 31,824 | 2 |
+| Simulated Groq 429, Google gemini-3-flash-preview | 7ae2cbdb-a109-4ba6-981c-8eee1dd22ac8 | 4 / 3 | 44,064 | 2 |
+
+For a demo keep 120B primary. Check quota and run the synthetic test before
+presenting. Enable hybrid only when a verified fallback is available. Keep an
+approved synthetic example for an offline demonstration. No tested route met
+the historical review rate in the ten-case comparison.
 
 ## Implementation map
 

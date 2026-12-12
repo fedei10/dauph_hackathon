@@ -44,6 +44,17 @@ AUTHORIZED_PARTY = "http://localhost:3000"
 os.environ.update(
     {
         **TEST_DB,
+        "AGENT_MEMORY_ENABLED": "false",
+        "AGENT_CONTEXT_ENABLED": "true",
+        "AGENT_MODEL_CALL_LIMIT": "10",
+        "MEMORY_MIN_SCORE": "0.37",
+        "LLM_PROVIDER": "groq",
+        "LLM_NODE_MODELS": "{}",
+        "FREELLMAPI_NODE_MODELS": "{}",
+        "FREELLMAPI_API_KEY": "",
+        "LLM_DYNAMIC_ROUTING_ENABLED": "false",
+        "LLM_FALLBACK_ENABLED": "true",
+        "FREELLMAPI_ENABLED": "true",
         "LLM_MODEL": "openai/gpt-oss-120b",
         "LLM_MAX_RETRIES": "2",
         "OPIK_TRACK_DISABLE": "true",

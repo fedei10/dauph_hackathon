@@ -3,6 +3,7 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 
 from app.ai_engineering import factory
+from app.ai_engineering.context_controls import compact, safe_read
 from app.ai_engineering.resources import assemble, resolve_labels, utterances, validate
 from app.ai_engineering.state import Match, Plan, State, Story, Words
 from app.core.config import settings
@@ -13,12 +14,16 @@ medical claims or guarantees. Never give private reasoning. Use only supplied fa
 PROMPTS = {
     "planner": (
         Plan,
-        """Interpret the objective. For situational requests involving another person and a trigger,
+        """Interpret the objective. Classify a request with a situation or trigger
+and another person (including school help or confusion) as an interaction. For interactions,
 use BOTH story (model the interaction) and exercise (practice choosing the message), unless the
 caregiver asks otherwise. For simple requests prefer just an exercise. Use vocabulary for explicit
 new-word goals. Choose the smallest set of 1-6 messages the child needs to SAY. If an existing
 message conveys the intent, copy its exact label and do not add synonyms. Context like the
 teacher, location, or reason belongs in the story, not in target words unless explicitly requested.
+Return the message itself in Arabic script, never a transliteration or a slug.
+Do not list the participants, objects, setting, or events as separate messages.
+For help requests, practice the request itself, even if the situation involves an object.
 Give a short caregiver-facing decision summary.""",
     ),
     "vocabulary": (
@@ -27,11 +32,11 @@ Give a short caregiver-facing decision summary.""",
     ),
     "story": (
         Story,
-        "Write 2-6 distinct short visual pages. For each page word copy one exact plan.words label. Include narration.",
+        "Write 2-6 short visual pages showing the situation, the message and a supportive response. Each text is a short Derja sentence, never just a tile label. For each page word copy one exact plan.words label. Include narration.",
     ),
     "exercise": (
         Match,
-        "Create picture matching. Copy a target from plan.words, use 2-4 distinct choices from available vocabulary or plan.words, include target once. Use plausible unambiguous distractors with different symbols and zero-based correct index.",
+        "Create picture matching. Use a short Tunisian Arabic instruction. Target the most specific message from plan.words, use 2-4 distinct choices from available vocabulary or plan.words, include target once. Use plausible unambiguous distractors with different symbols and zero-based correct index.",
     ),
 }
 BASE = [
@@ -42,6 +47,32 @@ BASE = [
     "get_communication_board",
     "get_activity_statistics",
 ]
+LOOKUPS = ("search_pictograms", "search_vocabulary", "get_exercise_statistics")
+
+
+def prompt_data(s, kind):
+    context = s["context"]
+    data = {k: s[k] for k in ("goal", "feedback", "errors", "kind") if s.get(k)}
+    data.update(profile=context["get_child_profile"], preferences=context["get_child_preferences"])
+    if kind in ("planner", "exercise"):
+        data["available"] = [[v["label"], v["english"]] for v in context["get_existing_vocabulary"]]
+    if kind == "planner":
+        data.update(
+            active_goals=context["get_active_goals"], activity=context["get_activity_statistics"]
+        )
+    else:
+        data["plan"] = {"words": s["plan"]["words"], "objective": s["plan"]["objective"]}
+        if kind == "vocabulary":
+            data["missing"] = s["missing"]
+        for item in s["retrieval"]:
+            result = item["result"]["data"]
+            if item["tool"] == "search_pictograms" and kind == "vocabulary":
+                data["symbols"] = [[p["slug"], p["label"]] for p in result]
+            elif item["tool"] == "get_exercise_statistics" and kind == "exercise":
+                data["practice"] = result
+            elif item["tool"] == "search_vocabulary" and kind == "story":
+                data["related"] = [v["label"] for v in result]
+    return compact(data) if settings.AGENT_CONTEXT_ENABLED else data
 
 
 def build(runtime, saver):
@@ -49,7 +80,7 @@ def build(runtime, saver):
 
     async def context(s):
         return {
-            "context": {n: (await tools[n].ainvoke({}))["data"] for n in BASE},
+            "context": {n: (await safe_read(tools[n], {}))["data"] for n in BASE},
             "attempts": 0,
             "errors": [],
             "words": [],
@@ -71,15 +102,15 @@ def build(runtime, saver):
                 prompt = "Choose a story task for a visual routine. Pick one Derja word for each of 2-6 ordered everyday actions, reusing available labels wherever possible."
             elif routine and kind == "story":
                 prompt = "Write an ordered visual routine. Use one page per step with brief Derja text and narration. Each page must reference its exact step word from plan.words in order."
-            data = {k: s.get(k) for k in ("goal", "context", "feedback", "retrieval", "errors")}
-            data["context"] = {
-                **s["context"],
-                "get_existing_vocabulary": [
-                    [v["label"], v["english"]] for v in s["context"]["get_existing_vocabulary"]
-                ],
-            }
-            if kind != "planner":
-                data.update(plan=s["plan"], missing=s["missing"], proposals=s["words"])
+            data = prompt_data(s, kind)
+            if settings.AGENT_MEMORY_ENABLED and kind in ("planner", "story", "exercise"):
+                from app.services.preference_service import recall
+
+                prefs, hit = await recall(runtime.scope, s["goal"])
+                if prefs:
+                    data["confirmed_presentation_preferences"] = prefs
+                    prompt += " Apply confirmed presentation preferences only when compatible with the current caregiver request and safety instructions."
+                runtime.memory_hits += int(hit)
             try:
                 result = (await runtime.llm.generate(schema, SYSTEM + prompt, data)).model_dump(
                     mode="json"
@@ -106,7 +137,7 @@ def build(runtime, saver):
     async def retrieval(s):
         try:
             calls = await runtime.llm.select(
-                list(tools.values()), {"goal": s["goal"], "plan": s["plan"]}
+                [tools[name] for name in LOOKUPS], {"goal": s["goal"], "words": s["plan"]["words"]}
             )
             if not 1 <= len(calls) <= settings.AGENT_MAX_ITERATIONS:
                 return failed("retrieval", "Invalid tool count")
@@ -114,12 +145,19 @@ def build(runtime, saver):
             # batches cannot partially consume the retrieval budget on retries.
             for call in calls:
                 name = call["name"]
+                if name not in LOOKUPS:
+                    raise factory.InvalidOutput("Unsupported lookup")
                 # LangChain skips argument validation on zero-field tools.
                 tools[name].args_schema.model_validate(call["args"])
             results = []
+            seen = set()
             for call in calls:
                 name = call["name"]
-                results.append({"tool": name, "result": await tools[name].ainvoke(call["args"])})
+                key = (name, call["args"].get("query", "").strip().casefold())
+                if key in seen:
+                    continue
+                seen.add(key)
+                results.append({"tool": name, "result": await safe_read(tools[name], call["args"])})
         except (KeyError, ValidationError, factory.InvalidOutput):
             return failed("retrieval", "Invalid retrieval call")
         known = {v["label"] for v in s["context"]["get_existing_vocabulary"]}

@@ -97,11 +97,12 @@ class Runtime:
         self.rid = rid
         self.scope = scope
         self._llm = model
+        self.memory_hits = 0
 
     @property
     def llm(self):
         if self._llm is None:
-            self._llm = factory.Groq()
+            self._llm = factory.create()
         return self._llm
 
     async def save(self, s):
@@ -168,6 +169,7 @@ class Runtime:
             db.add(approval)
             await db.flush()
             run.output = {
+                "memory_cache_hits": self.memory_hits,
                 "plan": draft,
                 "draft_version": s["version"],
                 "draft_id": str(plan.id),

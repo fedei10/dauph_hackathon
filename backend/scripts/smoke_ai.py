@@ -9,7 +9,7 @@ from langchain_core.tools import tool
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict
 
-from app.ai_engineering.factory import FAST, PRIMARY, Groq, model, tracer
+from app.ai_engineering.factory import FAST, PRIMARY, Inference, tracer
 from app.core.config import settings
 
 
@@ -30,11 +30,13 @@ async def lookup():
 
 
 async def main():
+    if settings.LLM_PROVIDER != "groq":
+        raise SystemExit("Use LLM_PROVIDER=groq for this direct smoke test")
     rid = str(uuid.uuid4())
     print("synthetic run", rid)
 
     async def probe(state):
-        llm = Groq(model(PRIMARY))
+        llm = Inference()
         [item] = await llm.select([lookup], state)
         assert item["name"] == lookup.name
         word = await lookup.ainvoke(item["args"])

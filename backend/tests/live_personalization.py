@@ -1,6 +1,7 @@
 """Opt in by explicit file name only. Same local, resettable database as pytest."""
 
 import asyncio
+import os
 from uuid import UUID
 
 import pytest
@@ -17,7 +18,7 @@ from tests.test_personalization import API, decide, plan, poll, resources
 @pytest.fixture
 def synthetic(monkeypatch, tmp_path):
     env = dotenv_values(".env")
-    for key in ("GROQ_API_KEY", "AZURE_SPEECH_KEY", "OPIK_API_KEY"):
+    for key in ("GROQ_API_KEY", "AZURE_SPEECH_KEY", "OPIK_API_KEY", "FREELLMAPI_API_KEY"):
         if env.get(key):
             monkeypatch.setattr(settings, key, SecretStr(env[key]))
     monkeypatch.setenv("OPIK_TRACK_DISABLE", "false")
@@ -25,6 +26,31 @@ def synthetic(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "ALLOW_DEMO_SYMBOLS", True)
     monkeypatch.setattr(settings, "MEDIA_ROOT", tmp_path)
     monkeypatch.setattr(settings, "LLM_TEMPERATURE", 0.2)
+    mode = os.getenv("KELMA_LIVE_MODE", "groq")
+    assert mode in ("groq", "freellmapi", "hybrid")
+    monkeypatch.setattr(settings, "LLM_PROVIDER", mode)
+    monkeypatch.setattr(settings, "LLM_DYNAMIC_ROUTING_ENABLED", True)
+    if mode == "hybrid":
+        import httpx
+
+        from app.ai_engineering import factory
+
+        def limited(name, *, http):
+            async def respond(request):
+                return httpx.Response(
+                    429,
+                    headers={"retry-after": "60"},
+                    json={"error": {"message": "synthetic rate limit"}},
+                )
+
+            return factory.ChatGroq(
+                api_key="dummy",
+                model=name,
+                max_retries=0,
+                http_async_client=httpx.AsyncClient(transport=httpx.MockTransport(respond)),
+            )
+
+        monkeypatch.setattr(factory, "model", limited)
 
 
 async def test_synthetic_adam(synthetic, seeded, client):
@@ -87,3 +113,15 @@ async def test_synthetic_adam(synthetic, seeded, client):
     )
     print("Opik API readback", len(matches))
     assert len(matches) >= draft["draft_version"] + 1
+    spans = await asyncio.to_thread(
+        opik.Opik().search_spans,
+        project_name=settings.OPIK_PROJECT_NAME,
+        trace_id=min(matches, key=lambda t: t.start_time).id,
+    )
+    routes = [s.metadata["routing"] for s in spans if (s.metadata or {}).get("routing")]
+    assert {r["node"] for r in routes} >= {"planner", "retrieval"}
+    assert all(r["run_id"] == rid for r in routes)
+    if settings.LLM_PROVIDER == "hybrid":
+        assert any(r.get("fallback_reason") == "429" for r in routes)
+    if settings.LLM_PROVIDER != "groq":
+        assert all(r["attempts"][-1]["provider"] not in {"groq", "unknown"} for r in routes)
