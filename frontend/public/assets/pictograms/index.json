@@ -115,6 +115,16 @@
   ]
  },
  {
+  "id": "thank-you",
+  "derja": "عيشك",
+  "class": "social",
+  "group": "Talking",
+  "files": [
+   "thank-you-boy",
+   "thank-you-girl"
+  ]
+ },
+ {
   "id": "yes",
   "derja": "إيه",
   "class": "social",
@@ -154,6 +164,25 @@
   ]
  },
  {
+  "id": "what",
+  "derja": "شنوة",
+  "class": "social",
+  "group": "Talking",
+  "files": [
+   "what"
+  ]
+ },
+ {
+  "id": "where",
+  "derja": "وين",
+  "class": "social",
+  "group": "Talking",
+  "files": [
+   "where-boy",
+   "where-girl"
+  ]
+ },
+ {
   "id": "want",
   "derja": "نحب",
   "class": "actions",
@@ -161,6 +190,16 @@
   "files": [
    "want-boy",
    "want-girl"
+  ]
+ },
+ {
+  "id": "dont-want",
+  "derja": "ما نحبش",
+  "class": "actions",
+  "group": "Talking",
+  "files": [
+   "dont-want-boy",
+   "dont-want-girl"
   ]
  },
  {
@@ -378,6 +417,16 @@
   ]
  },
  {
+  "id": "upset",
+  "derja": "مقلق",
+  "class": "feelings",
+  "group": "Feelings",
+  "files": [
+   "upset-boy",
+   "upset-girl"
+  ]
+ },
+ {
   "id": "scared",
   "derja": "خايف",
   "class": "feelings",
@@ -425,6 +474,16 @@
   "files": [
    "toothache-boy",
    "toothache-girl"
+  ]
+ },
+ {
+  "id": "hurt",
+  "derja": "يوجعني",
+  "class": "feelings",
+  "group": "Pain and illness",
+  "files": [
+   "hurt-boy",
+   "hurt-girl"
   ]
  },
  {
@@ -480,6 +539,15 @@
   "group": "Describing",
   "files": [
    "cold"
+  ]
+ },
+ {
+  "id": "now",
+  "derja": "توّا",
+  "class": "describing",
+  "group": "Describing",
+  "files": [
+   "now"
   ]
  },
  {
@@ -1038,6 +1106,15 @@
   "group": "Street and places",
   "files": [
    "home"
+  ]
+ },
+ {
+  "id": "outside",
+  "derja": "برّا",
+  "class": "things",
+  "group": "Street and places",
+  "files": [
+   "outside"
   ]
  },
  {

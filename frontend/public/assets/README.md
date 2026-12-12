@@ -14,13 +14,13 @@ The `kelma` palettes have no `success` colour: show success with a check mark.
 The six word colours have fixed meanings: people, actions, describing, things, social, feelings. Never use colour alone to carry the meaning.
 
 ## pictograms
-150 words in Tunisian Derja. `index.json` lists each `id`, its `derja` label, `class` (word colour), `group` and `files`.
+158 words in Tunisian Derja. `index.json` lists each `id`, its `derja` label, `class` (word colour), `group` and `files`.
 
 For each name in `files`:
 - `colour/<name>.svg` and `black-white/<name>.svg`
 - `colour/<name>-small.svg` and `black-white/<name>-small.svg`, for about 32 px
 
-Pictures with a child have a `-boy` and a `-girl` file. `mama` has `-no-scarf` and `-scarf`.
+Most pictures with a child have a `-boy` and a `-girl` file. `mama` has `-no-scarf` and `-scarf`.
 
 A speech therapist and native Derja speakers still need to review the words and pictures.
 
