@@ -71,6 +71,7 @@ Three ideas guide the design:
 | **نلعب**, play | Find the right picture among a few. There is no losing: a wrong answer brings a hint |
 | **ورّيني**, show me | Find a real object at home and show it to the camera. A parent turns it on |
 | **حكاياتي**, my stories | Short illustrated stories, such as asking for help, brushing teeth or going to the doctor |
+| **نتعلّم نحكي**, learn to speak | Hear a word, then try to say it into the microphone. A timed version, the live coach, gives one minute per word. Needs an account and the internet |
 | **تصاوري**, my photos | Family photos with words placed on them. Appears once a parent adds a photo |
 
 ### For the parents
@@ -78,6 +79,7 @@ Three ideas guide the design:
 The parents' space is behind a PIN.
 
 - **Today and weekly report**: words used, longest sentence and most used words, ready to share.
+- **نتعلّم نحكي**: progress for each practised word, and the attempts the app was unsure about, so you can say whether your child said the word.
 - **Goals**: describe a goal in your own words. The AI proposes words, a story and an exercise. Approve it, ask for changes or refuse it.
 - **Board**: hide words, add your own, place words on photos, change the routines.
 - **Settings**: child's profile, health, screen, sounds and music, camera game, PIN, account, privacy and help.
@@ -97,10 +99,11 @@ The public page exists in Derja (`/`), French (`/fr`) and English (`/en`), with 
 | **Database** | PostgreSQL 17 (Supabase or your own) |
 | **AI** | LangGraph and LangChain, gpt-oss-120b and gpt-oss-20b on Groq, optional FreeLLMAPI gateway, optional LangMem memory |
 | **New pictures** | FLUX.1 schnell on Cloudflare Workers AI, stored in Supabase Storage or on disk |
-| **Voice** | 184 recordings of the ElevenLabs voice Yasmin shipped with the app. Azure Speech (`ar-TN`) for new texts |
+| **Voice** | 192 recordings of the ElevenLabs voice Yasmin shipped with the app. Azure Speech (`ar-TN`) for new texts |
+| **Speech practice** | Browser microphone, `ffmpeg` on the server, Azure speech recognition (`ar-TN`), rules first, then a language model only when unsure |
 | **Accounts** | Clerk |
 | **Monitoring** | OpenTelemetry to Grafana, Tempo, Loki and Mimir. Optional LangSmith |
-| **Tools** | npm, uv, Ruff, ESLint, pytest, Docker |
+| **Tools** | npm, uv, Ruff, ESLint, pytest, Playwright, Zod, types generated from the API's OpenAPI description, Docker |
 
 ## How it fits together
 
@@ -120,7 +123,7 @@ flowchart LR
   API --> Agent["LangGraph agent"]
   Agent --> LLM["Groq"]
   Agent --> Img["Cloudflare Workers AI"]
-  API --> TTS["Azure Speech"]
+  API --> TTS["Azure Speech<br/>speaking and listening"]
 ```
 
 **The app works alone.** The board, routines, stories, games, recordings and report need neither an account nor the server. With an account, the app sends what is new when it is online and receives approved lessons.
@@ -146,7 +149,7 @@ Each step is saved in PostgreSQL, so a review waiting for the parent survives a 
 | For | You need |
 | --- | --- |
 | The app | Node.js 20.9 or newer, npm, and a free [Clerk](https://clerk.com) application |
-| The API | Python 3.12, 3.13 or 3.14 (**not 3.15**), [uv](https://docs.astral.sh/uv/), `make`, and Docker or a PostgreSQL database |
+| The API | Python 3.12, 3.13 or 3.14 (**not 3.15**), [uv](https://docs.astral.sh/uv/), `make`, `ffmpeg` for speech practice, and Docker or a PostgreSQL database |
 | AI lessons | A [Groq](https://console.groq.com) key |
 | A voice for new texts | An [Azure Speech](https://azure.microsoft.com/products/ai-services/ai-speech) key |
 | New pictures | A [Cloudflare](https://developers.cloudflare.com/workers-ai/) account and Workers AI token |
@@ -262,7 +265,7 @@ Real values go in `frontend/.env.local` and `backend/.env`. Git ignores both. Ne
 | `POSTGRES_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_DB`, `_SSLMODE` | Yes | Database. Use a direct or session connection, not a transaction pooler |
 | `SUPABASE_URL`, `_PUBLISHABLE_KEY`, `_SECRET_KEY`, `_JWKS_URL` | Present, can be empty | Picture storage when `PICTOGRAM_STORAGE=supabase` |
 | `GROQ_API_KEY`, `LLM_MODEL`, `LLM_FAST_MODEL` | For AI lessons | Language models |
-| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `TTS_VOICE` | For new voices | Speech for texts that are not recorded |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `TTS_VOICE` | For new voices and speech practice | Speaks texts that are not recorded, and listens to the child |
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | For new pictures | `IMAGE_GENERATION_ENABLED=false` turns this off |
 | `FREELLMAPI_*`, `LLM_PROVIDER` | No | Other model routes, see [docs/AI_ENGINE.md](docs/AI_ENGINE.md#inference-routing) |
 | `AGENT_MEMORY_ENABLED` | No | Learns presentation preferences, each approved by the caregiver. Off by default, see [docs/MEMORY.md](docs/MEMORY.md) |
@@ -286,7 +289,7 @@ make test-db
 make test
 ```
 
-From the repository root, `make quality` runs the whole regression suite on invented data, browser tests included. See [docs/QUALITY.md](docs/QUALITY.md) for what it needs.
+From the repository root, `make quality` runs everything on invented data: server tests in a throwaway database, the API types check, app checks and Playwright browser tests on desktop, phone and offline. It needs Docker and Playwright's Chromium (`npx playwright install chromium` in `frontend`). See [docs/QUALITY.md](docs/QUALITY.md).
 
 `make test-db` starts a separate database on port 55432. `make test` erases and rebuilds that one only. The regular tests do not call paid services. The files named `tests/live_*.py` do, and have to be started by name.
 
@@ -299,7 +302,7 @@ frontend/
   lib/                Words, stories, saved data, speech, camera game, API calls
   public/
     assets/           Pictures, mascot, camera models
-    audio/yasmin/     The 184 recordings
+    audio/yasmin/     The 192 recordings
     audio/fahm/       Game sounds and music
     sw.js             Offline support
   scripts/            Recordings, mascot and camera model
@@ -315,7 +318,8 @@ backend/
   scripts/            Sample data and service checks
   tests/
   Grafana/            Local monitoring
-docs/                 API, AI engine, memory
+docs/                 API, AI engine, memory, quality
+quality/              Scripts behind make quality
 ```
 
 ## Voice, pictures and camera
@@ -344,8 +348,8 @@ After changing a file in `public/assets` or `public/audio`, change the cache nam
 - **The PIN itself is never stored**, only a salted hash. Five wrong tries lock the keypad for a while.
 - **Access is per child**: owner, caregiver, therapist or viewer. A stranger gets the same answer as for a child who does not exist.
 - **Nothing made by AI reaches the child without an adult's approval.**
-- **Fahm does not record the child's voice** or guess emotions from their face.
-- **What does leave the device with an account:** the child's first name, birth year, communication level and board settings, the words and sentences used, game results and the goals you write. Goals and board words go to the language model provider, and texts to be spoken go to Azure.
+- **The child's voice is never kept.** In speech practice, the recording is sent to the server, converted in a temporary file, sent to Azure to recognise the word, then deleted. Only the result and the best guess of what was heard are saved, for the parent to check. Fahm never guesses emotions from the child's face.
+- **What does leave the device with an account:** the child's first name, birth year, communication level and board settings, the words and sentences used, game results, speech practice results and the goals you write. Goals and board words go to the language model provider, texts to be spoken and practice recordings go to Azure, and an unsure practice result goes to the language model provider as text.
 
 Use invented profiles for demos and tests.
 
@@ -356,8 +360,9 @@ Use invented profiles for demos and tests.
 - New texts are spoken by the Azure voice, not by Yasmin.
 - The camera game can miss an object, depending on light and angle. The child can always continue with pictures.
 - Run one API server only: audio files are kept on its disk.
-- `AGENT_MEMORY_ENABLED=true` needs the `orjson` package, missing from the dependencies. Five backend tests fail for the same reason, and `test_memory_respects_limits_and_verified_gateway` fails for a separate one.
-- `make lint` still reports 7 errors in the backend.
+- Speech recognition is unreliable with children whose speech is hard to understand. The app therefore never gives a score: it says it heard the word, that it was close, or that it is not sure, and the parent can correct it.
+- `make lint` still reports 5 errors in the backend.
+- On Python 3.13 or newer, the API types check in `make quality` finds one difference of wording, «Unprocessable Content» instead of «Unprocessable Entity». It comes from Python, not from the code. Use Python 3.12 for that check.
 - Some technical names still use the project's first name, Kelma: database, services and monitoring.
 
 ## Problems and fixes
@@ -380,6 +385,7 @@ Use invented profiles for demos and tests.
 | [docs/API.md](docs/API.md) | Routes, roles, errors and data model |
 | [docs/AI_ENGINE.md](docs/AI_ENGINE.md) | The agent, model routes, failures and evaluation |
 | [docs/MEMORY.md](docs/MEMORY.md) | Learned preferences and experiments |
+| [docs/QUALITY.md](docs/QUALITY.md) | The test suite, what it covers and the bugs it found |
 | [docs/GATEWAY_CATALOG.md](docs/GATEWAY_CATALOG.md) | Models seen on the optional gateway |
 | [Design assets](frontend/public/assets/README.md) | Pictures, palettes and mascot |
 | [AGENTS.md](AGENTS.md) | Conventions and how to use the monitoring |
