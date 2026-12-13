@@ -397,8 +397,8 @@ export const COPY: Record<Lang, Copy> = { ar, fr, en };
 
 /** Pages of the board on the landing page. The words keep the places they have in the app. */
 export const BOARD = [
-  { id: "core", icon: "hello", label: { ar: "أساسي", fr: "Essentiel", en: "Basics" }, words: ["want", "dont-want", "help", "yes", "no", "sleep", "eat", "drink", "play", "toilet", "hurt", "stop"] },
-  { id: "food", icon: "bread", label: { ar: "ماكلة", fr: "Manger", en: "Food" }, words: ["water", "bread", "milk", "juice", "apple", "banana", "couscous", "pasta", "yogurt", "cheese", "egg", "strawberry"] },
+  { id: "core", icon: "hello", label: { ar: "أساسي", fr: "Essentiel", en: "Basics" }, words: ["want", "dont-want", "help", "yes", "no", "more", "eat", "drink", "play", "toilet", "hurt", "stop"] },
+  { id: "food", icon: "bread", label: { ar: "ماكلة", fr: "Manger", en: "Food" }, words: ["water", "bread", "milk", "juice", "apple", "banana", "couscous", "pasta", "yogurt", "cheese", "egg", "biscuit"] },
   { id: "me", icon: "happy", label: { ar: "حالتي", fr: "Je me sens", en: "I feel" }, words: ["happy", "sad", "angry", "scared", "tired", "upset", "pain", "headache", "toothache", "sick", "hot", "cold"] },
 ] as const;
 
@@ -409,7 +409,7 @@ export const MEANING: Record<string, [string, string]> = {
   help: ["aide-moi", "help me"],
   yes: ["oui", "yes"],
   no: ["non", "no"],
-  sleep: ["dormir", "sleep"],
+  more: ["encore", "more"],
   eat: ["manger", "eat"],
   drink: ["boire", "drink"],
   play: ["jouer", "play"],
@@ -427,7 +427,7 @@ export const MEANING: Record<string, [string, string]> = {
   yogurt: ["yaourt", "yogurt"],
   cheese: ["fromage", "cheese"],
   egg: ["œuf", "egg"],
-  strawberry: ["fraise", "strawberry"],
+  biscuit: ["biscuit", "biscuit"],
   happy: ["content", "happy"],
   sad: ["triste", "sad"],
   angry: ["en colère", "angry"],
