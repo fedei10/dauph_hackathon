@@ -13,8 +13,8 @@ const FEEDBACK: Partial<Record<Outcome, string>> = {
   too_short: SAY.wholeWord,
 };
 export const feedback = (o: Outcome | null) => (o && FEEDBACK[o]) || SAY.notHeard;
-// "Close" and "another word" replay the model word straight after the feedback.
-export const REPLAY: Outcome[] = ["close", "other_word"];
+// Model the target again even when recognition was inconclusive.
+export const REPLAY: Outcome[] = ["close", "other_word", "uncertain", "no_speech", "too_short"];
 export const TRIES_BEFORE_MOVING_ON = 3;
 
 export function assessWord(getToken: GetToken, childId: string, target: Target, audio: Blob) {

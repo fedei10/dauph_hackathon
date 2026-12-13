@@ -71,12 +71,23 @@ Three ideas guide the design:
 | **نلعب**, play | Find the right picture among a few. There is no losing: a wrong answer brings a hint |
 | **ورّيني**, show me | Find a real object at home and show it to the camera. A parent turns it on |
 | **حكاياتي**, my stories | Short illustrated stories, such as asking for help, brushing teeth or going to the doctor |
-| **نتعلّم نحكي**, learn to speak | Hear a word, then try to say it into the microphone. A timed version, the live coach, gives one minute per word. Needs an account and the internet |
+| **نتعلّم نحكي**, learn to speak | Pick a word, tap **اضغط واحكي** and hear your attempt with **اسمع صوتي**. With a linked account and a connection, Fahm checks the word and models it again when needed. |
+| **نحكي مع فهم**, live coach | Practise three words, one minute each. Use the microphone button for individual turns or have a caregiver enable one hands-free session. |
 | **تصاوري**, my photos | Family photos with words placed on them. Appears once a parent adds a photo |
 
 ### For the parents
 
 The parents' space is behind a PIN.
+
+#### Starting a hands-free session
+
+1. During [first setup](http://localhost:3000/setup), signed-in caregivers can opt in immediately after confirming their PIN. Choose **كمّل من غير الميكرو** to skip. For later sessions, open [نتعلّم نحكي](http://localhost:3000/parent/speech) in the parents’ space. The profile needs to be linked and online for checking.
+2. Read the audio notice, select **نوافق على الميكرو التلقائي للحصّة هاذي**, and slide **عدّي التليفون للصغير** all the way left (keyboard users can press End). The parent area locks.
+3. Hand over the device. The child taps **نبدأو بالميكرو** and allows microphone access if prompted. Fahm models the word, listens for up to five seconds, and responds before listening again. Each word has up to three attempts. The child can finish a turn early, skip a word or stop automatic listening with **سكّر الميكرو**.
+
+This is guided turn-taking. Feedback is about hearing the target word. The coach never grades individual sounds or shows the recogniser’s transcript to the child. The handoff is for one session in this tab. It expires after three minutes if unused. Leaving the activity ends automatic listening.
+
+#### Other caregiver tools
 
 - **Today and weekly report**: words used, longest sentence and most used words, ready to share.
 - **نتعلّم نحكي**: progress for each practised word, and the attempts the app was unsure about, so you can say whether your child said the word.
@@ -348,7 +359,7 @@ After changing a file in `public/assets` or `public/audio`, change the cache nam
 - **The PIN itself is never stored**, only a salted hash. Five wrong tries lock the keypad for a while.
 - **Access is per child**: owner, caregiver, therapist or viewer. A stranger gets the same answer as for a child who does not exist.
 - **Nothing made by AI reaches the child without an adult's approval.**
-- **The child's voice is never kept.** In speech practice, the recording is sent to the server, converted in a temporary file, sent to Azure to recognise the word, then deleted. Only the result and the best guess of what was heard are saved, for the parent to check. Fahm never guesses emotions from the child's face.
+- **The app does not persist the child’s audio.** Local practice keeps the current attempt in memory for replay on the device. With a linked profile and an internet connection, each attempt is sent to the server, converted in a temporary file, sent to Azure to recognise the word, then deleted. Only the result and the best guess of what was heard are saved, for the parent to check. Fahm never guesses emotions from the child's face.
 - **What does leave the device with an account:** the child's first name, birth year, communication level and board settings, the words and sentences used, game results, speech practice results and the goals you write. Goals and board words go to the language model provider, texts to be spoken and practice recordings go to Azure, and an unsure practice result goes to the language model provider as text.
 
 Use invented profiles for demos and tests.

@@ -1,13 +1,13 @@
 "use client";
 
 import { useAuth } from "@clerk/nextjs";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 import { ChildBar } from "@/components/child-bar";
 import { Btn, LinkBtn, Pic, cx } from "@/components/ui";
-import { api } from "@/lib/api";
+import { takeHandoff } from "@/lib/coach-handoff";
 import { SAY } from "@/lib/copy";
-import { assessWord, feedback, REPLAY, TRIES_BEFORE_MOVING_ON, type Outcome, type Target } from "@/lib/practice";
-import { record } from "@/lib/recorder";
+import type { Target } from "@/lib/practice";
+import { usePracticePlan, useWordTurn } from "@/lib/use-practice";
 import { hush, say } from "@/lib/speech";
 import { useApp } from "@/lib/store";
 import { serverPicture, word, type Gender } from "@/lib/words";
@@ -29,21 +29,61 @@ function selectWords(plan: Target[], gender: Gender) {
 }
 
 export default function LiveCoach() {
-  const { child, remote, ownerId } = useApp();
-  const { userId, isLoaded } = useAuth();
-  const childId = userId && userId === ownerId ? remote?.childId : undefined;
-  if (!isLoaded) return null;
-  return <Session key={childId ?? "local"} childId={childId} gender={child!.gender} />;
+  const { sessionId } = useAuth();
+  return <Session key={sessionId ?? "local"} sessionId={sessionId} />;
 }
 
-function Session({ childId, gender }: { childId?: string; gender: Gender }) {
-  const { getToken } = useAuth();
-  const [words, setWords] = useState<Target[]>([]);
-  const [index, setIndex] = useState(-1);
-  const [mic, setMic] = useState<"available" | "offline" | "denied">("offline");
-  const [talking, setTalking] = useState(false);
+function Session({ sessionId }: { sessionId?: string | null }) {
+  const { ready, words: plan, childId, profileId } = usePracticePlan();
   const { child } = useApp();
+  const gender = child!.gender;
+  const [rounds, setRounds] = useState<{ words: Target[]; profileId?: string }>();
+  const [index, setIndex] = useState(-1);
+  const [automatic, setAutomatic] = useState(false);
+  const [pass, setPass] = useState<ReturnType<typeof takeHandoff>>(null);
+  const [talking, setTalking] = useState(false);
   const finished = index === COUNT;
+  const words = rounds?.words ?? (ready ? selectWords(plan, gender) : []);
+
+  // An account's first sync may supply a child ID mid-round. Preserve the
+  // selected local words, but never carry a private plan to a different child.
+  if (rounds?.profileId && rounds.profileId !== profileId) {
+    setRounds(undefined);
+    setIndex(-1);
+    setAutomatic(false);
+  }
+
+  useEffect(() => {
+    if (!sessionId || !profileId) return;
+    // Claim only when this page is actually shown, never during prefetch.
+    const frame = requestAnimationFrame(() => setPass(takeHandoff(profileId, sessionId)));
+    return () => cancelAnimationFrame(frame);
+  }, [profileId, sessionId]);
+  useEffect(() => {
+    if (!pass) return;
+    const timer = window.setTimeout(() => setPass(null), Math.max(0, pass.expires - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [pass]);
+
+  // Next can hide a page in React Activity and restore it later. Never resume
+  // a microphone session or leave an unused pass on a cached page.
+  useLayoutEffect(() => () => {
+    setAutomatic(false);
+    setPass(null);
+    setRounds(undefined);
+    setIndex(-1);
+    setTalking(false);
+  }, []);
+
+  const allowed = !!pass && pass.childId === childId && pass.sessionId === sessionId;
+  function start(live: boolean) {
+    if (live && (!allowed || !pass || pass.expires <= Date.now())) return;
+    hush();
+    setPass(null);
+    setRounds({ words, profileId });
+    setAutomatic(live);
+    setIndex(0);
+  }
 
   async function preview(t: Target) {
     // say() resolves on end or when hush() cuts it off, so the pose always returns to rest.
@@ -51,18 +91,6 @@ function Session({ childId, gender }: { childId?: string; gender: Gender }) {
     setTalking(false);
   }
   const target = words[index];
-
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      const plan = childId ? await api<Target[]>(getToken, `/speech/practice/${childId}`).catch(() => null) : null;
-      if (!active) return;
-      setWords(selectWords(plan ?? [], gender));
-      setMic(plan ? "available" : "offline");
-    }
-    void load();
-    return () => { active = false; };
-  }, [childId, gender, getToken]);
 
   useEffect(() => {
     if (finished) void say(SAY.done);
@@ -75,8 +103,8 @@ function Session({ childId, gender }: { childId?: string; gender: Gender }) {
         <h1 className="text-2xl font-bold">نحكي مع فهم</h1>
       </ChildBar>
       {target ? (
-        <Round key={index} {...{ childId, gender, index, target, mic }}
-          denyMic={() => setMic("denied")} next={() => setIndex(index + 1)} />
+        <Round key={index} {...{ childId, gender, index, target, automatic }}
+          stopAuto={() => setAutomatic(false)} next={() => setIndex(index + 1)} />
       ) : (
         <>
           <div className="flex flex-1 flex-col items-center justify-center gap-5">
@@ -92,10 +120,21 @@ function Session({ childId, gender }: { childId?: string; gender: Gender }) {
               ))}
             </div>
           </div>
-          <Btn className="h-16 text-xl" icon="go" disabled={!words.length}
-            onClick={() => { hush(); setIndex(0); }}>
-            {finished ? "نعاودو" : words.length ? "نبدأو" : "نحضّر الكلمات…"}
+          {allowed && (
+            <>
+              <p className="text-center font-semibold">فهم يحكي، وبعد الميكرو يتحلّ وحدو باش يسمعك.</p>
+              <Btn icon="mic" className="h-16 text-xl" onClick={() => start(true)}>نبدأو بالميكرو</Btn>
+            </>
+          )}
+          <Btn tone={allowed ? "plain" : "main"} className="h-16 text-xl" icon="go" disabled={!words.length}
+            onClick={() => start(false)}>
+            {finished ? "نعاودو" : !words.length ? "نحضّر الكلمات…" : allowed ? "نجرّب بالضغط" : "نبدأو"}
           </Btn>
+          {!allowed && (
+            <LinkBtn href="/parent/speech" tone="plain" icon="lock">
+              الحوار المباشر · موافقة الولي
+            </LinkBtn>
+          )}
           {finished && <LinkBtn tone="plain" href="/child">نرجع للدار</LinkBtn>}
         </>
       )}
@@ -113,106 +152,27 @@ type RoundProps = {
   gender: Gender;
   target: Target;
   index: number;
-  mic: "available" | "offline" | "denied";
-  denyMic: () => void;
+  automatic: boolean;
+  stopAuto: () => void;
   next: () => void;
 };
 
-function Round({ childId, gender, target, index, mic, denyMic, next }: RoundProps) {
-  const { getToken } = useAuth();
+function Round({ childId, gender, target, index, automatic, stopAuto, next }: RoundProps) {
   const { child } = useApp();
   const [remaining, setRemaining] = useState(SECONDS);
-  const [phase, setPhase] = useState<"ready" | "permission" | "recording" | "checking" | "error">("ready");
-  const [talking, setTalking] = useState(false);
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [tries, setTries] = useState(0);
-  const stop = useRef<() => void>(undefined);
-  // Invalidate delayed speech, permission and assessment callbacks on skip or timeout.
-  const turn = useRef(0);
-  const heard = outcome === "recognized";
-  const done = heard || tries >= TRIES_BEFORE_MOVING_ON;
-  const busy = phase === "permission" || phase === "recording" || phase === "checking";
-
-  async function speak(parts: string[]) {
-    const id = ++turn.current;
-    for (const part of parts) {
-      await say(part, {
-        audioId: part === target.label ? target.audio_id : undefined,
-        onPlaying: () => { if (id === turn.current) setTalking(true); },
-      });
-      if (turn.current !== id) return;
-      setTalking(false);
-    }
-  }
-
-  const introduce = useEffectEvent(() => {
-    void speak(mic === "available" ? [target.label, SAY.tryToSay] : [target.label]);
-  });
+  const t = useWordTurn(target, childId, automatic, stopAuto);
   const advance = useEffectEvent(next);
   useEffect(() => {
     const end = Date.now() + SECONDS * 1000;
-    introduce();
     const clock = window.setInterval(() => {
       const left = Math.ceil((end - Date.now()) / 1000);
       if (left <= 0) advance();
       else setRemaining(left);
     }, 1000);
-    return () => {
-      window.clearInterval(clock);
-      turn.current = -1;
-      hush();
-      stop.current?.();
-    };
+    return () => window.clearInterval(clock);
   }, []);
 
-  async function listen() {
-    if (!childId || busy) return;
-    const id = ++turn.current;
-    hush();
-    setTalking(false);
-    setOutcome(null);
-    setPhase("permission");
-    const capture = await record(5000).catch(() => null);
-    if (!capture) {
-      if (id === turn.current) {
-        denyMic();
-        setPhase("ready");
-      }
-      return;
-    }
-    if (id !== turn.current) capture.stop();
-    else {
-      stop.current = capture.stop;
-      setPhase("recording");
-    }
-    const { audio, url } = await capture.result;
-    URL.revokeObjectURL(url);
-    if (id !== turn.current) return;
-    stop.current = undefined;
-    setPhase("checking");
-    try {
-      const result = await assessWord(getToken, childId, target, audio);
-      if (id !== turn.current) return;
-      setPhase("ready");
-      setOutcome(result.outcome);
-      setTries(tries + 1);
-      const prompt = [feedback(result.outcome)];
-      if (REPLAY.includes(result.outcome)) prompt.push(target.label);
-      if (tries + 1 >= TRIES_BEFORE_MOVING_ON && result.outcome !== "recognized") prompt.push(SAY.moveOn);
-      void speak(prompt);
-    } catch {
-      if (id === turn.current) setPhase("error");
-    }
-  }
-
-  const message = mic === "denied" ? "الميكرو مسكّر، نجّمو نسمعو مع بعضنا"
-    : mic === "offline" ? "اسمع الكلمة وعاودها وحدك"
-    : phase === "error" ? "ما نجّمتش نثبت، نعاودو؟"
-    : phase === "permission" ? "نستناو الميكرو…"
-    : phase === "recording" ? "نسمع فيك…"
-    : phase === "checking" ? "لحظة برك…"
-    : outcome ? feedback(outcome) : SAY.tryToSay;
-  const pose = talking && child!.motion ? "speak" : busy ? "listen" : heard ? "well-done" : "hello";
+  const pose = t.talking && child!.motion ? "speak" : t.busy ? "listen" : t.heard ? "well-done" : "hello";
   const left = remaining + (COUNT - index - 1) * SECONDS;
 
   return (
@@ -230,28 +190,36 @@ function Round({ childId, gender, target, index, mic, denyMic, next }: RoundProp
         <div className="flex items-center gap-3">
           <Pic src={mascot(pose)} className="w-2/5 max-w-52" />
           <p role="status" className="flex-1 rounded-3xl rounded-ss-sm border-3 border-ink bg-white p-4 text-center text-xl font-bold leading-relaxed">
-            {message}
+            {t.message}
           </p>
         </div>
-        <button disabled={busy} onClick={() => void speak([target.label])} aria-label={`اسمع الكلمة ${target.label}`}
+        <button disabled={t.busy || automatic} onClick={t.replay} aria-label={`اسمع الكلمة ${target.label}`}
           className="press flex flex-col items-center justify-center gap-1 rounded-3xl border-3 border-ink bg-sky-soft p-3 shadow-hard">
           <Pic {...serverPictureProps(target, gender)} className="h-[clamp(6rem,22dvh,13rem)] w-full" />
           <span className="max-w-full text-4xl font-bold leading-relaxed break-words">{target.label}</span>
         </button>
       </div>
       <div className="flex flex-col gap-3">
-        {phase === "recording" ? (
-          <Btn tone="danger" icon="mic" onClick={() => stop.current?.()}>كمّلت</Btn>
-        ) : (
-          <div className={cx("grid gap-3", mic === "available" && !done && "grid-cols-2")}>
-            <Btn disabled={busy} tone="sun" icon="sound" onClick={() => void speak([target.label])}>نسمع</Btn>
-            {mic === "available" && !done && (
-              <Btn disabled={busy} icon="mic" onClick={listen}>{tries ? "نعاود" : "نحكي"}</Btn>
+        {t.phase === "recording" ? (
+          <Btn tone="danger" icon="mic" onClick={t.finish}>كمّلت</Btn>
+        ) : !automatic && (
+          <div className="flex flex-wrap gap-3">
+            <Btn disabled={t.busy} className="flex-1" tone="sun" icon="sound" onClick={t.replay}>نسمع</Btn>
+            {!t.done && (
+              <Btn disabled={t.busy} className="flex-1" icon="mic" onClick={t.press}>
+                {t.tries ? "نعاود" : childId ? "نحكي" : "سجّل صوتي"}
+              </Btn>
+            )}
+            {t.mine && !t.busy && (
+              <Btn tone="plain" className="w-full" icon="sound" onClick={t.playMine}>اسمع صوتي</Btn>
             )}
           </div>
         )}
-        <Btn tone={done ? "main" : "plain"} icon="go" onClick={next}>
-          {index === COUNT - 1 ? "نوفّيو" : done ? "كمّل" : "نعدّي"}
+        {automatic && (
+          <Btn tone="plain" icon="off" onClick={t.interrupt}>سكّر الميكرو</Btn>
+        )}
+        <Btn tone={t.done ? "main" : "plain"} icon="go" onClick={next}>
+          {index === COUNT - 1 ? "نوفّيو" : t.done ? "كمّل" : "نعدّي"}
         </Btn>
       </div>
     </>

@@ -8,6 +8,7 @@
 import { useAuth } from "@clerk/nextjs";
 import { useCallback, useEffect, useState } from "react";
 import { NeedsAccount } from "@/components/account";
+import { CoachConsent } from "@/components/coach-consent";
 import { Btn, Card, cx, H2, Note, Page } from "@/components/ui";
 import { api } from "@/lib/api";
 import { count } from "@/lib/report";
@@ -22,6 +23,7 @@ export default function Speech() {
   return (
     <Page title="نتعلّم نحكي" back="/parent">
       <NeedsAccount why="الكوتش يسمع ويتعلّم من إجاباتكم. يلزم حساب وأنترنات.">
+        <CoachConsent />
         <Coach />
       </NeedsAccount>
     </Page>

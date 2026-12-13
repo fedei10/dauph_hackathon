@@ -54,7 +54,7 @@ export default function Today() {
       </Card>
       <div className="border-y-2 border-ink/15">
         <Row href="/parent/report" title="تقرير الجمعة" lead={<Icon name="bars" />} />
-        <Row href="/parent/speech" title="نتعلّم نحكي" lead={<Icon name="mic" />} />
+        <Row href="/parent/speech" title="نتعلّم نحكي" sub="الحوار المباشر مع فهم ومتابعة النطق" lead={<Icon name="mic" />} />
       </div>
       <div className="flex-1" />
       <LinkBtn href="/child">ارجع للوحة {name}</LinkBtn>

@@ -1,8 +1,9 @@
 "use client";
 import { SignIn, SignUp, useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { useClerkMode } from "@/components/account";
+import { CoachHandoff } from "@/components/coach-consent";
 import { Cheer, Peek } from "@/components/mascot";
 import { NewPin } from "@/components/pin-pad";
 import { AgeQuestion, ConditionQuestion, DifficultyQuestion, GenderQuestion, GridQuestion, LovesQuestion, One } from "@/components/questions";
@@ -23,6 +24,16 @@ function Questions({ app }: { app: AppState }) {
   const auth = useAuth();
   const [year] = useState(() => new Date().getFullYear());
   const [finished, setFinished] = useState<string | null>(null);
+
+  // Only the parent who just confirmed this PIN can authorize a first
+  // session here. Never restore this step from a draft or cached navigation.
+  const [firstSession, setFirstSession] = useState<{ id: string; pin: NonNullable<Draft["pin"]> }>();
+  useLayoutEffect(() => () => setFirstSession(undefined), []);
+  useEffect(() => {
+    if (!firstSession) return;
+    const timer = window.setTimeout(() => setFirstSession(undefined), 10 * 60_000);
+    return () => window.clearTimeout(timer);
+  }, [firstSession]);
 
   const busy = app.child && !finished;
   useEffect(() => {
@@ -57,6 +68,10 @@ function Questions({ app }: { app: AppState }) {
       motion: d.motion ?? advice.motion,
       games: 2,
     };
+    window.scrollTo(0, 0);
+    if (auth.isSignedIn && auth.sessionId && (!app.ownerId || app.ownerId === auth.userId)) {
+      setFirstSession({ id: auth.sessionId, pin });
+    }
     setFinished(name);
     update({ child, pin, draft: null });
   }
@@ -147,6 +162,18 @@ function Questions({ app }: { app: AppState }) {
     done: { title: "", own: true, body: null },
   };
 
+  if (firstSession && firstSession.pin === app.pin && firstSession.id === auth.sessionId &&
+      (!app.ownerId || app.ownerId === auth.userId)) {
+    return (
+      <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 pt-5 pb-6">
+        <h1 className="text-2xl font-bold leading-relaxed">تحبّ تجرّب أوّل حصّة مع فهم؟</h1>
+        <CoachHandoff childId={app.ownerId === auth.userId ? app.remote?.childId : undefined} sessionId={firstSession.id} />
+        <Btn tone="plain" onClick={() => { setFirstSession(undefined); window.scrollTo(0, 0); }}>
+          كمّل من غير الميكرو
+        </Btn>
+      </main>
+    );
+  }
   if (finished !== null) return <Done name={finished} onOpen={() => router.replace("/child")} />;
   const s = screens[step];
   return (
@@ -254,6 +281,7 @@ function Account({ signedIn, loaded, getToken, onNext, set }: { signedIn: boolea
 
 function Done({ name, onOpen }: { name: string; onOpen: () => void }) {
   const girl = getApp().child?.gender === "girl";
+  const { isSignedIn } = useAuth();
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center px-6 pt-10 pb-8">
       <Cheer size={170} />
@@ -265,6 +293,11 @@ function Done({ name, onOpen }: { name: string; onOpen: () => void }) {
           <li>3. اقبل كلّ كلمة، حتّى «لا» و«يزّي».</li>
         </ol>
       </Card>
+      {!isSignedIn && (
+        <p className="mt-4 leading-relaxed text-soft">
+          باش تفعّل الحوار المباشر مع فهم، ادخل لحسابك من «نتعلّم نحكي» في فضاء الوالدين.
+        </p>
+      )}
       <div className="flex-1" />
       <Btn className="mt-6 w-full" onClick={onOpen}>حلّ لوحة {name}</Btn>
     </main>
