@@ -1,7 +1,0 @@
-Failed to proxy http://localhost:3317/ Error: socket hang up
-    at Socket.socketCloseListener (node:_http_client:491:27)
-    at Socket.emit (node:events:530:35)
-    at TCP.<anonymous> (node:net:351:12)
-    at TCP.callbackTrampoline (node:internal/async_hooks:130:17) {
-  code: 'ECONNRESET'
-}

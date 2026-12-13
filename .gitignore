@@ -27,7 +27,8 @@ graphify-out/
 # QA runs: screenshots, browser/agent logs, archives
 qa-*/
 *.zip
-# Playwright CLI output (may contain credentials)
+# Local Playwright output (may contain credentials)
+.playwright/
 .playwright-cli/
 
 /.fahm-web-*/

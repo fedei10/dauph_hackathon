@@ -51,7 +51,10 @@ next-env.d.ts
 .turbo
 .swc
 
-# Synthetic Playwright runs
+# Local frontend QA reports and Playwright state
+/qa/
+/playwright/.auth/
+/playwright/.cache/
 /test-results/
 /playwright-report/
 /blob-report/
