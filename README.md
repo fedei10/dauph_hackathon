@@ -130,7 +130,7 @@ flowchart LR
 ```mermaid
 flowchart LR
   Goal["Parent writes a goal"] --> Plan["Plan"] --> Find["Find words<br/>and pictures"] --> Make["Words, story<br/>and exercise"] --> Check["Automatic checks"]
-  Check -- "problem" --> Repair["Repair, 2 tries<br/>per step"] --> Plan
+  Check -- "problem" --> Repair["Redo that step,<br/>up to 2 times"] --> Check
   Check -- "fine" --> Review{"Parent reviews"}
   Review -- "change it" --> Plan
   Review -- "refuse" --> Stop["Nothing is published"]
