@@ -49,11 +49,18 @@ function send(event: Record<string, unknown>): void {
   }
 }
 
+/** Errors thrown only by browser extensions (e.g. "reading 'M_ID'") are not ours: ~98% of Loki noise. */
+export function isExtensionNoise(stack: string | undefined, origin: string): boolean {
+  return !!stack && /(chrome|moz|safari-web)-extension:\/\//.test(stack) && !stack.includes(origin);
+}
+
 let installed = false;
 export function installErrorReporting(): void {
   if (installed || typeof window === "undefined") return;
   installed = true;
   window.addEventListener("error", (event) => {
+    const stack = event.error instanceof Error ? event.error.stack : undefined;
+    if (isExtensionNoise(stack ?? event.filename, window.location.origin)) return;
     send({
       type: "browser.error",
       message: redactText(event.message || "unknown error"),
@@ -62,6 +69,7 @@ export function installErrorReporting(): void {
   });
   window.addEventListener("unhandledrejection", (event) => {
     const reason: unknown = event.reason;
+    if (reason instanceof Error && isExtensionNoise(reason.stack, window.location.origin)) return;
     send({
       type: "browser.unhandledrejection",
       message: redactText(reason instanceof Error ? reason.message : String(reason)),
