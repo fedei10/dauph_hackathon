@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { IconLink, cx, Pic, Tile } from "@/components/ui";
 import { Icon } from "@/components/icon";
 import { hush, say } from "@/lib/speech";
+import { playTap } from "@/lib/activity-audio";
 import { log, useApp } from "@/lib/store";
 import { customWord, tileWord, pageWords, PAGES, TILE, word, type PageId, type Word } from "@/lib/words";
 
@@ -83,6 +84,7 @@ export default function Talk() {
     hush();
     setSpeaking(false);
     setLast(null);
+    playTap();
     if (sentence.length === 1) log("sentence_cleared");
     setSentence((s) => s.slice(0, -1));
   }
@@ -91,7 +93,7 @@ export default function Talk() {
   return (
     <main className="mx-auto flex h-dvh max-w-5xl flex-col gap-3 px-3 pt-3 pb-2">
       <div className="flex h-20 shrink-0 items-stretch gap-2">
-        <IconLink href="/child" icon="home" label="الدار" className="h-full w-12" />
+        <IconLink href="/child" icon="home" label="الدار" sound="tap" className="h-full w-12" />
         <div aria-live="polite" className={cx("flex min-w-0 flex-1 items-center rounded-2xl border-3 border-ink ps-2", speaking ? "bg-teal-soft" : "bg-white")}>
           <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
             {sentence.map((w, i) => (
@@ -134,6 +136,7 @@ export default function Talk() {
               aria-current={on ? "page" : undefined}
               onClick={() => {
                 // Pressing the page you are on shows its next words.
+                playTap();
                 setPart(on ? (part + 1) % parts : 0);
                 setPage(t.id);
                 setLast(null);

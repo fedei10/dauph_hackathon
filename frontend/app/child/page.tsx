@@ -4,7 +4,8 @@ import { useEffect } from "react";
 import { Peek } from "@/components/mascot";
 import { cx, IconLink, Pic } from "@/components/ui";
 import { lock } from "@/lib/pin";
-import { playEffect } from "@/lib/activity-audio";
+import { MusicToggle, useActivityAudio } from "@/components/activity-audio";
+import { playTap } from "@/lib/activity-audio";
 import { useApp } from "@/lib/store";
 import { word } from "@/lib/words";
 
@@ -13,6 +14,7 @@ export default function ChildHome() {
   const g = child!.gender;
   // Coming back to the child always closes the adult area.
   useEffect(() => lock(), []);
+  const audio = useActivityAudio("gentle_play");
   const doors = [
     { href: "/child/day", label: "نهاري", pic: "wake", bg: "bg-sun" },
     { href: "/child/play", label: "نلعب", pic: "ball", bg: "bg-sky" },
@@ -23,16 +25,17 @@ export default function ChildHome() {
   const cols = doors.length === 5 ? "grid-cols-5" : "grid-cols-4";
   return (
     <main className="relative mx-auto flex h-dvh max-w-4xl flex-col gap-5 px-5 pt-4 pb-5">
-      <div className="flex h-12 shrink-0 justify-end">
-        <IconLink href="/parent" icon="lock" label="فضاء الوالدين" className="text-soft" />
+      <div className="flex h-12 shrink-0 justify-between">
+        <IconLink href="/parent" icon="lock" label="فضاء الوالدين" className="text-soft" sound="tap" />
+        <MusicToggle control={audio} />
       </div>
-      <Link href="/child/talk" className="press flex min-h-0 flex-[1.5] flex-col items-center justify-center rounded-3xl border-3 border-ink bg-teal p-4 shadow-hard">
+      <Link href="/child/talk" onClick={() => playTap("select")} className="press flex min-h-0 flex-[1.5] flex-col items-center justify-center rounded-3xl border-3 border-ink bg-teal p-4 shadow-hard">
         <Pic src={word("hello", g).img} className="min-h-0 w-full flex-1" />
         <span className="text-4xl font-bold leading-[1.7]">نحكي</span>
       </Link>
       <nav className={cx("grid shrink-0 gap-3", cols)}>
         {doors.map((d) => (
-          <Link key={d.href} href={d.href} onClick={() => { if (d.href === "/child/photos") void playEffect("tap"); }} className="flex flex-col items-center gap-1">
+          <Link key={d.href} href={d.href} onClick={() => playTap("select")} className="flex flex-col items-center gap-1">
             <span className={cx("press flex aspect-square w-full max-w-40 items-center justify-center rounded-3xl border-3 border-ink p-3 shadow-hard-sm", d.bg)}>
               <Pic src={word(d.pic, g).img} className="size-full" />
             </span>
