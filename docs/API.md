@@ -55,7 +55,7 @@ Lists put items and pagination inside `data`:
 }
 ```
 
-`code` always equals the HTTP status. List endpoints take `?page=` (≥1, default 1) and
+`code` always equals the HTTP status. List endpoints take `?page=` (1–92233720368547759, default 1) and
 `?page_size=` (1–100, default 20).
 
 | Status | When |
@@ -207,6 +207,8 @@ Records one communication event. Requires `owner`, `caregiver` or `therapist`.
 ```
 
 - `event_type`: `tile_tap` | `sentence_spoken` | `sentence_cleared` | `board_opened` | `board_closed`.
+- Device events cannot use the `speech:` or `speech-review:` prefixes for `client_event_id`.
+  Use the speech practice endpoints for assessments and reviews.
 - `occurred_at` must carry a timezone offset; it is stored in UTC.
 - If `tile_id` is given, `board_id` and `vocabulary_id` are filled from the tile (if you
   also send them, they must match).
@@ -263,7 +265,7 @@ an actor ID, a checkpoint thread ID, a tool list or a model override from the cl
 | GET /speech/voices | none | 200 array of voice names |
 | GET /speech/{audio_id} | UUID path | 200 private audio/mpeg bytes |
 | GET /speech/practice/{child_id} | UUID path | 200 array of PracticeTarget |
-| POST /speech/practice/{child_id}/attempts | query `attempt_id`, `target`, optional `vocabulary_id`; body: the browser recording as `audio/*` (WebM/Opus, Ogg, MP4/AAC, WAV or MP3, max 1 MB; ffmpeg converts it to 16 kHz mono PCM, needs `ffmpeg` on the server) | 200 PracticeResult; 422 unreadable audio; 503 ffmpeg or Azure unavailable |
+| POST /speech/practice/{child_id}/attempts | query `attempt_id`, `target`, optional `vocabulary_id`; body: the browser recording as `audio/*` (WebM/Opus, Ogg, MP4/AAC, WAV or MP3, max 1 MB; ffmpeg converts it to 16 kHz mono PCM, needs `ffmpeg` on the server) | 200 PracticeResult, 409 conflicting attempt ID, 422 unreadable audio, 503 ffmpeg or Azure unavailable |
 | GET /speech/practice/{child_id}/summary | UUID path | 200 PracticeSummary: per-word progress (`box`, `due`, outcome counts, caregiver confirmations) + `coach_agreement` |
 | GET /speech/practice/{child_id}/review | UUID path | 200 up to 10 ReviewItem (attempts from the last 14 days a caregiver can confirm, with `heard`) |
 | POST /speech/practice/{child_id}/review/{attempt_id} | body `{said_it: bool}` | 200 ReviewResult; 404 unknown attempt |
@@ -284,8 +286,11 @@ only the target word, the recognised text and duration/loudness — never audio 
 identifiers — and falls back to the rules if the provider fails. It says whether the word was heard, **not** how well it was
 pronounced: Azure pronunciation assessment does not support ar-TN and ASR is unreliable on
 children with speech difficulties, so never show it as a score. Audio exists only in a temp file during
-conversion and is never stored; transcripts are neither stored nor returned. Each attempt is recorded once
-per `attempt_id` as a `speech_attempt` communication event. Azure unavailability returns 503.
+conversion. The speech event stores the normalized top recognition result (up to 80 characters)
+for caregiver review. The response to the child omits that text. The database records one
+assessment per child and `attempt_id`. A successful retry returns the stored assessment and
+a current suggestion. Reusing the ID for a different target or vocabulary ID returns 409.
+Azure unavailability returns 503.
 
 **Coach learning loop.** Caregivers answer "did the child say it?" for unsure attempts
 (`speech_review` events, append-only, latest wins). A "yes" (1) overrides the coach in

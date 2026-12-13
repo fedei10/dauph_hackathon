@@ -2,7 +2,7 @@ from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.ai_engineering.context import Scope
 from app.api.dependencies import CurrentUser, DbSession, PageDep
@@ -12,7 +12,7 @@ from app.schemas.common import ApiResponse, ErrorResponse, Page, ok, paginated
 from app.services import agent_service, preference_service
 from app.services.authorization import require_child_role
 
-router = APIRouter(responses={i: {"model": ErrorResponse} for i in (401, 403, 404, 409, 422)})
+router = APIRouter(responses={i: {"model": ErrorResponse} for i in (400, 401, 403, 404, 409, 422)})
 
 
 class Goal(BaseModel):
@@ -27,6 +27,12 @@ class Decision(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     draft_version: int = Field(ge=1, strict=True)
     feedback: str = Field("", max_length=1000)
+
+    @field_validator("draft_version", mode="before")
+    @classmethod
+    def json_integer(cls, value):
+        # JSON Schema integers include 1.0. Keep strict checking for bool and str.
+        return int(value) if isinstance(value, float) and value.is_integer() else value
 
 
 class Revision(Decision):

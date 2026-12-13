@@ -13,9 +13,9 @@ import { api } from "@/lib/api";
 import { count } from "@/lib/report";
 import { useApp } from "@/lib/store";
 
-type Review = { attempt_id: string; label: string; outcome: string; heard: string; occurred_at: string };
-type Word = { label: string; attempts: number; recognized: number; close: number; other_word: number; box: number; due: boolean; accepted_pronunciations: number };
-type Summary = { words: Word[]; coach_agreement: { reviewed: number; agreed: number } };
+import type { components } from "@/lib/generated";
+type Review = components["schemas"]["ReviewItem"];
+type Summary = components["schemas"]["PracticeSummary"];
 const COACH: Record<string, string> = { close: "قال إلّي قريب", other_word: "قال إلّي كلمة أخرى", uncertain: "ما كانش متأكّد", recognized: "قال إلّي قالها" };
 
 export default function Speech() {

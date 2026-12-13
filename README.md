@@ -219,6 +219,9 @@ Use synthetic profiles for development and live provider tests. Pictograms and D
 
 ## Development
 
+Run `make quality` from the repository root for the synthetic regression suite.
+See [Quality engineering](docs/QUALITY.md) for prerequisites, failure artifacts and live checks.
+
 Run these commands from the corresponding directory:
 
 | Task | Command |

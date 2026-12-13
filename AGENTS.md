@@ -43,8 +43,9 @@ Do NOT start by reading code. First query Grafana through the MCP server:
 1. Search Tempo for the failing trace (`trace by service`, or by error).
 2. Pull the trace waterfall — find the failing span, its exception event and
    duration; check DB/httpx/LLM child spans for the root cause.
-3. Query Loki (`{service_name="kelma-api"}` / `{service_name="kelma-web"}`)
-   filtered by the trace's `trace_id` label (every response has an
+3. Query Loki with `{service_name="kelma-api"} | trace_id="<id>"` or the
+   equivalent for `kelma-web`. Apply the trace filter after the stream selector
+   because local LGTM stores it as structured metadata (every response has an
    `X-Trace-Id` header; 500 bodies carry `data.trace_id`). One `kelma.access`
    line per request has `http_route`, `http_status`, `duration_ms`, `user_id`,
    `child_id` and `error` (the 4xx reason). Use it for correlated logs and stack
@@ -53,3 +54,30 @@ Do NOT start by reading code. First query Grafana through the MCP server:
 
 If Grafana/MCP is unreachable, say so and fall back to local logs
 (`docker compose logs` is not needed — the app logs to stdout as usual).
+
+## Mandatory bug-fixing protocol
+
+Use synthetic profiles and generated recordings. Keep credentials, child data,
+cookies, request bodies and recordings out of shared reports. Preserve existing
+work. Never point pytest at an application database.
+
+For every defect, including one found during development, follow these steps.
+
+1. Reproduce the symptom and record the smallest input, expected behavior, actual
+   result, environment and starting revision.
+2. Before opening runtime code, follow the Grafana steps above. Correlate the
+   browser request, trace ID, failing span and logs. If telemetry is unavailable
+   or disabled in tests, say so and use local logs and Playwright evidence.
+3. Identify the root cause. Keep hypotheses separate from reproduced failures.
+4. Write a focused regression test and observe it fail for the expected reason.
+5. Make the smallest justified fix. Preserve authorization, human approval,
+   idempotency and retry limits.
+6. Run the affected tests and verify the original symptom is gone.
+7. Run the relevant regression suite. Use `make quality` for cross-service
+   changes. Regenerate API types with `npm --prefix frontend run api:types`
+   when the OpenAPI contract changes. Never weaken assertions, skip failing
+   tests, hide errors or raise timeouts to get a passing run.
+8. Report the cause, fix, commands, actual results and outstanding failures.
+   Identify any simulated provider and any live integration left unverified.
+
+See [docs/QUALITY.md](docs/QUALITY.md) for the isolation model and evidence paths.

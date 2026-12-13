@@ -8,7 +8,11 @@
     "prebuild": "node scripts/copy-vision.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit --incremental false",
+    "e2e": "playwright test",
+    "e2e:clerk": "playwright test -c playwright.clerk.config.ts",
+    "api:types": "bash ../quality/types.sh"
   },
   "dependencies": {
     "@clerk/localizations": "^4.29.5",
@@ -20,15 +24,19 @@
     "next": "16.5.1",
     "onnxruntime-web": "1.31.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@clerk/testing": "^2.3.19",
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "openapi-typescript": "^7.13.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

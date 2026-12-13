@@ -93,6 +93,11 @@ export async function say(
   const clips = list.map(async (text) => {
     const url = await source(text, voice, audioId);
     if (!url) return null;
+    // Recording can interrupt a pending fetch before its blob has a consumer.
+    if (mine !== turn) {
+      if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      return null;
+    }
     const a = new Audio(url);
     a.preload = "auto";
     return a;
@@ -107,5 +112,11 @@ export async function say(
   }
   if (mine === turn) return endSpeech();
   // What was loaded and not played.
-  for (const c of clips) void c.then((a) => a?.src.startsWith("blob:") && URL.revokeObjectURL(a.src));
+  for (const c of clips) void c.then((a) => {
+    if (!a?.src.startsWith("blob:")) return;
+    const url = a.src;
+    a.removeAttribute("src");
+    a.load();
+    URL.revokeObjectURL(url);
+  });
 }

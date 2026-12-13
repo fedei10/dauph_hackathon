@@ -24,7 +24,7 @@ from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 from difflib import SequenceMatcher
 from typing import Literal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 from langsmith.run_trees import RunTree
@@ -34,7 +34,7 @@ from sqlalchemy import select
 from app.ai_engineering import factory, tracing
 from app.ai_engineering.state import Output
 from app.core.config import settings
-from app.core.exceptions import NotFoundError, UnprocessableError
+from app.core.exceptions import ConflictError, NotFoundError, UnprocessableError
 from app.models import CommunicationBoard, CommunicationEvent, LearningPlan
 from app.models.event import CommunicationEventType
 from app.models.goal import ReviewStatus
@@ -372,6 +372,25 @@ def is_due(word: dict | None, now: datetime) -> bool:
     return not word or word["last_practiced"] + timedelta(days=BOX_DAYS[box(word)]) <= now
 
 
+def _valid_history_entry(kind, client_id, payload):
+    # Older generic event clients could submit incomplete speech rows.
+    if kind == REVIEW:
+        return (isinstance(payload.get("attempt_id"), str)
+                and isinstance(payload.get("said_it"), bool))
+    if not client_id.startswith("speech:"):
+        return False
+    try:
+        UUID(client_id.removeprefix("speech:"))
+    except ValueError:
+        return False
+    return (
+        isinstance(payload.get("label"), str)
+        and isinstance(payload.get("outcome"), str)
+        and payload["outcome"] in {*TECHNICAL, *MISSES, "recognized"}
+        and isinstance(payload.get("heard"), (str, type(None)))
+    )
+
+
 async def history(db, child_id) -> tuple[dict[str, dict], list[dict]]:
     """Speech Practice Memory. Per word (normalized label): outcomes, recognized streak, last
     practice and caregiver-accepted pronunciations; plus every attempt (oldest first) with its
@@ -392,6 +411,9 @@ async def history(db, child_id) -> tuple[dict[str, dict], list[dict]]:
     )
     attempts, reviews = {}, {}
     for kind, client_id, at, p in reversed(rows.all()):
+        if not _valid_history_entry(kind, client_id, p):
+            log.warning("Invalid stored speech event omitted from history")
+            continue
         if kind == REVIEW:
             reviews[p["attempt_id"]] = p["said_it"]  # oldest first, so the latest wins
         else:
@@ -546,7 +568,9 @@ async def attempt(db, user, child_id, attempt_id, target, vocabulary_id, audio: 
     accepted = words.get(normalize(target), {}).get("accepted", set())
     await db.commit()  # don't hold a pooled transaction open during ffmpeg/Azure/LLM calls
     outcome, judged_by, q, alternatives = await assess(target, audio, accepted)
-    await EventRepository(db).insert_ignoring_duplicates(
+    # Access may have been revoked during recognition.
+    await require_child_role(db, user, child_id, RECORD_EVENT_ROLES)
+    inserted = await EventRepository(db).insert_ignoring_duplicates(
         [
             {
                 "child_id": child_id,
@@ -566,6 +590,19 @@ async def attempt(db, user, child_id, attempt_id, target, vocabulary_id, audio: 
             }
         ]
     )
+    if not inserted:
+        # The unique constraint chooses the winner even for concurrent uploads.
+        saved = await db.scalar(select(CommunicationEvent.payload).where(
+            CommunicationEvent.child_id == child_id,
+            CommunicationEvent.event_type == ATTEMPT,
+            CommunicationEvent.client_event_id == f"speech:{attempt_id}",
+        ))
+        if not saved or saved.get("label") != target or saved.get("vocabulary_id") != (
+            str(vocabulary_id) if vocabulary_id else None
+        ):
+            raise ConflictError("Attempt ID already used for another word")
+        outcome, judged_by = saved["outcome"], saved["judge"]
+        q = {key: saved[key] for key in ("seconds", "peak_db", "clipped")}
     await db.commit()
     log.info(
         "speech practice attempt outcome=%s judge=%s seconds=%s peak_db=%s",

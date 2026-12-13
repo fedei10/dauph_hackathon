@@ -67,6 +67,21 @@ def report(rows) -> float:
     return accuracy
 
 
+def correct(outputs: dict, reference_outputs: dict) -> bool:
+    return outputs["outcome"] == reference_outputs["outcome"]
+
+
+def no_false_praise(outputs: dict, reference_outputs: dict) -> bool:
+    return not (outputs["outcome"] == "recognized" != reference_outputs["outcome"])
+
+
+def no_false_rejection(outputs: dict, reference_outputs: dict) -> bool:
+    return not (reference_outputs["outcome"] == "recognized" != outputs["outcome"])
+
+
+METRICS = [correct, no_false_praise, no_false_rejection]
+
+
 async def langsmith_experiment():
     from langsmith import aevaluate
 
@@ -86,16 +101,10 @@ async def langsmith_experiment():
     async def target(inputs: dict) -> dict:
         return await decide(inputs["target"], inputs["heard"])
 
-    def correct(outputs: dict, reference_outputs: dict) -> bool:
-        return outputs["outcome"] == reference_outputs["outcome"]
-
-    def no_false_praise(outputs: dict, reference_outputs: dict) -> bool:
-        return not (outputs["outcome"] == "recognized" != reference_outputs["outcome"])
-
     await aevaluate(
         target,
         data=DATASET,
-        evaluators=[correct, no_false_praise],
+        evaluators=METRICS,
         experiment_prefix="speech-judge",
         metadata={"model": configured_model("speech")},
         max_concurrency=2,

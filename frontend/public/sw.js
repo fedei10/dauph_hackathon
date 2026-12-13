@@ -3,7 +3,7 @@ const CACHE = "fahm-3";
 self.addEventListener("install", (e) => e.waitUntil(self.skipWaiting()));
 self.addEventListener("activate", (e) =>
   e.waitUntil(
-    caches.keys().then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim()),
+    caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("fahm-") && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim()),
   ),
 );
 // The page sends the list of files to keep once the child is set up.
@@ -40,5 +40,15 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   // Pages: network first, then the last copy seen.
-  e.respondWith(fetch(e.request).then((r) => save(e.request, r)).catch(async () => (await caches.match(e.request, { ignoreVary: true })) ?? Response.error()));
+  e.respondWith(fetch(e.request).then((r) => save(e.request, r)).catch(async () => {
+    const cached = await caches.match(e.request, { ignoreVary: true });
+    if (cached) return cached;
+    // Next prefetches include a build-specific RSC query. A cached HTML
+    // response lets Next fall back to a document navigation while offline.
+    if (url.searchParams.has("_rsc") && /^\/child(\/|$)/.test(url.pathname)) {
+      const html = await caches.match(url.pathname, { ignoreVary: true });
+      if (html?.headers.get("content-type")?.includes("text/html")) return html;
+    }
+    return Response.error();
+  }));
 });

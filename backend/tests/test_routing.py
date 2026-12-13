@@ -473,3 +473,29 @@ def test_revision_constrains_provider_schema_without_changing_future_requests():
         if field == "choices":
             assert array["items"]["enum"] == requirements["choice_labels"]
         assert factory.response_schema(model, {}) == model.model_json_schema()
+
+
+async def test_resume_checkpoint_after_provider_budget_exhausted(client, seeded, model, wire):
+    """A worker interrupted in the story node must not repeat the planner or tool."""
+    wire.errors = [None, None, 429, "timeout", 429]
+    url = await plan(client, seeded)
+    rid = UUID(url.split("/")[-1])
+    async with checkpoints() as saver:
+        with pytest.raises(factory.ProviderError, match="attempts exhausted"):
+            await execute(rid, saver)
+    assert len(wire.calls) == 2 + settings.LLM_MAX_RETRIES + 1
+    assert not await resources(client, seeded, "stories")
+    before = len(wire.calls)
+    async with checkpoints() as saver:
+        await execute(rid, saver)
+    # Resume only the missing story and exercise, then stop at human approval.
+    assert len(wire.calls) == before + 2
+    assert (await poll(client, url))["status"] == "awaiting_approval"
+    assert not await resources(client, seeded, "stories")
+    assert (await decide(client, url)).status_code == 202
+    async with checkpoints() as saver:
+        await execute(rid, saver)
+        await execute(rid, saver)
+    assert (await poll(client, url))["status"] == "completed"
+    assert len(await resources(client, seeded, "stories")) == 1
+    assert len(await resources(client, seeded, "exercises")) == 1

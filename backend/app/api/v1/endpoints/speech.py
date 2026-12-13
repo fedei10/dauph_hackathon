@@ -9,7 +9,7 @@ from app.api.dependencies import CurrentUser, DbSession
 from app.core.exceptions import NotFoundError, UnprocessableError
 from app.models import AudioAsset
 from app.repositories.agent_repository import AgentRepository
-from app.schemas.common import ApiResponse, ok
+from app.schemas.common import ERROR_RESPONSES, ApiResponse, ErrorResponse, ok
 from app.schemas.speech_practice import (
     PracticeResult,
     PracticeSummary,
@@ -22,7 +22,7 @@ from app.services import speech_practice_service as practice
 from app.services import speech_service as speech
 from app.services.authorization import require_child_role
 
-router = APIRouter()
+router = APIRouter(responses={**ERROR_RESPONSES, 400: {"model": ErrorResponse}})
 
 
 class Generate(BaseModel):
@@ -86,6 +86,7 @@ async def practice_review(
 @router.post(
     "/practice/{child_id}/attempts",
     response_model=ApiResponse[PracticeResult],
+    responses={409: {"model": ErrorResponse}, 503: {"model": ErrorResponse}},
     openapi_extra={
         "requestBody": {
             "required": True,

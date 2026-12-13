@@ -16,22 +16,9 @@ import { hush, say } from "@/lib/speech";
 import { useApp } from "@/lib/store";
 import { serverPicture, word, type Word } from "@/lib/words";
 
-type Target = {
-  label: string;
-  vocabulary_id?: string | null;
-  pictogram_id?: string | null;
-  image_path?: string | null;
-  glyph?: string | null;
-  audio_id?: string | null;
-};
-type Outcome =
-  | "recognized"
-  | "close"
-  | "other_word"
-  | "uncertain"
-  | "no_speech"
-  | "too_quiet"
-  | "too_short";
+import type { components } from "@/lib/generated";
+type Target = Pick<components["schemas"]["PracticeTarget"], "label" | "vocabulary_id" | "pictogram_id" | "image_path" | "glyph" | "audio_id">;
+type Outcome = components["schemas"]["PracticeResult"]["outcome"];
 // One supportive line per outcome. What the recogniser heard is never shown or said to the
 // child: a misheard attempt can come back as a hurtful word.
 const FEEDBACK: Partial<Record<Outcome, string>> = {

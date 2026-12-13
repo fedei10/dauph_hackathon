@@ -1,6 +1,6 @@
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -28,7 +28,12 @@ class EventCreate(BaseModel):
         "Deduplication key together with child_id.",
     )
     child_id: uuid.UUID
-    event_type: CommunicationEventType
+    # Speech records are created only by the assessment and review endpoints.
+    event_type: Literal[
+        CommunicationEventType.TILE_TAP, CommunicationEventType.SENTENCE_SPOKEN,
+        CommunicationEventType.SENTENCE_CLEARED, CommunicationEventType.BOARD_OPENED,
+        CommunicationEventType.BOARD_CLOSED,
+    ]
     occurred_at: datetime = Field(description="When it happened on the device; must include a timezone")
     board_id: uuid.UUID | None = None
     tile_id: uuid.UUID | None = Field(
@@ -37,6 +42,13 @@ class EventCreate(BaseModel):
     vocabulary_id: uuid.UUID | None = None
     device_id: str | None = Field(default=None, max_length=128)
     payload: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("client_event_id")
+    @classmethod
+    def _device_key(cls, value: str) -> str:
+        if value.startswith(("speech:", "speech-review:")):
+            raise ValueError("Reserved event identifier")
+        return value
 
     @field_validator("occurred_at")
     @classmethod
