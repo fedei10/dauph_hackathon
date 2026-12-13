@@ -61,6 +61,18 @@ export function endSpeech() {
   speechBusy = false;
   refreshMusic();
 }
+/**
+ * A short sound when the child moves to another screen or presses a button that says nothing.
+ * It plays on its own, so the next screen stopping the voice does not cut it.
+ */
+export function playTap(name: "tap" | "select" = "tap") {
+  if (typeof Audio === "undefined" || document.hidden) return;
+  const settings = getApp().audio;
+  if (!settings.effectsEnabled || settings.effectsVolume <= 0) return;
+  const a = new Audio(url("sfx", name));
+  a.volume = gain(settings.effectsVolume, 0.35);
+  void a.play().catch(() => undefined);
+}
 export function stopEffect() {
   effect?.pause();
   finishEffect?.();

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ChildBar } from "@/components/child-bar";
 import { PhotoView, usePhoto } from "@/components/photo-view";
 import { hush, say } from "@/lib/speech";
-import { playEffect } from "@/lib/activity-audio";
+import { playTap } from "@/lib/activity-audio";
 import { log, useApp, type PhotoBoard } from "@/lib/store";
 import { word } from "@/lib/words";
 
@@ -15,7 +15,7 @@ export default function Photos() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-5 px-5 pt-4 pb-8">
       <ChildBar />
-      {one ? <Talking key={one.id} board={one} /> : <div className="grid grid-cols-2 gap-4">{photos.map((p) => <Cover key={p.id} board={p} onOpen={() => { void playEffect("select"); setOpen(p.id); }} />)}</div>}
+      {one ? <Talking key={one.id} board={one} /> : <div className="grid grid-cols-2 gap-4">{photos.map((p) => <Cover key={p.id} board={p} onOpen={() => { playTap("select"); setOpen(p.id); }} />)}</div>}
     </main>
   );
 }

@@ -9,6 +9,7 @@ import { SAY } from "@/lib/copy";
 import { assessWord, feedback, REPLAY, TRIES_BEFORE_MOVING_ON, type Outcome, type Target } from "@/lib/practice";
 import { record } from "@/lib/recorder";
 import { hush, say } from "@/lib/speech";
+import type { Effect } from "@/lib/activity-audio";
 import { useApp } from "@/lib/store";
 import { serverPicture, word, type Gender } from "@/lib/words";
 
@@ -65,7 +66,7 @@ function Session({ childId, gender }: { childId?: string; gender: Gender }) {
   }, [childId, gender, getToken]);
 
   useEffect(() => {
-    if (finished) void say(SAY.done);
+    if (finished) void say(SAY.done, { cue: "complete" });
     return hush;
   }, [finished]);
 
@@ -96,7 +97,7 @@ function Session({ childId, gender }: { childId?: string; gender: Gender }) {
             onClick={() => { hush(); setIndex(0); }}>
             {finished ? "نعاودو" : words.length ? "نبدأو" : "نحضّر الكلمات…"}
           </Btn>
-          {finished && <LinkBtn tone="plain" href="/child">نرجع للدار</LinkBtn>}
+          {finished && <LinkBtn tone="plain" href="/child" sound="tap">نرجع للدار</LinkBtn>}
         </>
       )}
     </main>
@@ -133,10 +134,12 @@ function Round({ childId, gender, target, index, mic, denyMic, next }: RoundProp
   const done = heard || tries >= TRIES_BEFORE_MOVING_ON;
   const busy = phase === "permission" || phase === "recording" || phase === "checking";
 
-  async function speak(parts: string[]) {
+  // No music here: the microphone must hear the child. A sound can start what is said, never a recording.
+  async function speak(parts: string[], cue?: Effect) {
     const id = ++turn.current;
-    for (const part of parts) {
+    for (const [i, part] of parts.entries()) {
       await say(part, {
+        cue: i === 0 ? cue : undefined,
         audioId: part === target.label ? target.audio_id : undefined,
         onPlaying: () => { if (id === turn.current) setTalking(true); },
       });
@@ -146,7 +149,7 @@ function Round({ childId, gender, target, index, mic, denyMic, next }: RoundProp
   }
 
   const introduce = useEffectEvent(() => {
-    void speak(mic === "available" ? [target.label, SAY.tryToSay] : [target.label]);
+    void speak(mic === "available" ? [target.label, SAY.tryToSay] : [target.label], index === 0 ? "activity_start" : "next");
   });
   const advance = useEffectEvent(next);
   useEffect(() => {
@@ -199,7 +202,7 @@ function Round({ childId, gender, target, index, mic, denyMic, next }: RoundProp
       const prompt = [feedback(result.outcome)];
       if (REPLAY.includes(result.outcome)) prompt.push(target.label);
       if (tries + 1 >= TRIES_BEFORE_MOVING_ON && result.outcome !== "recognized") prompt.push(SAY.moveOn);
-      void speak(prompt);
+      void speak(prompt, result.outcome === "recognized" ? "correct" : "try_again");
     } catch {
       if (id === turn.current) setPhase("error");
     }

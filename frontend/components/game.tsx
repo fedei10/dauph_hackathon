@@ -51,7 +51,7 @@ export function Game({ make }: { make: () => Round[] }) {
         >
           نلعب زادة
         </Btn>
-        <LinkBtn href="/child" tone="plain" className={GO}>
+        <LinkBtn href="/child" tone="plain" sound="tap" className={GO}>
           يزّي
         </LinkBtn>
       </main>

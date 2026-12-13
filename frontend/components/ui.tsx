@@ -2,6 +2,7 @@
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { playTap } from "@/lib/activity-audio";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon, type IconName } from "./icon";
@@ -26,9 +27,9 @@ export function Btn({ tone = "main", icon, children, className, ...p }: BtnProps
     </button>
   );
 }
-export function LinkBtn({ tone = "main", icon, children, className, href }: BtnProps & { href: string }) {
+export function LinkBtn({ tone = "main", icon, children, className, href, sound }: BtnProps & { href: string; sound?: "tap" | "select" }) {
   return (
-    <Link href={href} className={btn(tone, className)}>
+    <Link href={href} onClick={sound ? () => playTap(sound) : undefined} className={btn(tone, className)}>
       {icon && <Icon name={icon} />}
       {children}
     </Link>
@@ -42,9 +43,9 @@ export function IconBtn({ icon, label, className, ...p }: { icon: IconName; labe
     </button>
   );
 }
-export function IconLink({ icon, label, href, className }: { icon: IconName; label: string; href: string; className?: string }) {
+export function IconLink({ icon, label, href, className, sound }: { icon: IconName; label: string; href: string; className?: string; sound?: "tap" | "select" }) {
   return (
-    <Link aria-label={label} title={label} href={href} className={cx("inline-flex size-12 shrink-0 items-center justify-center rounded-xl text-ink", className)}>
+    <Link aria-label={label} title={label} href={href} onClick={sound ? () => playTap(sound) : undefined} className={cx("inline-flex size-12 shrink-0 items-center justify-center rounded-xl text-ink", className)}>
       <Icon name={icon} />
     </Link>
   );

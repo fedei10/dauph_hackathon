@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { MusicToggle, useActivityAudio } from "@/components/activity-audio";
-import { playEffect, type Effect } from "@/lib/activity-audio";
+import { playEffect, playTap, type Effect } from "@/lib/activity-audio";
 import { ChildBar } from "@/components/child-bar";
 import { Cheer } from "@/components/mascot";
 import { Btn, cx, IconBtn, Pic } from "@/components/ui";
@@ -34,7 +34,8 @@ export default function Stories() {
   const story = all.find((s) => s.id === openId);
   const page = story?.pages[n];
   const text = page?.say;
-  const audio = useActivityAudio(page ? "quiet_story" : null);
+  // The list of stories plays the same quiet music as the pages.
+  const audio = useActivityAudio("quiet_story");
   const pendingCue = useRef<Effect | undefined>(undefined);
   useEffect(() => {
     if (text) {
@@ -51,7 +52,9 @@ export default function Stories() {
   if (!story)
     return (
       <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-5 px-5 pt-4 pb-8">
-        <ChildBar />
+        <ChildBar>
+          <div className="flex justify-end"><MusicToggle control={audio} /></div>
+        </ChildBar>
         <div className="grid gap-5 md:grid-cols-2">
           {all.map((s, i) => (
             <button
@@ -74,7 +77,7 @@ export default function Stories() {
   return (
     <main className="mx-auto flex h-dvh max-w-3xl flex-col gap-5 px-5 pt-4 pb-6">
       <header className="flex h-16 shrink-0 items-center gap-4">
-        <IconBtn icon="back" label="الحكايات" onClick={() => setOpenId(null)} className="size-14 border-3 border-ink bg-white" />
+        <IconBtn icon="back" label="الحكايات" onClick={() => { playTap(); setOpenId(null); }} className="size-14 border-3 border-ink bg-white" />
         <MusicToggle control={audio} />
         <div className="flex flex-1 gap-2" role="status" aria-label={`${Math.min(n + 1, story.pages.length)} / ${story.pages.length}`}>
           {story.pages.map((_, i) => (
@@ -106,7 +109,7 @@ export default function Stories() {
         <div className="flex flex-1 flex-col items-center justify-center gap-6">
           <Cheer mood="love" />
           <p className="text-3xl font-bold leading-normal">كمّلنا الحكاية</p>
-          <Btn className="h-16 w-full text-xl" onClick={() => setOpenId(null)}>
+          <Btn className="h-16 w-full text-xl" onClick={() => { playTap("select"); setOpenId(null); }}>
             حكاية أخرى
           </Btn>
           <Btn tone="plain" icon="again" className="h-16 w-full text-xl" onClick={() => { pendingCue.current = "activity_start"; setN(0); }}>
