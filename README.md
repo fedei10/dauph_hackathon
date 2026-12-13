@@ -1,1 +1,353 @@
-# dauph_hackathon
+# Fahm (فهم)
+
+**A talking board in Tunisian Derja for children who speak little or not at all.**
+
+The child touches pictures, and Fahm says the words out loud in Derja. Around the board there are daily routines, stories, games and a space for parents, including lesson plans prepared by AI that an adult must approve before the child sees them.
+
+![Fahm's screens: home, talking board, game, daily routine and parents' space](docs/images/screens.jpg)
+
+## Contents
+
+- [Why Fahm](#why-fahm)
+- [What it does](#what-it-does)
+- [Tech stack](#tech-stack)
+- [How it fits together](#how-it-fits-together)
+- [Run it](#run-it)
+- [Settings](#settings)
+- [Tests and checks](#tests-and-checks)
+- [Project structure](#project-structure)
+- [Voice, pictures and camera](#voice-pictures-and-camera)
+- [Privacy and safety](#privacy-and-safety)
+- [Known limits](#known-limits)
+- [Problems and fixes](#problems-and-fixes)
+- [More documentation](#more-documentation)
+
+## Why Fahm
+
+Some children understand far more than they can say. Picture boards (augmentative and alternative communication, or AAC) give them another way to speak, but a board only helps if it speaks the language of the home. Fahm is built for Tunisian families from the start: the words, the voice, the food, the places and the celebrations are Tunisian.
+
+Three ideas guide the design:
+
+- **Words never move.** Children remember where a word is with their hands, so a word always keeps its place. Hiding one leaves its place empty.
+- **It works without internet.** A child's voice cannot depend on the connection.
+- **Adults decide.** AI prepares, a parent or caregiver approves.
+
+## What it does
+
+### For the child
+
+| Screen | What happens there |
+| --- | --- |
+| **نحكي**, talk | Touch pictures to build a sentence, then hear it. Boards of 6, 12 or 24 pictures, on five pages: basics, food, play, feelings and my world. A sixth page holds the family's own words |
+| **نهاري**, my day | Morning and evening routines, one step at a time |
+| **نلعب**, play | Find the right picture among a few. There is no losing: a wrong answer brings a hint |
+| **ورّيني**, show me | Find a real object at home and show it to the camera. A parent turns it on |
+| **حكاياتي**, my stories | Short illustrated stories, such as asking for help, brushing teeth or going to the doctor |
+| **تصاوري**, my photos | Family photos with words placed on them. Appears once a parent adds a photo |
+
+### For the parents
+
+The parents' space is behind a PIN.
+
+- **Today and weekly report**: words used, longest sentence and most used words, ready to share.
+- **Goals**: describe a goal in your own words. The AI proposes words, a story and an exercise. Approve it, ask for changes or refuse it.
+- **Board**: hide words, add your own, place words on photos, change the routines.
+- **Settings**: child's profile, health, screen, sounds and music, camera game, PIN, account, privacy and help.
+
+### Landing page
+
+The public page exists in Derja (`/`), French (`/fr`) and English (`/en`), with a board to try. Families who have already set up the app go straight from `/` to the child's screen.
+
+## Tech stack
+
+| Part | Built with |
+| --- | --- |
+| **App** | Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 4 |
+| **Offline** | Service worker, `localStorage` and IndexedDB, installable as an app |
+| **Camera game** | SigLIP on ONNX Runtime Web (WebGPU), MediaPipe Tasks Vision for other phones. Both run on the device |
+| **API** | Python 3.12 to 3.14, FastAPI, Pydantic, SQLAlchemy 2 (async), asyncpg, Alembic |
+| **Database** | PostgreSQL 17 (Supabase or your own) |
+| **AI** | LangGraph and LangChain, gpt-oss-120b and gpt-oss-20b on Groq, optional FreeLLMAPI gateway, optional LangMem memory |
+| **New pictures** | FLUX.1 schnell on Cloudflare Workers AI, stored in Supabase Storage or on disk |
+| **Voice** | 184 recordings of the ElevenLabs voice Yasmin shipped with the app. Azure Speech (`ar-TN`) for new texts |
+| **Accounts** | Clerk |
+| **Monitoring** | OpenTelemetry to Grafana, Tempo, Loki and Mimir. Optional LangSmith |
+| **Tools** | npm, uv, Ruff, ESLint, pytest, Docker |
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph Device["Phone or tablet"]
+    UI["Fahm app<br/>Next.js, React"]
+    Local[("Profile, words, photos<br/>recordings, offline files")]
+    Cam["Camera game<br/>SigLIP, MediaPipe"]
+    UI <--> Local
+    UI <--> Cam
+  end
+  UI -- "signed in and online" --> API["FastAPI"]
+  UI -. "accounts" .-> Clerk
+  API -- "checks the session" --> Clerk
+  API <--> DB[("PostgreSQL")]
+  API --> Agent["LangGraph agent"]
+  Agent --> LLM["Groq"]
+  Agent --> Img["Cloudflare Workers AI"]
+  API --> TTS["Azure Speech"]
+```
+
+**The app works alone.** The board, routines, stories, games, recordings and report need neither an account nor the server. With an account, the app sends what is new when it is online and receives approved lessons.
+
+**An AI lesson, step by step:**
+
+```mermaid
+flowchart LR
+  Goal["Parent writes a goal"] --> Plan["Plan"] --> Find["Find words<br/>and pictures"] --> Make["Words, story<br/>and exercise"] --> Check["Automatic checks"]
+  Check -- "problem" --> Repair["Repair, 2 tries<br/>per step"] --> Plan
+  Check -- "fine" --> Review{"Parent reviews"}
+  Review -- "change it" --> Plan
+  Review -- "refuse" --> Stop["Nothing is published"]
+  Review -- "approve" --> Audio["Record the voice"] --> Publish["Child sees it"]
+```
+
+Each step is saved in PostgreSQL, so a review waiting for the parent survives a server restart. The details are in [docs/AI_ENGINE.md](docs/AI_ENGINE.md).
+
+## Run it
+
+### What you need
+
+| For | You need |
+| --- | --- |
+| The app | Node.js 20.9 or newer, npm, and a free [Clerk](https://clerk.com) application |
+| The API | Python 3.12, 3.13 or 3.14 (**not 3.15**), [uv](https://docs.astral.sh/uv/), `make`, and Docker or a PostgreSQL database |
+| AI lessons | A [Groq](https://console.groq.com) key |
+| A voice for new texts | An [Azure Speech](https://azure.microsoft.com/products/ai-services/ai-speech) key |
+| New pictures | A [Cloudflare](https://developers.cloudflare.com/workers-ai/) account and Workers AI token |
+
+```bash
+git clone https://github.com/fedei10/dauph_hackathon.git
+cd dauph_hackathon
+```
+
+### 1. The app
+
+This is enough to try the board, games, stories and routines.
+
+```bash
+cd frontend
+npm ci
+cp .env.example .env.local
+```
+
+Put your two Clerk keys in `.env.local`, then:
+
+```bash
+npm run dev
+```
+
+Open <http://localhost:3000>. In the setup, «نجرّب توّا» ("try it now") skips the account.
+
+The first start downloads the 55 MB camera model. If the download fails, the app still runs and the camera game uses its smaller model.
+
+To try the app **offline**, use the production build. Set up a child, leave the page open for a minute while the files are saved, then cut the connection:
+
+```bash
+npm run build
+npm start
+```
+
+To try it **on a phone**, serve it over `https`: phones block the camera on other addresses.
+
+### 2. The API
+
+The API adds accounts, AI lessons and new voices. From the root of the repository:
+
+```bash
+cd backend
+uv sync --locked --python 3.13
+cp .env.example .env
+```
+
+Start a local database:
+
+```bash
+docker run -d --name kelma-demo-db -e POSTGRES_USER=kelma -e POSTGRES_PASSWORD=kelma -e POSTGRES_DB=kelma_demo -p 127.0.0.1:55433:5432 postgres:17-alpine
+```
+
+Fill in `backend/.env`. For this local database:
+
+```ini
+POSTGRES_HOST=127.0.0.1
+POSTGRES_PORT=55433
+POSTGRES_USER=kelma
+POSTGRES_PASSWORD=kelma
+POSTGRES_DB=kelma_demo
+POSTGRES_SSLMODE=disable
+PICTOGRAM_STORAGE=local
+```
+
+Add the same Clerk keys as the app. Then create the tables and start the server:
+
+```bash
+make migrate
+make run
+```
+
+- Health check: <http://localhost:8000/api/v1/health>
+- Interactive API documentation: <http://localhost:8000/docs>
+
+Keep `NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1` in `frontend/.env.local` and start the app again.
+
+To add an invented child with a 24-picture board to your account, copy your user ID from the Clerk dashboard:
+
+```bash
+make seed clerk=user_xxx
+```
+
+### 3. Monitoring (optional)
+
+```bash
+docker compose -f backend/Grafana/docker-compose.yml up -d
+```
+
+Grafana opens on <http://localhost:3030> (`admin` / `admin`, for local use only). Without it, set `OTEL_ENABLED=false` in `backend/.env`.
+
+## Settings
+
+Real values go in `frontend/.env.local` and `backend/.env`. Git ignores both. Never commit them.
+
+### App, `frontend/.env.local`
+
+| Name | Needed | Use |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | Public Clerk key |
+| `CLERK_SECRET_KEY` | Yes | Secret Clerk key, used only by the Next.js server |
+| `NEXT_PUBLIC_API_URL` | For the API | Address of the API, ending in `/api/v1` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | No | Where traces and errors go |
+| `APP_ENV` | No | Environment name shown in the monitoring |
+
+### API, `backend/.env`
+
+| Names | Needed | Use |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Yes | Checks who is signed in |
+| `CLERK_AUTHORIZED_PARTIES`, `CORS_ORIGINS` | When not on port 3000 | Addresses allowed to use the API, as a JSON list |
+| `POSTGRES_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_DB`, `_SSLMODE` | Yes | Database. Use a direct or session connection, not a transaction pooler |
+| `SUPABASE_URL`, `_PUBLISHABLE_KEY`, `_SECRET_KEY`, `_JWKS_URL` | Present, can be empty | Picture storage when `PICTOGRAM_STORAGE=supabase` |
+| `GROQ_API_KEY`, `LLM_MODEL`, `LLM_FAST_MODEL` | For AI lessons | Language models |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `TTS_VOICE` | For new voices | Speech for texts that are not recorded |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | For new pictures | `IMAGE_GENERATION_ENABLED=false` turns this off |
+| `FREELLMAPI_*`, `LLM_PROVIDER` | No | Other model routes, see [docs/AI_ENGINE.md](docs/AI_ENGINE.md#inference-routing) |
+| `AGENT_MEMORY_ENABLED` | No | Learns presentation preferences, each approved by the caregiver. Off by default, see [docs/MEMORY.md](docs/MEMORY.md) |
+| `LANGSMITH_*`, `OTEL_*` | No | Monitoring |
+
+The complete lists are in [`frontend/.env.example`](frontend/.env.example) and [`backend/.env.example`](backend/.env.example).
+
+## Tests and checks
+
+```bash
+cd frontend
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+```bash
+cd backend
+make lint
+make test-db
+make test
+```
+
+`make test-db` starts a separate database on port 55432. `make test` erases and rebuilds that one only. The regular tests do not call paid services. The files named `tests/live_*.py` do, and have to be started by name.
+
+## Project structure
+
+```
+frontend/
+  app/                Pages: landing (/, /fr, /en), setup, child, parent
+  components/         Shared interface, game, PIN, sounds, landing page
+  lib/                Words, stories, saved data, speech, camera game, API calls
+  public/
+    assets/           Pictures, mascot, camera models
+    audio/yasmin/     The 184 recordings
+    audio/fahm/       Game sounds and music
+    sw.js             Offline support
+  scripts/            Recordings, mascot and camera model
+backend/
+  app/
+    api/v1/           Routes
+    ai_engineering/   LangGraph agent, models, pictures, memory
+    services/         Application logic
+    repositories/     Database queries
+    models/ schemas/  Tables and data formats
+    core/             Settings, security, monitoring
+  alembic/            Database versions
+  scripts/            Sample data and service checks
+  tests/
+  Grafana/            Local monitoring
+docs/                 API, AI engine, memory
+```
+
+## Voice, pictures and camera
+
+**Voice.** Every built-in word, story and instruction is spoken by Yasmin, from files shipped with the app. Other texts, such as a word a parent types or an approved AI lesson, use the server's Azure voice. If there is none, the phone's own Arabic voice speaks.
+
+After changing a word or a story, see what has to be recorded:
+
+```bash
+cd frontend
+node scripts/audio-list.mjs
+```
+
+It prints the text to record in ElevenLabs (voice Yasmin, model Eleven v4) and the command that cuts the recording into words. That command needs `ffmpeg`.
+
+**Pictures.** 158 words and 199 pictures, with versions for a boy and a girl where it matters. They are listed in `frontend/public/assets/pictograms/index.json`.
+
+**Camera.** On devices with WebGPU, SigLIP knows 65 objects, including Tunisian ones such as a darbouka or makroudh. Other devices use MediaPipe, with 8 objects. An adult chooses the objects the family has at home.
+
+After changing a file in `public/assets` or `public/audio`, change the cache name at the top of `public/sw.js`. Otherwise, phones keep the old file.
+
+## Privacy and safety
+
+- **Health answers stay on the device.** They are left out of everything sent to the server.
+- **Camera pictures are never saved or sent.** The models run on the device and the browser blocks them from contacting any outside address.
+- **The PIN is never stored**, only a salted hash. Five wrong tries lock the keypad for a while.
+- **Access is per child**: owner, caregiver, therapist or viewer. A stranger gets the same answer as for a child who does not exist.
+- **Nothing made by AI reaches the child without an adult's approval.**
+- **What does leave the device with an account:** the child's first name, birth year, communication level and board settings, the words and sentences used, game results and the goals you write. Goals and board words go to the language model provider, and texts to be spoken go to Azure.
+
+Use invented profiles for demos and tests.
+
+## Known limits
+
+- Fahm is a hackathon prototype. It is not a medical device and does not replace a speech therapist.
+- New texts are spoken by the Azure voice, not by Yasmin.
+- The camera game can miss an object, depending on light and angle. The child can always continue with pictures.
+- Run one API server only: audio files are kept on its disk.
+- `AGENT_MEMORY_ENABLED=true` needs the `orjson` package, missing from the dependencies. Five backend tests fail for the same reason, and `test_memory_respects_limits_and_verified_gateway` fails for a separate one.
+- `make lint` still reports 7 errors in the backend.
+- The repository has no licence file yet. Check the terms of the recordings, pictures and models before any commercial use.
+- Some technical names still use the project's first name, Kelma: database, services and monitoring.
+
+## Problems and fixes
+
+| Problem | Fix |
+| --- | --- |
+| `onnxruntime ... can't be installed` during `uv sync` | Your Python is too new. Run `uv sync --locked --python 3.13` |
+| The API stops at start with missing fields | Every Clerk, `POSTGRES_` and `SUPABASE_` line from `.env.example` must be present |
+| `401` from the API | Use the same Clerk application on both sides, and add the app's address to `CLERK_AUTHORIZED_PARTIES` |
+| The browser reports a CORS error | Add the app's address to `CORS_ORIGINS` |
+| The camera does not open on a phone | Use an `https` address and allow the camera |
+| An old picture or sound keeps coming back | Change the cache name in `public/sw.js` and open the app again |
+| Offline does not work | Use `npm run build` and `npm start`, not `npm run dev` |
+
+## More documentation
+
+| Document | Content |
+| --- | --- |
+| [frontend/README.md](frontend/README.md) | Where things are in the app, and the rules to keep |
+| [docs/API.md](docs/API.md) | Routes, roles, errors and data model |
+| [docs/AI_ENGINE.md](docs/AI_ENGINE.md) | The agent, model routes, failures and evaluation |
+| [docs/MEMORY.md](docs/MEMORY.md) | Learned preferences and experiments |
+| [docs/GATEWAY_CATALOG.md](docs/GATEWAY_CATALOG.md) | Models seen on the optional gateway |
+| [AGENTS.md](AGENTS.md) | Conventions and how to use the monitoring |
