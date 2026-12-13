@@ -1,6 +1,32 @@
-# Fahm (فهم)
+<div align="center">
+  <img src="frontend/public/assets/mascots/fahm/hello.svg" alt="Fahm's waving fennec mascot" width="190" />
 
-**A talking board in Tunisian Derja for children who speak little or not at all.**
+  <h1>Fahm · فهم</h1>
+
+  <p><strong>A voice for every child, in our own Derja.</strong></p>
+  <p dir="rtl" lang="aeb">صوت لكلّ صغير، بالدارجة متاعنا</p>
+  <p>Offline-first augmentative and alternative communication (AAC) for Tunisian children.</p>
+
+  <p>
+    <a href="https://github.com/fedei10/fahm"><img alt="GitHub stars" src="https://img.shields.io/github/stars/fedei10/fahm?style=flat-square&amp;color=E5A11A" /></a>
+    <a href="https://github.com/fedei10/fahm/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/fedei10/fahm?style=flat-square" /></a>
+    <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&amp;logo=nextdotjs" />
+    <img alt="Python 3.12 to 3.14" src="https://img.shields.io/badge/Python-3.12--3.14-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" />
+    <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&amp;logo=fastapi&amp;logoColor=white" />
+    <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&amp;logo=langgraph&amp;logoColor=white" />
+  </p>
+
+  <p>
+    <a href="#why-fahm">About</a> ·
+    <a href="#what-it-does">Features</a> ·
+    <a href="#run-it">Run it</a> ·
+    <a href="#how-it-fits-together">Architecture</a> ·
+    <a href="#more-documentation">Docs</a> ·
+    <a href="#contributing">Contributing</a>
+  </p>
+</div>
+
+---
 
 The child touches pictures, and Fahm says the words out loud in Derja. Around the board there are daily routines, stories, games and a space for parents, including lesson plans prepared by AI that an adult must approve before the child sees them.
 
@@ -21,6 +47,8 @@ The child touches pictures, and Fahm says the words out loud in Derja. Around th
 - [Known limits](#known-limits)
 - [Problems and fixes](#problems-and-fixes)
 - [More documentation](#more-documentation)
+- [Contributing](#contributing)
+- [License](#license)
 
 ## Why Fahm
 
@@ -124,8 +152,8 @@ Each step is saved in PostgreSQL, so a review waiting for the parent survives a 
 | New pictures | A [Cloudflare](https://developers.cloudflare.com/workers-ai/) account and Workers AI token |
 
 ```bash
-git clone https://github.com/fedei10/dauph_hackathon.git
-cd dauph_hackathon
+git clone https://github.com/fedei10/fahm.git
+cd fahm
 ```
 
 ### 1. The app
@@ -309,24 +337,25 @@ After changing a file in `public/assets` or `public/audio`, change the cache nam
 
 ## Privacy and safety
 
-- **Health answers stay on the device.** They are left out of everything sent to the server.
+- **Health answers, family photos and the PIN stay on the device.** They are left out of everything sent to the server.
 - **Camera pictures are never saved or sent.** The models run on the device and the browser blocks them from contacting any outside address.
-- **The PIN is never stored**, only a salted hash. Five wrong tries lock the keypad for a while.
+- **The PIN itself is never stored**, only a salted hash. Five wrong tries lock the keypad for a while.
 - **Access is per child**: owner, caregiver, therapist or viewer. A stranger gets the same answer as for a child who does not exist.
 - **Nothing made by AI reaches the child without an adult's approval.**
+- **Fahm does not record the child's voice** or guess emotions from their face.
 - **What does leave the device with an account:** the child's first name, birth year, communication level and board settings, the words and sentences used, game results and the goals you write. Goals and board words go to the language model provider, and texts to be spoken go to Azure.
 
 Use invented profiles for demos and tests.
 
 ## Known limits
 
-- Fahm is a hackathon prototype. It is not a medical device and does not replace a speech therapist.
+- Fahm is a hackathon prototype and a communication aid. It does not diagnose, does not replace a speech therapist and has not been clinically validated.
+- The pictures and Derja words still need a review by speech therapists and native speakers.
 - New texts are spoken by the Azure voice, not by Yasmin.
 - The camera game can miss an object, depending on light and angle. The child can always continue with pictures.
 - Run one API server only: audio files are kept on its disk.
 - `AGENT_MEMORY_ENABLED=true` needs the `orjson` package, missing from the dependencies. Five backend tests fail for the same reason, and `test_memory_respects_limits_and_verified_gateway` fails for a separate one.
 - `make lint` still reports 7 errors in the backend.
-- The repository has no licence file yet. Check the terms of the recordings, pictures and models before any commercial use.
 - Some technical names still use the project's first name, Kelma: database, services and monitoring.
 
 ## Problems and fixes
@@ -350,4 +379,29 @@ Use invented profiles for demos and tests.
 | [docs/AI_ENGINE.md](docs/AI_ENGINE.md) | The agent, model routes, failures and evaluation |
 | [docs/MEMORY.md](docs/MEMORY.md) | Learned preferences and experiments |
 | [docs/GATEWAY_CATALOG.md](docs/GATEWAY_CATALOG.md) | Models seen on the optional gateway |
+| [Design assets](frontend/public/assets/README.md) | Pictures, palettes and mascot |
 | [AGENTS.md](AGENTS.md) | Conventions and how to use the monitoring |
+
+## Contributing
+
+Contributions and feedback are welcome, especially from Tunisian Arabic speakers, accessibility specialists, speech-language professionals and developers.
+
+1. Open an [issue](https://github.com/fedei10/fahm/issues) to discuss a bug, improvement or idea.
+2. Fork the repository and create a feature branch.
+3. Make your changes and run the relevant lint checks and tests.
+4. Submit a [pull request](https://github.com/fedei10/fahm/pulls) explaining what changed and how to verify it.
+
+When modifying the child experience, preserve stable word positions, accessible interactions and the privacy boundaries documented in the frontend and API guides. Use only synthetic data in bug reports and screenshots.
+
+## License
+
+No licence has been chosen for the repository yet. Please ask the maintainers before redistributing the code or artwork, and check the terms of the recordings, pictures and models before any commercial use.
+
+---
+
+<div align="center">
+  <img src="frontend/public/assets/mascots/fahm/love.svg" width="85" alt="Fahm's fennec mascot with a heart" />
+  <p><strong>Every child deserves to be heard.</strong></p>
+  <p>Built for Tunisia, in the language children hear at home.</p>
+  <p><a href="https://github.com/fedei10/fahm">Star Fahm on GitHub</a> if you believe in more accessible communication.</p>
+</div>
