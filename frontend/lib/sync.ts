@@ -13,7 +13,6 @@ export function profileForServer(c: Child) {
     communication_level: c.speech,
     preferences: {
       grid: c.grid,
-      voice: c.voice === "hedi" ? "ar-TN-HediNeural" : "ar-TN-ReemNeural",
       gender: c.gender,
       tutor: { min_choices: 2, max_choices: 4 },
     },

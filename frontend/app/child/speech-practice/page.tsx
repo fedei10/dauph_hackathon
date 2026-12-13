@@ -113,7 +113,7 @@ export default function SpeechPractice() {
       }
     );
   };
-  const listen = (t = target) => t && say(t.label, undefined, t.audio_id);
+  const listen = (t = target) => t && say(t.label, { audioId: t.audio_id });
 
   function open(i: number) {
     setN(i);

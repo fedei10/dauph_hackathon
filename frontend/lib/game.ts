@@ -1,7 +1,9 @@
+import { atHome, canShow } from "./show";
 import { uid, type AppState, type RemoteExercise } from "./store";
 import { serverPicture, word, type Word } from "./words";
 
-export type Round = { sessionId: string; target: Word; choices: Word[]; exercise?: RemoteExercise };
+/** `show`: the child shows the real object to the camera. The choices are for when that is not possible. */
+export type Round = { sessionId: string; target: Word; choices: Word[]; exercise?: RemoteExercise; show?: boolean };
 const shuffle = <T,>(a: T[]) => {
   const b = [...a];
   for (let i = b.length - 1; i > 0; i--) {
@@ -39,4 +41,18 @@ export function makeGame(s: AppState): Round[] {
       return { sessionId: uid(), target: word(id, g), choices: shuffle([id, ...others]).map((x) => word(x, g)) };
     }),
   ];
+}
+
+/** Objects the parent said are at home. */
+export function makeShowGame(s: AppState): Round[] {
+  const g = s.child!.gender;
+  const all = canShow(s.show.wide);
+  return shuffle(atHome(s.show))
+    .slice(0, 3)
+    .map((id) => ({
+      sessionId: uid(),
+      target: word(id, g),
+      choices: shuffle([id, ...shuffle(all.filter((x) => x !== id)).slice(0, s.child!.games - 1)]).map((x) => word(x, g)),
+      show: true,
+    }));
 }

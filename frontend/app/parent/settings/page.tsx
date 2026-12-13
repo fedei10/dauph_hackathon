@@ -4,12 +4,13 @@ import { Page, Row } from "@/components/ui";
 import { useApp } from "@/lib/store";
 
 export default function Settings() {
-  const { child } = useApp();
+  const { child, show } = useApp();
   const rows: [string, IconName, string, string?][] = [
     ["child", "user", child!.name, "الاسم، العمر، كيفاش يتواصل"],
     ["health", "help", "الصحّة والصعوبات", "تقعد في التليفون هذا"],
     ["screen", "grid", "الشاشة واللعب", `${child!.grid} تصويرة`],
-    ["voice", "sound", "الصوت", child!.voice === "hedi" ? "صوت راجل" : "صوت مرا"],
+    ["camera", "camera", "لعبة الكاميرا", show.on ? "محلولة" : "مسكّرة"],
+    ["sounds", "sound", "الأصوات", "أصوات اللعب والموسيقى"],
     ["pin", "lock", "الكود"],
     ["account", "user", "الحساب"],
     ["privacy", "eye", "المعلومات متاعكم"],

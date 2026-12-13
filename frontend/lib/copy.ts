@@ -2,11 +2,11 @@
 export const SAY = {
   hello: "عسلامة",
   where: "وين",
+  show: "ورّيني",
   tryAgain: "جرّب مرّة أخرى",
   here: "هاو",
   bravo: "باهي! لقيتها",
   done: "كمّلت! يعطيك الصحّة",
-  listenVoice: "عسلامة، نحب ماء",
   tryToSay: "تحب تجرّب تقولها؟",
   saidIt: "برافو! قلتها",
   close: "قريب برشا! نعاودو مرّة أخرى؟",

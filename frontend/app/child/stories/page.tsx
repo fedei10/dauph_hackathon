@@ -1,5 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MusicToggle, useActivityAudio } from "@/components/activity-audio";
+import { playEffect, type Effect } from "@/lib/activity-audio";
 import { ChildBar } from "@/components/child-bar";
 import { Cheer } from "@/components/mascot";
 import { Btn, cx, IconBtn, Pic } from "@/components/ui";
@@ -32,10 +34,19 @@ export default function Stories() {
   const story = all.find((s) => s.id === openId);
   const page = story?.pages[n];
   const text = page?.say;
+  const audio = useActivityAudio(page ? "quiet_story" : null);
+  const pendingCue = useRef<Effect | undefined>(undefined);
   useEffect(() => {
-    if (text) void say(text);
+    if (text) {
+      const cue = pendingCue.current;
+      pendingCue.current = undefined;
+      void say(text, { cue });
+    } else if (openId && pendingCue.current === "complete") {
+      pendingCue.current = undefined;
+      void playEffect("complete");
+    }
     return hush;
-  }, [text, openId]);
+  }, [text, openId, n]);
 
   if (!story)
     return (
@@ -47,6 +58,7 @@ export default function Stories() {
               key={s.id}
               type="button"
               onClick={() => {
+                pendingCue.current = "activity_start";
                 setOpenId(s.id);
                 setN(0);
               }}
@@ -63,6 +75,7 @@ export default function Stories() {
     <main className="mx-auto flex h-dvh max-w-3xl flex-col gap-5 px-5 pt-4 pb-6">
       <header className="flex h-16 shrink-0 items-center gap-4">
         <IconBtn icon="back" label="الحكايات" onClick={() => setOpenId(null)} className="size-14 border-3 border-ink bg-white" />
+        <MusicToggle control={audio} />
         <div className="flex flex-1 gap-2" role="status" aria-label={`${Math.min(n + 1, story.pages.length)} / ${story.pages.length}`}>
           {story.pages.map((_, i) => (
             <span key={i} className={cx("h-3 flex-1 rounded-full border-2 border-ink", i <= n ? "bg-sun" : "bg-white")} />
@@ -80,11 +93,11 @@ export default function Stories() {
           </button>
           <div className="flex gap-3">
             {n > 0 && (
-              <Btn tone="plain" className="h-16 flex-1 text-xl" onClick={() => setN(n - 1)}>
+              <Btn tone="plain" className="h-16 flex-1 text-xl" onClick={() => { pendingCue.current = "next"; setN(n - 1); }}>
                 قبل
               </Btn>
             )}
-            <Btn className="h-16 flex-[2] text-xl" onClick={() => setN(n + 1)}>
+            <Btn className="h-16 flex-[2] text-xl" onClick={() => { pendingCue.current = n + 1 === story.pages.length ? "complete" : "next"; setN(n + 1); }}>
               مبعد
             </Btn>
           </div>
@@ -96,7 +109,7 @@ export default function Stories() {
           <Btn className="h-16 w-full text-xl" onClick={() => setOpenId(null)}>
             حكاية أخرى
           </Btn>
-          <Btn tone="plain" icon="again" className="h-16 w-full text-xl" onClick={() => setN(0)}>
+          <Btn tone="plain" icon="again" className="h-16 w-full text-xl" onClick={() => { pendingCue.current = "activity_start"; setN(0); }}>
             نعاودوها
           </Btn>
         </div>
