@@ -28,7 +28,7 @@ def cache_key(text, voice=None):
     voice = voice or settings.TTS_VOICE
     if voice not in voices() or not text.strip() or len(text) > 2000:
         raise UnprocessableError("Unsupported voice or text")
-    config = ["azure", settings.TTS_LANGUAGE, voice, settings.TTS_OUTPUT_FORMAT, "v1", text]
+    config = ["azure", settings.TTS_LANGUAGE, voice, settings.TTS_OUTPUT_FORMAT, "v2", text]
     return sha256(json.dumps(config, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -61,8 +61,11 @@ async def synthesize(text: str, voice: str | None = None, *, metrics=None) -> st
     if not settings.AZURE_SPEECH_KEY or not settings.AZURE_SPEECH_REGION:
         raise SpeechError()
     ssml = (
-        f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="{settings.TTS_LANGUAGE}">'
-        f"<voice name={quoteattr(voice)}>{escape(text)}</voice></speak>"
+        f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis"'
+        f' xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="{settings.TTS_LANGUAGE}">'
+        # Words are played one after the other: keep the silence around each one very short.
+        f'<voice name={quoteattr(voice)}><mstts:silence type="Leading-exact" value="0ms"/>'
+        f'<mstts:silence type="Tailing-exact" value="30ms"/>{escape(text)}</voice></speak>'
     )
     url = f"https://{settings.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1"
     headers = {

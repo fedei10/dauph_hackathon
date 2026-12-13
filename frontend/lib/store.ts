@@ -17,7 +17,6 @@ export type Child = {
   health: Health;
   loves: string[];
   grid: Grid;
-  voice: "reem" | "hedi";
   motion: boolean;
   games: 2 | 3 | 4;
 };
@@ -50,6 +49,13 @@ export type AppState = {
   run: string | null;
   stories: RemoteStory[];
   exercises: RemoteExercise[];
+  /** Camera game: off until the parent allows it, with the objects they have at home. */
+  show: {
+    on: boolean;
+    words: string[];
+    /** Can this phone run the larger model? Unknown until it has been tried. */
+    wide?: boolean;
+  };
   pendingRounds: RoundProgress[];
 };
 export type RemotePage = { text: string; narration: string; label: string; glyph: string | null; audio_id?: string | null; pictogram_id?: string | null; image_path?: string | null };
@@ -86,6 +92,7 @@ const initial: AppState = {
   run: null,
   stories: [],
   exercises: [],
+  show: { on: false, words: ["cup", "apple", "banana"] },
   pendingRounds: [],
 };
 

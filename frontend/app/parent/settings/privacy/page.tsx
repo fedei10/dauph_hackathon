@@ -13,7 +13,7 @@ export default function Privacy() {
     <Page title="المعلومات متاعكم" back="/parent/settings">
       <Card>
         <H2>يقعدو في التليفون هذا</H2>
-        <p className="mt-1 text-lg leading-relaxed">أجوبة الصحّة، الحساسية، التصاور، والكود.</p>
+        <p className="mt-1 text-lg leading-relaxed">أجوبة الصحّة، الحساسية، التصاور، والكود. الكاميرا في اللعب ما تسجّل حتّى شي.</p>
       </Card>
       <Card>
         <H2>يمشيو للسيرفر كان عندك حساب</H2>

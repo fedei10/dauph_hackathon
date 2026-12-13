@@ -1,12 +1,9 @@
 "use client";
 /** Questions shared by the first setup and the settings. */
 import { CONDITIONS, CONDITION_ALONE, DIFFICULTIES, forGender, type Option } from "@/lib/health";
-import type { Child, Health } from "@/lib/store";
+import type { Health } from "@/lib/store";
 import { LOVES, word, type Gender, type Grid } from "@/lib/words";
 import { Choice, cx, Field, Pic } from "./ui";
-import { Icon } from "./icon";
-import { say } from "@/lib/speech";
-import { SAY } from "@/lib/copy";
 
 export function One({ options, value, onChange, girl }: { options: Option[]; value?: string; onChange: (v: string) => void; girl: boolean }) {
   return (
@@ -91,30 +88,13 @@ export function GridQuestion({ value, onChange, advised }: { value: Grid; onChan
     </div>
   );
 }
-export function VoiceQuestion({ value, onChange }: { value: Child["voice"]; onChange: (v: Child["voice"]) => void }) {
-  return (
-    <div role="radiogroup" className="flex flex-col gap-3">
-      {([["reem", "صوت مرا"], ["hedi", "صوت راجل"]] as const).map(([id, label]) => (
-        <Choice
-          key={id}
-          on={value === id}
-          pic={<Icon name="sound" size={30} />}
-          sub="اضغط باش تسمعو"
-          onClick={() => {
-            onChange(id);
-            void say(SAY.listenVoice, id);
-          }}
-        >
-          {label}
-        </Choice>
-      ))}
-    </div>
-  );
-}
-export function LovesQuestion({ value, onChange, gender }: { value: string[]; onChange: (v: string[]) => void; gender: Gender }) {
+type Picks = { value: string[]; onChange: (v: string[]) => void; gender: Gender };
+export const LovesQuestion = (p: Picks) => <PicGrid ids={LOVES} {...p} />;
+/** Several words picked by their picture. */
+export function PicGrid({ ids, value, onChange, gender }: Picks & { ids: readonly string[] }) {
   return (
     <div className="grid grid-cols-3 gap-3">
-      {LOVES.map((id) => {
+      {ids.map((id) => {
         const w = word(id, gender);
         const on = value.includes(id);
         return (
