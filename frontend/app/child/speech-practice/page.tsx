@@ -13,6 +13,7 @@ import { api } from "@/lib/api";
 import { SAY } from "@/lib/copy";
 import { record } from "@/lib/recorder";
 import { hush, say } from "@/lib/speech";
+import { playTap, type Effect } from "@/lib/activity-audio";
 import { useApp } from "@/lib/store";
 import { serverPicture, word, type Word } from "@/lib/words";
 
@@ -46,7 +47,9 @@ export default function SpeechPractice() {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [mine, setMine] = useState<string | null>(null);
   const [tries, setTries] = useState(0);
-  const [micOff, setMicOff] = useState(!childId);
+  const [micRefused, setMicRefused] = useState(false);
+  // Read each render: the link to the account can arrive after the page opens.
+  const micOff = !childId || micRefused;
   const stopRef = useRef<() => void>(undefined);
   const target = n === null ? null : (targets?.[n] ?? null);
 
@@ -88,17 +91,18 @@ export default function SpeechPractice() {
   };
   const listen = (t = target) => t && say(t.label, { audioId: t.audio_id });
 
-  function open(i: number) {
+  // No music here: the microphone must hear the child, not the music. Sounds play only around the recording.
+  function open(i: number, cue: Effect = "select") {
     setN(i);
     setPhase("listen");
     setOutcome(null);
     setMine(null);
     setTries(0);
-    void say([targets![i].label, SAY.tryToSay]);
+    void say([targets![i].label, SAY.tryToSay], { cue });
   }
   function skip() {
     hush();
-    if (targets && n !== null) open((n + 1) % targets.length);
+    if (targets && n !== null) open((n + 1) % targets.length, "next");
   }
   async function speak() {
     if (!target || !childId) return;
@@ -107,7 +111,7 @@ export default function SpeechPractice() {
     try {
       rec = await record(5000);
     } catch {
-      setMicOff(true); // permission refused or no microphone: listening still works
+      setMicRefused(true); // permission refused or no microphone: listening still works
       return;
     }
     stopRef.current = rec.stop;
@@ -121,11 +125,14 @@ export default function SpeechPractice() {
       const t = tries + 1;
       setTries(t);
       const stuck = res.outcome !== "recognized" && t >= TRIES_BEFORE_MOVING_ON;
-      void say([
-        feedback(res.outcome),
-        ...(REPLAY.includes(res.outcome) ? [target.label] : []),
-        ...(stuck ? [SAY.moveOn] : []),
-      ]);
+      void say(
+        [
+          feedback(res.outcome),
+          ...(REPLAY.includes(res.outcome) ? [target.label] : []),
+          ...(stuck ? [SAY.moveOn] : []),
+        ],
+        { cue: res.outcome === "recognized" ? "correct" : "try_again" },
+      );
     } catch {
       setOutcome("uncertain");
       void say(SAY.notHeard);
@@ -141,7 +148,7 @@ export default function SpeechPractice() {
         <ChildBar>
           <h1 className="text-3xl font-bold leading-[1.7]">نتعلّم نحكي</h1>
         </ChildBar>
-        <LinkBtn href="/child/live-coach" tone="sun">
+        <LinkBtn href="/child/live-coach" tone="sun" sound="select">
           <Pic src="/assets/mascots/fahm/hello.svg" size={54} />
           نحكي مع فهم · ٣ دقايق
         </LinkBtn>
@@ -171,6 +178,7 @@ export default function SpeechPractice() {
             className="min-h-12 text-base"
             onClick={() => {
               hush();
+              playTap();
               setN(null);
             }}
           >
