@@ -30,8 +30,9 @@ export type Spot = { id: string; word: string; x: number; y: number };
 export type PhotoBoard = { id: string; title: string; spots: Spot[] };
 export type Routine = { id: string; title: string; icon: string; steps: string[] };
 
-export type AudioPreferences = { effectsEnabled: boolean; effectsVolume: number; musicEnabled: boolean; musicVolume: number };
-const defaultAudio: AudioPreferences = { effectsEnabled: true, effectsVolume: 0.35, musicEnabled: false, musicVolume: 0.15 };
+/** `v` 2: music is on by default. Earlier installs had it off without anyone choosing that. */
+export type AudioPreferences = { v?: 2; effectsEnabled: boolean; effectsVolume: number; musicEnabled: boolean; musicVolume: number };
+const defaultAudio: AudioPreferences = { v: 2, effectsEnabled: true, effectsVolume: 0.35, musicEnabled: true, musicVolume: 0.15 };
 
 export type AppState = {
   v: 1;
@@ -110,7 +111,7 @@ function read(): AppState {
   try {
     const saved = localStorage.getItem(KEY);
     const parsed = saved ? JSON.parse(saved) : null;
-    state = parsed ? { ...initial, ...parsed, audio: { ...defaultAudio, ...parsed.audio } } : initial;
+    state = parsed ? { ...initial, ...parsed, audio: { ...defaultAudio, ...parsed.audio, ...(parsed.audio?.v !== 2 && { v: 2, musicEnabled: true }) } } : initial;
   } catch {
     state = initial;
   }
