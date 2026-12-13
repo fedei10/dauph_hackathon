@@ -7,7 +7,8 @@ speech difficulties, so the outcome is "heard" / "close" / "another word" / "not
 pronunciation score. Any browser recording (WebM/Opus, Ogg, MP4/AAC, WAV) is converted by
 ffmpeg to 16 kHz mono PCM. Recordings live only in a temp file for the conversion and are
 never stored; transcripts go to
-the configured LLM only for an unsure attempt and are never stored, logged or returned."""
+the configured LLM only for an unsure attempt. The recogniser's top guess is stored with the
+attempt so a caregiver can confirm it; it is never logged or shown to the child."""
 
 import asyncio
 import io
@@ -20,19 +21,20 @@ import unicodedata
 import wave
 from array import array
 from contextlib import suppress
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from difflib import SequenceMatcher
 from typing import Literal
+from uuid import uuid4
 
 import httpx
 from langsmith.run_trees import RunTree
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import select
 
 from app.ai_engineering import factory, tracing
 from app.ai_engineering.state import Output
 from app.core.config import settings
-from app.core.exceptions import UnprocessableError
+from app.core.exceptions import NotFoundError, UnprocessableError
 from app.models import CommunicationBoard, CommunicationEvent, LearningPlan
 from app.models.event import CommunicationEventType
 from app.models.goal import ReviewStatus
@@ -54,6 +56,13 @@ FFMPEG_INPUT = ["-protocol_whitelist", "file", "-format_whitelist", "wav,matrosk
 MIN_SECONDS = 0.3
 MIN_PEAK_DB = -40.0  # loudest 50 ms window; normal speech peaks around -20..-10 dBFS
 PLAN_SIZE = 24
+# Spaced repetition (Leitner boxes): a word recognized n times in a row comes back after
+# BOX_DAYS[n] days; any miss sends it back to box 0. Quality failures say nothing about the word.
+BOX_DAYS = (0, 1, 2, 4, 8)
+TECHNICAL = {"too_quiet", "too_short", "no_speech"}
+MISSES = {"close": "close", "other_word": "other_word", "uncertain": "unclear"}
+REVIEW_DAYS = 14
+ATTEMPT, REVIEW = CommunicationEventType.SPEECH_ATTEMPT, CommunicationEventType.SPEECH_REVIEW
 
 _DIACRITICS = re.compile(r"[ؐ-ًؚ-ٰٟۖ-ۭـ]")
 _FOLD = str.maketrans(
@@ -332,37 +341,190 @@ async def plan(db, user, child_id) -> list[dict]:
                     image_path=p.image_path if p else None,
                     glyph=p.glyph if p else None,
                 )
-    label = CommunicationEvent.payload["label"].astext
-    stats = await db.execute(
-        select(
-            label,
-            func.count(),
-            func.count().filter(CommunicationEvent.payload["outcome"].astext == "recognized"),
+    words, _ = await history(db, child_id)
+    now = datetime.now(UTC)
+    for key, t in targets.items():
+        w = words.get(key)
+        t.update(
+            attempts=w["attempts"] if w else 0,
+            recognized=w["recognized"] if w else 0,
+            box=box(w),
+            due=is_due(w, now),
         )
-        .where(
-            CommunicationEvent.child_id == child_id,
-            CommunicationEvent.event_type == CommunicationEventType.SPEECH_ATTEMPT,
-        )
-        .group_by(label)
-    )
-    for name, attempts, recognized in stats:
-        if t := targets.get(normalize(name)):
-            t.update(attempts=attempts, recognized=recognized)
     ordered = sorted(
         targets.values(),
         key=lambda t: (
+            not t["due"],
             not t["from_goal"],
             t["difficulty"] == "phrase",
-            t.get("recognized", 0),
-            t.get("attempts", 0),
+            t["box"],
+            t["attempts"],
         ),
     )
     return ordered[:PLAN_SIZE]
 
 
-async def assess(target: str, audio: bytes) -> tuple[str, str, dict, list[str]]:
-    """Speech Analysis Worker: ffmpeg conversion, quality checks, Azure recognition, exact
-    match, then the AI judge when unsure. Returns (outcome, judge, quality, alternatives)."""
+def box(word: dict | None) -> int:
+    return min(word["streak"], len(BOX_DAYS) - 1) if word else 0
+
+
+def is_due(word: dict | None, now: datetime) -> bool:
+    return not word or word["last_practiced"] + timedelta(days=BOX_DAYS[box(word)]) <= now
+
+
+async def history(db, child_id) -> tuple[dict[str, dict], list[dict]]:
+    """Speech Practice Memory. Per word (normalized label): outcomes, recognized streak, last
+    practice and caregiver-accepted pronunciations; plus every attempt (oldest first) with its
+    latest caregiver review. A caregiver's answer overrides the coach's."""
+    rows = await db.execute(
+        select(
+            CommunicationEvent.event_type,
+            CommunicationEvent.client_event_id,
+            CommunicationEvent.occurred_at,
+            CommunicationEvent.payload,
+        )
+        .where(
+            CommunicationEvent.child_id == child_id,
+            CommunicationEvent.event_type.in_([ATTEMPT, REVIEW]),
+        )
+        .order_by(CommunicationEvent.occurred_at.desc(), CommunicationEvent.id.desc())
+        .limit(5000)  # ponytail: aggregated in Python; move to SQL past ~5k attempts per child
+    )
+    attempts, reviews = {}, {}
+    for kind, client_id, at, p in reversed(rows.all()):
+        if kind == REVIEW:
+            reviews[p["attempt_id"]] = p["said_it"]  # oldest first, so the latest wins
+        else:
+            aid = client_id.removeprefix("speech:")
+            attempts[aid] = {
+                "attempt_id": aid,
+                "label": p["label"],
+                "outcome": p["outcome"],
+                "judge": p.get("judge", "rules"),
+                "heard": p.get("heard"),
+                "occurred_at": at,
+            }
+    words: dict[str, dict] = {}
+    for a in attempts.values():
+        said = a["said_it"] = reviews.get(a["attempt_id"])
+        outcome = a["outcome"]
+        if said is True:
+            outcome = "recognized"
+        elif said is False and outcome == "recognized":
+            outcome = "uncertain"
+        w = words.setdefault(
+            normalize(a["label"]),
+            {"label": a["label"], "attempts": 0, "recognized": 0, "close": 0, "other_word": 0,
+             "unclear": 0, "streak": 0, "confirmed": 0, "rejected": 0, "accepted": set()},
+        )  # fmt: skip
+        w["attempts"] += 1
+        w["last_practiced"] = a["occurred_at"]
+        if outcome == "recognized":
+            w["recognized"] += 1
+            w["streak"] += 1
+        elif outcome not in TECHNICAL:
+            w[MISSES[outcome]] += 1
+            w["streak"] = 0
+        if said is not None:
+            w["confirmed" if said else "rejected"] += 1
+        if said and a["heard"]:
+            w["accepted"].add(a["heard"])
+    return words, list(attempts.values())
+
+
+async def summary(db, child_id) -> dict:
+    """Per-word practice progress and how often caregivers agreed with the coach. Counts only,
+    never the recogniser's text, so the planner agent may read it too."""
+    words, attempts = await history(db, child_id)
+    now = datetime.now(UTC)
+    reviewed = [a for a in attempts if a["said_it"] is not None]
+    keys = ("label", "attempts", "recognized", "close", "other_word", "unclear", "streak")
+    return {
+        "words": [
+            {k: w[k] for k in keys}
+            | {
+                "box": box(w),
+                "due": is_due(w, now),
+                "last_practiced": w["last_practiced"],
+                "caregiver_confirmed": w["confirmed"],
+                "caregiver_rejected": w["rejected"],
+                "accepted_pronunciations": len(w["accepted"]),
+            }
+            for w in sorted(words.values(), key=lambda w: w["last_practiced"], reverse=True)[:30]
+        ],
+        "coach_agreement": {
+            "reviewed": len(reviewed),
+            "agreed": sum((a["outcome"] == "recognized") == a["said_it"] for a in reviewed),
+            "false_rejections": sum(
+                a["outcome"] != "recognized" and a["said_it"] for a in reviewed
+            ),
+            "false_acceptances": sum(
+                a["outcome"] == "recognized" and not a["said_it"] for a in reviewed
+            ),
+        },
+    }
+
+
+async def review_queue(db, user, child_id) -> list[dict]:
+    """Recent attempts a caregiver can confirm, newest first. Exact rule matches are left out
+    (near-certain); what the recogniser heard is shown to caregivers only, never the child."""
+    await require_child_role(db, user, child_id, RECORD_EVENT_ROLES)
+    _, attempts = await history(db, child_id)
+    since = datetime.now(UTC) - timedelta(days=REVIEW_DAYS)
+    keys = ("attempt_id", "label", "outcome", "heard", "occurred_at")
+    return [
+        {k: a[k] for k in keys}
+        for a in reversed(attempts)
+        if a["said_it"] is None
+        and a["heard"]
+        and a["occurred_at"] >= since
+        and (a["outcome"], a["judge"]) != ("recognized", "rules")
+    ][:10]
+
+
+async def review(db, user, child_id, attempt_id, said_it: bool) -> dict:
+    """A caregiver's "did the child say it?". Becomes ground truth for progress, an accepted
+    pronunciation for this child when yes, and a label for measuring the coach."""
+    await require_child_role(db, user, child_id, RECORD_EVENT_ROLES)
+    found = await db.scalar(
+        select(CommunicationEvent.id).where(
+            CommunicationEvent.child_id == child_id,
+            CommunicationEvent.event_type == ATTEMPT,
+            CommunicationEvent.client_event_id == f"speech:{attempt_id}",
+        )
+    )
+    if not found:
+        raise NotFoundError()
+    await EventRepository(db).insert_ignoring_duplicates(
+        [
+            {
+                "child_id": child_id,
+                "client_event_id": f"speech-review:{attempt_id}:{uuid4()}",
+                "event_type": REVIEW,
+                "occurred_at": datetime.now(UTC),
+                "recorded_by_user_id": user.id,
+                "payload": {"attempt_id": str(attempt_id), "said_it": said_it},
+            }
+        ]
+    )
+    await db.commit()
+    return {"attempt_id": attempt_id, "said_it": said_it}
+
+
+async def decide(target, alternatives, q, accepted=()) -> tuple[str, str]:
+    """Exact match, then this child's caregiver-accepted pronunciations, then the AI judge."""
+    if heard(target, alternatives):
+        return "recognized", "rules"
+    if any(heard(v, alternatives) for v in accepted):
+        return "recognized", "caregiver"
+    if not alternatives:
+        return "no_speech", "rules"
+    return await ai_verdict(target, alternatives, q)
+
+
+async def assess(target: str, audio: bytes, accepted=()) -> tuple[str, str, dict, list[str]]:
+    """Speech Analysis Worker: ffmpeg conversion, quality checks, Azure recognition, then
+    decide(). Returns (outcome, judge, quality, alternatives)."""
     if len(audio) > MAX_BYTES:
         raise UnprocessableError("Recording too long")
     wav = await to_wav(audio)
@@ -372,11 +534,7 @@ async def assess(target: str, audio: bytes) -> tuple[str, str, dict, list[str]]:
     if q["peak_db"] < MIN_PEAK_DB:
         return "too_quiet", "rules", q, []
     alternatives = await recognize(wav, rate)
-    if heard(target, alternatives):
-        return "recognized", "rules", q, alternatives
-    if not alternatives:
-        return "no_speech", "rules", q, alternatives
-    outcome, judged_by = await ai_verdict(target, alternatives, q)
+    outcome, judged_by = await decide(target, alternatives, q, accepted)
     return outcome, judged_by, q, alternatives
 
 
@@ -384,8 +542,10 @@ async def attempt(db, user, child_id, attempt_id, target, vocabulary_id, audio: 
     """Speech Analysis Worker + Adaptive Practice Worker: assess the recording, record the
     outcome and suggest the next word. Retries with the same attempt_id are recorded once."""
     await require_child_role(db, user, child_id, RECORD_EVENT_ROLES)
+    words, _ = await history(db, child_id)
+    accepted = words.get(normalize(target), {}).get("accepted", set())
     await db.commit()  # don't hold a pooled transaction open during ffmpeg/Azure/LLM calls
-    outcome, judged_by, q, _ = await assess(target, audio)
+    outcome, judged_by, q, alternatives = await assess(target, audio, accepted)
     await EventRepository(db).insert_ignoring_duplicates(
         [
             {
@@ -399,6 +559,8 @@ async def attempt(db, user, child_id, attempt_id, target, vocabulary_id, audio: 
                     "vocabulary_id": str(vocabulary_id) if vocabulary_id else None,
                     "outcome": outcome,
                     "judge": judged_by,
+                    # For caregiver review only; never returned to the child's screen.
+                    "heard": normalize(alternatives[0])[:80] if alternatives else None,
                     **q,
                 },
             }

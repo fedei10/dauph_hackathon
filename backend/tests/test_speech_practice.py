@@ -240,3 +240,84 @@ async def test_strangers_cannot_plan_or_record(client, seeded):
     r = await client.get(f"/api/v1/speech/practice/{child}", headers=auth(STRANGER))
     assert r.status_code == 404
     assert (await post_attempt(client, child, "ماء", wav(), who=STRANGER)).status_code == 404
+
+
+async def test_caregiver_review_teaches_the_coach_this_childs_pronunciation(
+    client, seeded, monkeypatch
+):
+    async def childs_way(audio, rate):
+        return ["بيب", "بيب."]  # how this child says حليب (too far for the rule)
+
+    async def not_heard(target, alternatives, q):
+        return "not_heard"
+
+    monkeypatch.setattr(practice, "recognize", childs_way)
+    monkeypatch.setattr(practice, "judge", not_heard)
+    child = seeded["child_id"]
+    base = f"/api/v1/speech/practice/{child}"
+    first = (await post_attempt(client, child, "حليب", wav())).json()["data"]
+    assert (first["outcome"], first["judge"]) == ("other_word", "ai")
+    queue = (await client.get(f"{base}/review", headers=auth())).json()["data"]
+    assert [(q["label"], q["outcome"], q["heard"]) for q in queue] == [
+        ("حليب", "other_word", "بيب")
+    ]
+
+    async def answer(said_it, who=None, attempt=None):
+        return await client.post(
+            f"{base}/review/{attempt or queue[0]['attempt_id']}",
+            json={"said_it": said_it},
+            headers=auth(who) if who else auth(),
+        )
+
+    assert (await answer(True, who=STRANGER)).status_code == 404
+    assert (await answer(True, attempt=uuid.uuid4())).status_code == 404
+    assert (await answer(True)).json()["data"]["said_it"] is True
+    assert (await client.get(f"{base}/review", headers=auth())).json()["data"] == []
+    # The confirmed pronunciation now counts for this child, decided without the LLM.
+    second = (await post_attempt(client, child, "حليب", wav())).json()["data"]
+    assert (second["outcome"], second["judge"]) == ("recognized", "caregiver")
+    summary = (await client.get(f"{base}/summary", headers=auth())).json()["data"]
+    milk = next(w for w in summary["words"] if w["label"] == "حليب")
+    assert (milk["attempts"], milk["recognized"], milk["streak"], milk["box"]) == (2, 2, 2, 2)
+    assert (milk["caregiver_confirmed"], milk["accepted_pronunciations"], milk["due"]) == (
+        1,
+        1,
+        False,
+    )
+    assert summary["coach_agreement"] == {
+        "reviewed": 1,
+        "agreed": 0,
+        "false_rejections": 1,
+        "false_acceptances": 0,
+    }
+    # Changing their mind takes the pronunciation back.
+    await answer(False)
+    third = (await post_attempt(client, child, "حليب", wav())).json()["data"]
+    assert (third["outcome"], third["judge"]) == ("other_word", "ai")
+
+
+def test_spaced_repetition_boxes():
+    from datetime import UTC, datetime, timedelta
+
+    now = datetime.now(UTC)
+    word = {"streak": 2, "last_practiced": now - timedelta(days=1)}
+    assert practice.box(None) == 0 and practice.is_due(None, now)
+    assert practice.box(word) == 2 and not practice.is_due(word, now)  # waits 2 days
+    assert practice.is_due({**word, "last_practiced": now - timedelta(days=2)}, now)
+    assert practice.box({**word, "streak": 9}) == 4  # capped at the last box
+    assert practice.is_due({**word, "streak": 0}, now)  # a miss brings it back at once
+
+
+def test_planner_sees_speech_practice_counts_only():
+    from app.ai_engineering.graphs.personalization import prompt_data
+
+    progress = {"label": "حليب", "attempts": 3, "recognized": 0, "close": 3, "other_word": 0}
+    context = {
+        "get_child_profile": {"language": "aeb"},
+        "get_child_preferences": {},
+        "get_existing_vocabulary": [],
+        "get_activity_statistics": [],
+        "get_speech_practice_summary": {"words": [progress | {"accepted_pronunciations": 1}]},
+    }
+    data = prompt_data({"goal": "يطلب حليب", "context": context}, "planner")
+    assert data["speech_practice"] == [progress]

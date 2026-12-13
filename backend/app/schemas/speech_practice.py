@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -21,6 +22,8 @@ class PracticeTarget(BaseModel):
     from_goal: bool
     attempts: int = 0
     recognized: int = 0
+    box: int = 0  # spaced repetition: recognized n times in a row (0-4)
+    due: bool = True  # False while a mastered word waits for its next review
 
     model_config = {
         "json_schema_extra": {
@@ -51,7 +54,8 @@ class PracticeResult(BaseModel):
     outcome: Outcome
     # "rules": exact match after spelling normalisation, or a quality check.
     # "ai": the LLM judge decided because the rules were unsure.
-    judge: Literal["rules", "ai"]
+    # "caregiver": matched a pronunciation a caregiver confirmed for this child.
+    judge: Literal["rules", "ai", "caregiver"]
     quality: AudioQuality
     next: PracticeTarget | None
 
@@ -66,3 +70,50 @@ class PracticeResult(BaseModel):
             }
         }
     }
+
+
+class WordProgress(BaseModel):
+    label: str
+    attempts: int
+    recognized: int
+    close: int
+    other_word: int
+    unclear: int
+    streak: int
+    box: int
+    due: bool
+    last_practiced: datetime
+    caregiver_confirmed: int
+    caregiver_rejected: int
+    accepted_pronunciations: int
+
+
+class CoachAgreement(BaseModel):
+    """How the coach compared with caregivers on the attempts they reviewed."""
+
+    reviewed: int
+    agreed: int
+    false_rejections: int  # coach unsure, caregiver: the child said it
+    false_acceptances: int  # coach recognized, caregiver: the child did not
+
+
+class PracticeSummary(BaseModel):
+    words: list[WordProgress]
+    coach_agreement: CoachAgreement
+
+
+class ReviewItem(BaseModel):
+    attempt_id: UUID
+    label: str
+    outcome: Outcome
+    heard: str  # the recogniser's top guess — caregivers only, never the child
+    occurred_at: datetime
+
+
+class ReviewIn(BaseModel):
+    said_it: bool
+
+
+class ReviewResult(BaseModel):
+    attempt_id: UUID
+    said_it: bool

@@ -13,6 +13,7 @@ from app.repositories.pictogram_repository import PictogramRepository
 from app.schemas.common import PageParams
 from app.schemas.pictogram import PictogramRead
 from app.services import board_service, child_service, pictogram_service, speech_service
+from app.services import speech_practice_service as practice
 from app.services.authorization import EDIT_ROLES, require_child_role
 
 
@@ -47,6 +48,7 @@ TOOLS = {
     "get_vocabulary_usage": "Count events by vocabulary ID.",
     "get_activity_statistics": "Count communication events by type.",
     "get_exercise_statistics": "Count exercise attempts and completed sessions, with mean recorded score.",
+    "get_speech_practice_summary": "Per-word speech practice: tries, recognized, close, other word, unclear, spaced-repetition box, caregiver confirmations. Counts only.",
 }
 SPEECH = {
     "generate_speech_audio": "Synthesize an approved Derja utterance.",
@@ -139,4 +141,6 @@ class Scope:
                 if pictogram_service.usable(item, self.child)
                 else None
             )
+        if name == "get_speech_practice_summary":
+            return await practice.summary(db, self.child)
         return await repo.activity(self.child, name)

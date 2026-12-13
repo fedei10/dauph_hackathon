@@ -264,6 +264,9 @@ an actor ID, a checkpoint thread ID, a tool list or a model override from the cl
 | GET /speech/{audio_id} | UUID path | 200 private audio/mpeg bytes |
 | GET /speech/practice/{child_id} | UUID path | 200 array of PracticeTarget |
 | POST /speech/practice/{child_id}/attempts | query `attempt_id`, `target`, optional `vocabulary_id`; body: the browser recording as `audio/*` (WebM/Opus, Ogg, MP4/AAC, WAV or MP3, max 1 MB; ffmpeg converts it to 16 kHz mono PCM, needs `ffmpeg` on the server) | 200 PracticeResult; 422 unreadable audio; 503 ffmpeg or Azure unavailable |
+| GET /speech/practice/{child_id}/summary | UUID path | 200 PracticeSummary: per-word progress (`box`, `due`, outcome counts, caregiver confirmations) + `coach_agreement` |
+| GET /speech/practice/{child_id}/review | UUID path | 200 up to 10 ReviewItem (attempts from the last 14 days a caregiver can confirm, with `heard`) |
+| POST /speech/practice/{child_id}/review/{attempt_id} | body `{said_it: bool}` | 200 ReviewResult; 404 unknown attempt |
 
 **Speech practice** (`/child/speech-practice`). PracticeTarget is `label`, `vocabulary_id`,
 `pictogram_id`, `image_path`, `glyph`, `audio_id` (approved reference audio), `difficulty`
@@ -282,7 +285,19 @@ identifiers — and falls back to the rules if the provider fails. It says wheth
 pronounced: Azure pronunciation assessment does not support ar-TN and ASR is unreliable on
 children with speech difficulties, so never show it as a score. Audio exists only in a temp file during
 conversion and is never stored; transcripts are neither stored nor returned. Each attempt is recorded once
-per `attempt_id` as a `speech_attempt` communication event. Azure unavailability returns 503. Try the pipeline with your own voice: `python -m scripts.practice_mic ماء` (ffmpeg microphone capture, or `--file`).
+per `attempt_id` as a `speech_attempt` communication event. Azure unavailability returns 503.
+
+**Coach learning loop.** Caregivers answer "did the child say it?" for unsure attempts
+(`speech_review` events, append-only, latest wins). A "yes" (1) overrides the coach in
+progress counts, (2) makes that recognised form an accepted pronunciation for this child
+(`judge: "caregiver"` on later attempts, no LLM call), and (3) labels the coach for
+`coach_agreement` (false rejections / acceptances). The recogniser's top guess is stored with
+each attempt (`payload.heard`) for this review only: shown to caregivers, never to the child,
+never logged. Word order uses spaced repetition (Leitner boxes 0-4, back after 0/1/2/4/8 days;
+a miss resets to 0; quality failures don't count). The personalization agent reads the same
+progress through the `get_speech_practice_summary` tool (counts only, no recogniser text) and
+prefers easier messages for words that stay "close" or "other_word". Evaluate the decision
+step with `python -m scripts.eval_speech_judge [--langsmith]` (synthetic cases only). Try the pipeline with your own voice: `python -m scripts.practice_mic ماء` (ffmpeg microphone capture, or `--file`).
 
 Goal length is 1–1000. A Decision is `{"draft_version":1,"feedback":"Use two pages"}`.
 Use the exact positive integer from review. Feedback is optional except for revisions

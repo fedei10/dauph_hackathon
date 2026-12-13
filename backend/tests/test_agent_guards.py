@@ -32,6 +32,8 @@ async def test_scope_tools(db, seeded, model):
         output = (await tool.ainvoke(args))["data"]
         if name in ("get_active_goals", "get_exercise_history"):
             assert output == []
+        elif name == "get_speech_practice_summary":
+            assert output["words"] == [] and output["coach_agreement"]["reviewed"] == 0
         elif name == "get_board_capacity":
             assert output["free"] == []
         else:
