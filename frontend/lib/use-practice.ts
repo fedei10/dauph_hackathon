@@ -2,6 +2,7 @@
 
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import type { Effect } from "./activity-audio";
 import { api } from "./api";
 import { SAY } from "./copy";
 import { assessWord, feedback, REPLAY, TRIES_BEFORE_MOVING_ON, type Outcome, type Target } from "./practice";
@@ -38,7 +39,9 @@ type Phase = "ready" | "permission" | "recording" | "checking" | "denied" | "err
 
 /** One instance per word. A new action cancels pending playback and recording,
  * including a permission prompt that resolves after the child has moved on. */
-export function useWordTurn(target: Target, childId?: string, handsFree = false, disableAuto?: () => void) {
+export function useWordTurn(target: Target, childId: string | undefined, {
+  cue, handsFree = false, disableAuto,
+}: { cue: "select" | "activity_start" | "next"; handsFree?: boolean; disableAuto?: () => void }) {
   const { getToken, userId } = useAuth();
   const [phase, setPhase] = useState<Phase>("ready");
   const [talking, setTalking] = useState(false);
@@ -81,10 +84,12 @@ export function useWordTurn(target: Target, childId?: string, handsFree = false,
     void player.play().catch(cleanup);
   }
 
-  async function model(id: number, parts: string[]) {
-    for (const text of parts) {
+  // Await the cue and the entire prompt before opening the microphone.
+  async function model(id: number, parts: string[], effect?: Effect) {
+    for (const [index, text] of parts.entries()) {
       if (turn.current !== id) return;
       await say(text, {
+        cue: index === 0 ? effect : undefined,
         audioId: text === target.label ? target.audio_id : undefined,
         onPlaying: () => { if (turn.current === id) setTalking(true); },
       });
@@ -151,7 +156,7 @@ export function useWordTurn(target: Target, childId?: string, handsFree = false,
       const prompt = [feedback(answer)];
       if (REPLAY.includes(answer)) prompt.push(target.label);
       if (!again && answer !== "recognized") prompt.push(SAY.moveOn);
-      await model(id, prompt);
+      await model(id, prompt, answer === "recognized" ? "correct" : "try_again");
       if (!automatic || !again) return;
     }
   }
@@ -165,7 +170,7 @@ export function useWordTurn(target: Target, childId?: string, handsFree = false,
 
   const begin = useEffectEvent(async () => {
     const id = ++turn.current;
-    await model(id, [target.label, SAY.tryToSay]);
+    await model(id, [target.label, SAY.tryToSay], cue);
     if (handsFree && childId && turn.current === id) await listen(id, true);
   });
   const hide = useEffectEvent(() => { if (document.hidden) interrupt(); });

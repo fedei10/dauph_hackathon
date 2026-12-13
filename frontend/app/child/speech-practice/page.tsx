@@ -4,6 +4,7 @@ import { useLayoutEffect, useState } from "react";
 import { ChildBar } from "@/components/child-bar";
 import { Cheer } from "@/components/mascot";
 import { Btn, LinkBtn, Pic, Tile } from "@/components/ui";
+import { playTap } from "@/lib/activity-audio";
 import { SAY } from "@/lib/copy";
 import type { Target } from "@/lib/practice";
 import { useApp } from "@/lib/store";
@@ -26,15 +27,15 @@ export default function SpeechPractice() {
   const gender = child!.gender;
   const { ready, words, childId, profileId } = usePracticePlan();
   // A late sync can enable checking, but must never change a word mid-attempt.
-  const [selection, select] = useState<{ list: Target[]; index: number; profileId?: string }>();
+  const [selection, select] = useState<{ list: Target[]; index: number; profileId?: string; cue: "select" | "next" }>();
   // Drop the attempt, including its in-memory playback, on navigation.
   useLayoutEffect(() => () => select(undefined), []);
   if (selection && (!selection.profileId || selection.profileId === profileId)) {
     const { list, index } = selection;
     return (
-      <PracticeWord key={index} target={list[index]} childId={childId}
-        back={() => select(undefined)}
-        skip={() => select(list.length > 1 ? { ...selection, index: (index + 1) % list.length } : undefined)} />
+      <PracticeWord key={index} target={list[index]} childId={childId} cue={selection.cue}
+        back={() => { playTap(); select(undefined); }}
+        skip={() => select(list.length > 1 ? { ...selection, index: (index + 1) % list.length, cue: "next" } : undefined)} />
     );
   }
   const targets = words.length ? words : OFFLINE_WORDS.map(id => ({ label: word(id, gender).text }));
@@ -43,7 +44,7 @@ export default function SpeechPractice() {
       <ChildBar>
         <h1 className="text-3xl font-bold leading-[1.7]">نتعلّم نحكي</h1>
       </ChildBar>
-      <LinkBtn href="/child/live-coach" tone="sun">
+      <LinkBtn href="/child/live-coach" tone="sun" sound="select">
         <Pic src="/assets/mascots/fahm/hello.svg" size={54} />
         نحكي مع فهم · ٣ دقايق
       </LinkBtn>
@@ -51,7 +52,7 @@ export default function SpeechPractice() {
       {!ready ? <p className="m-auto text-xl text-soft">نحضّر الكلمات…</p> : (
         <div className="grid min-h-0 flex-1 auto-rows-[9rem] grid-cols-3 gap-3 overflow-y-auto pb-2 md:grid-cols-4">
           {targets.map((t, i) => (
-            <Tile key={t.label} word={picture(t, gender)} onClick={() => select({ list: targets, index: i, profileId })} />
+            <Tile key={t.label} word={picture(t, gender)} onClick={() => select({ list: targets, index: i, profileId, cue: "select" })} />
           ))}
         </div>
       )}
@@ -59,12 +60,12 @@ export default function SpeechPractice() {
   );
 }
 
-function PracticeWord({ target, childId, back, skip }: {
-  target: Target; childId?: string; back: () => void; skip: () => void;
+function PracticeWord({ target, childId, cue, back, skip }: {
+  target: Target; childId?: string; cue: "select" | "next"; back: () => void; skip: () => void;
 }) {
   const { child } = useApp();
   const pic = picture(target, child!.gender);
-  const t = useWordTurn(target, childId);
+  const t = useWordTurn(target, childId, { cue });
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 pt-4 pb-6">
       <ChildBar>

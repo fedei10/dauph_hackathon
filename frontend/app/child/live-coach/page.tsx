@@ -93,7 +93,7 @@ function Session({ sessionId }: { sessionId?: string | null }) {
   const target = words[index];
 
   useEffect(() => {
-    if (finished) void say(SAY.done);
+    if (finished) void say(SAY.done, { cue: "complete" });
     return hush;
   }, [finished]);
 
@@ -131,11 +131,11 @@ function Session({ sessionId }: { sessionId?: string | null }) {
             {finished ? "نعاودو" : !words.length ? "نحضّر الكلمات…" : allowed ? "نجرّب بالضغط" : "نبدأو"}
           </Btn>
           {!allowed && (
-            <LinkBtn href="/parent/speech" tone="plain" icon="lock">
+            <LinkBtn href="/parent/speech" tone="plain" icon="lock" sound="tap">
               الحوار المباشر · موافقة الولي
             </LinkBtn>
           )}
-          {finished && <LinkBtn tone="plain" href="/child">نرجع للدار</LinkBtn>}
+          {finished && <LinkBtn tone="plain" href="/child" sound="tap">نرجع للدار</LinkBtn>}
         </>
       )}
     </main>
@@ -160,7 +160,11 @@ type RoundProps = {
 function Round({ childId, gender, target, index, automatic, stopAuto, next }: RoundProps) {
   const { child } = useApp();
   const [remaining, setRemaining] = useState(SECONDS);
-  const t = useWordTurn(target, childId, automatic, stopAuto);
+  const t = useWordTurn(target, childId, {
+    cue: index === 0 ? "activity_start" : "next",
+    handsFree: automatic,
+    disableAuto: stopAuto,
+  });
   const advance = useEffectEvent(next);
   useEffect(() => {
     const end = Date.now() + SECONDS * 1000;

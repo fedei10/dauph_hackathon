@@ -89,7 +89,10 @@ test("live coach models the target again after a different word and cancels skip
   await page.addInitScript(() => {
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
-      this.addEventListener("playing", () => { document.body.dataset.lastClip = this.src; }, { once: true });
+      this.addEventListener("playing", () => {
+        const key = this.src.includes("/audio/fahm/") ? "lastEffect" : "lastClip";
+        document.body.dataset[key] = this.src;
+      }, { once: true });
       return play.call(this);
     };
   });
@@ -99,16 +102,19 @@ test("live coach models the target again after a different word and cancels skip
   const speak = page.getByRole("button", { name: "نحكي", exact: true });
   const first = await page.getByRole("button", { name: /اسمع الكلمة/ }).innerText();
   await expect(page.locator("body")).toHaveAttribute("data-last-clip", /.+/);
+  await expect(page.locator("body")).toHaveAttribute("data-last-effect", /activity_start[.]mp3$/);
   const clip = await page.locator("body").getAttribute("data-last-clip");
   await speak.click();
   await page.evaluate(() => delete document.body.dataset.lastClip);
   await expect(page.getByRole("status")).toContainText("هاذي كلمة أخرى", { timeout: 12000 });
+  await expect(page.locator("body")).toHaveAttribute("data-last-effect", /try_again[.]mp3$/);
   await expect(page.locator("body")).toHaveAttribute("data-last-clip", clip!);
   await expect(page.locator("body")).not.toContainText("بيب");
   await page.getByRole("button", { name: "نعاود", exact: true }).click();
   await expect(page.getByText("نسمع فيك…")).toBeVisible();
   await page.getByRole("button", { name: "نعدّي" }).click();
   await expect(page.getByText("كلمة 2 من 3")).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-last-effect", /next[.]mp3$/);
   await expect(page.getByRole("button", { name: /اسمع الكلمة/ })).not.toHaveText(first);
   expect(attempts).toHaveLength(1);
   expect(new URL(attempts[0]).searchParams.get("target")).toBe(first);
