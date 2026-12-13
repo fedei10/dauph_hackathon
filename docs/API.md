@@ -272,7 +272,7 @@ first, then the default board; single words before phrases; least practised firs
 reader may list targets; owner, caregiver or therapist may submit attempts.
 PracticeResult is `attempt_id`, `outcome`, `judge`, `quality` (`seconds`, `peak_db`,
 `clipped`) and `next` (the suggested next target or null). `outcome` is `recognized`,
-`close`, `uncertain`, `no_speech`, `too_quiet` or `too_short`. Pipeline: audio-quality
+`close`, `other_word` (the recogniser's alternatives agree on one clear different word — a rule, not the LLM; the child hears the target again, never what was heard), `uncertain`, `no_speech`, `too_quiet` or `too_short`. Pipeline: audio-quality
 checks, Azure STT (ar-TN), exact target-word match after Arabic spelling normalisation
 (`judge: "rules"`); when that is unsure, an LLM judge (`judge: "ai"`, node `speech` in
 `LLM_NODE_MODELS`, traced in LangSmith as `speech_judge`) weighs the recogniser's

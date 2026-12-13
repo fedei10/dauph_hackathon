@@ -64,7 +64,7 @@ _NOT_WORD = re.compile(r"[^\w\s]")
 
 def normalize(text: str | None) -> str:
     """Arabic spelling variants ASR mixes up: hamza forms, ta marbuta, alef maqsura, harakat."""
-    text = _DIACRITICS.sub("", unicodedata.normalize("NFKC", text or ""))
+    text = _DIACRITICS.sub("", unicodedata.normalize("NFKC", text or "").casefold())
     return " ".join(_NOT_WORD.sub(" ", text.translate(_FOLD)).split())
 
 
