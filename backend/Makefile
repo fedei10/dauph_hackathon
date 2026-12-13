@@ -5,7 +5,7 @@ install:            ## install dependencies into .venv with uv
 	uv sync
 
 run:                ## dev server on :8000 (docs at /docs)
-	uv run uvicorn app.main:app --reload
+	uv run uvicorn app.main:app --reload --no-access-log  # kelma.access logs requests with route, duration, reason
 
 migrate:            ## apply migrations to the database in .env
 	uv run alembic upgrade head

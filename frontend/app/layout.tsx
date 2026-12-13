@@ -3,6 +3,7 @@ import { Readex_Pro } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Suspense } from "react";
 import { Services } from "@/components/services";
+import { TelemetryReporter } from "@/components/telemetry-reporter";
 import { derja } from "@/lib/clerk-derja";
 import "./globals.css";
 
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="aeb" dir="rtl" className={readex.variable}>
       <body>
+        <TelemetryReporter />
         <ClerkProvider
           localization={derja}
           appearance={{ variables: { colorPrimary: "#1F2933", colorForeground: "#1F2933", borderRadius: "0.9rem", fontFamily: "var(--font-readex)" } }}

@@ -18,6 +18,7 @@ router = APIRouter(responses={i: {"model": ErrorResponse} for i in (401, 403, 40
 class Goal(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     child_id: UUID
+    request_id: UUID | None = None
     goal: str = Field(min_length=1, max_length=1000)
     kind: Literal["practice", "routine"] = "practice"
 
@@ -135,6 +136,8 @@ class Issue(BaseModel):
 
 
 class Run(BaseModel):
+    needs_revision: bool = False
+    media_blocker: Literal["disabled", "zero_limit"] | None = None
     memory_cache_hits: int = 0
     issues: list[Issue] = Field(default_factory=list)
     repair_attempts: int | None = None
@@ -155,6 +158,13 @@ async def plan(body: Goal, user: CurrentUser, db: DbSession):
 @router.get("/agents/runs/{run_id}", response_model=ApiResponse[Run])
 async def progress(run_id: UUID, user: CurrentUser, db: DbSession):
     return ok(await agent_service.access(db, user, run_id))
+
+
+@router.post(
+    "/agents/runs/{run_id}/complete-media", status_code=202, response_model=ApiResponse[Run]
+)
+async def complete_media(run_id: UUID, body: Decision, user: CurrentUser, db: DbSession):
+    return ok(await agent_service.access(db, user, run_id, "complete-media", body), "Queued", 202)
 
 
 @router.post("/agents/runs/{run_id}/approve", status_code=202, response_model=ApiResponse[Run])

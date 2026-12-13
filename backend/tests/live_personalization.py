@@ -8,7 +8,7 @@ import pytest
 from dotenv import dotenv_values
 from pydantic import SecretStr
 
-from app.ai_engineering.factory import tracer
+from app.ai_engineering.tracing import tracer
 from app.core.config import settings
 from app.services.agent_service import checkpoints, execute
 from tests.conftest import auth
@@ -18,11 +18,13 @@ from tests.test_personalization import API, decide, plan, poll, resources
 @pytest.fixture
 def synthetic(monkeypatch, tmp_path):
     env = dotenv_values(".env")
-    for key in ("GROQ_API_KEY", "AZURE_SPEECH_KEY", "OPIK_API_KEY", "FREELLMAPI_API_KEY"):
+    for key in ("GROQ_API_KEY", "AZURE_SPEECH_KEY", "LANGSMITH_API_KEY", "FREELLMAPI_API_KEY"):
         if env.get(key):
             monkeypatch.setattr(settings, key, SecretStr(env[key]))
-    monkeypatch.setenv("OPIK_TRACK_DISABLE", "false")
-    monkeypatch.setattr(settings, "OPIK_TRACK_DISABLE", False)
+    monkeypatch.setattr(settings, "LANGSMITH_TRACING", True)
+    for key in ("LANGSMITH_PROJECT", "LANGSMITH_ENDPOINT", "LANGSMITH_WORKSPACE_ID"):
+        if env.get(key):
+            monkeypatch.setattr(settings, key, env[key])
     monkeypatch.setattr(settings, "ALLOW_DEMO_SYMBOLS", True)
     monkeypatch.setattr(settings, "MEDIA_ROOT", tmp_path)
     monkeypatch.setattr(settings, "LLM_TEMPERATURE", 0.2)
@@ -58,12 +60,15 @@ async def test_synthetic_adam(synthetic, seeded, client):
     rid = url.split("/")[-1]
     print("synthetic run", rid, flush=True)
 
+    traces = []
+
     async def tick():
-        cb = tracer(rid, synthetic=True)
+        cb = tracer(rid)
         async with checkpoints() as saver:
             await execute(UUID(rid), saver, callbacks=[cb] if cb else [])
         if cb:
             await asyncio.to_thread(cb.flush)
+            traces.append(cb)
         return await poll(client, url)
 
     draft = await tick()
@@ -102,23 +107,17 @@ async def test_synthetic_adam(synthetic, seeded, client):
     audio = await client.get(API + "/speech/" + story["pages"][0]["audio_id"], headers=auth())
     assert audio.status_code == 200 and audio.content
     print("published", len(story["pages"]), len(exercise["choices"]), len(audio.content))
-    import opik
-
-    matches = await asyncio.to_thread(
-        opik.Opik().search_traces,
-        project_name=settings.OPIK_PROJECT_NAME,
-        filter_string=f'thread_id = "{rid}"',
-        wait_for_at_least=draft["draft_version"] + 1,
-        wait_for_timeout=30,
-    )
-    print("Opik API readback", len(matches))
-    assert len(matches) >= draft["draft_version"] + 1
-    spans = await asyncio.to_thread(
-        opik.Opik().search_spans,
-        project_name=settings.OPIK_PROJECT_NAME,
-        trace_id=min(matches, key=lambda t: t.start_time).id,
-    )
-    routes = [s.metadata["routing"] for s in spans if (s.metadata or {}).get("routing")]
+    if not settings.LANGSMITH_API_KEY:
+        return
+    assert len(traces) == draft["draft_version"] + 1
+    routes = []
+    for callback in traces:
+        root = await asyncio.to_thread(
+            callback.sdk.read_run, callback.root.id, load_child_runs=True
+        )
+        assert root.metadata["thread_id"] == rid
+        routes.extend(c.metadata["routing"] for c in root.child_runs if "routing" in c.metadata)
+    print("LangSmith readback", len(traces))
     assert {r["node"] for r in routes} >= {"planner", "retrieval"}
     assert all(r["run_id"] == rid for r in routes)
     if settings.LLM_PROVIDER == "hybrid":

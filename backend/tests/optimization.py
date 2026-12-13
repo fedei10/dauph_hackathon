@@ -1,4 +1,4 @@
-"""Opik fixtures and bounded optimizer for isolated synthetic experiments only.
+"""LangSmith fixtures and bounded optimizer for isolated synthetic experiments only.
 
 Requires the optional optimization dependency group. Never import in the API worker.
 """
@@ -199,78 +199,67 @@ def quality(node, payload, answer, labels):
 
 def optimize(client, node, directory):
     """One trial on a task prompt. Return candidate text for review, never a deployment."""
-    import opik_optimizer as opt
-    from opik.evaluation.metrics.score_result import ScoreResult
+    from groq import Groq
+    from langsmith.run_trees import RunTree
 
-    budget = Budget(directory)
-    if budget.stop.exists() or (
-        budget.ledger.exists() and len(budget.ledger.read_text().splitlines()) >= LIMIT
-    ):
-        raise RuntimeError("Experiment budget closed")
     train, selection, labels = examples(node)
-    project = settings.OPIK_PROJECT_NAME
-
-    def dataset(split, rows):
-        ds = client.get_or_create_dataset(
-            name=f"Kelma preferences {node} {split} v2", project_name=project
-        )
-        if not ds.get_items():
-            ds.insert(rows)
-        items = ds.get_items()
-        if any(set(item) - {"input", "id"} for item in items) or sorted(
-            item["input"] for item in items
-        ) != sorted(r["input"] for r in rows):
-            raise ValueError("Synthetic dataset changed")
-        return ds
-
-    def resource_quality(dataset_item, llm_output):
-        value = quality(node, dataset_item["input"], llm_output, labels)
-        return ScoreResult(name="resource_quality", value=value)
-
     schema, instruction = PROMPTS[node]
-    params = {
-        "temperature": 0.2,
-        "max_tokens": 900,
-        "num_retries": 0,
-        "timeout": 25,
-        "response_format": strict(schema),
-    }
-    prompt = opt.ChatPrompt(
-        name=node, system=instruction, user="{input}", model=MODEL, model_parameters=params
+    groq = Groq(api_key=settings.GROQ_API_KEY.get_secret_value(), max_retries=0, timeout=25)
+
+    def ask(prompt, payload, response_schema):
+        return (
+            groq.chat.completions.create(
+                model=MODEL.removeprefix("groq/"),
+                temperature=0.2,
+                messages=[
+                    {"role": "system", "content": prompt},
+                    {"role": "user", "content": payload},
+                ],
+                response_format=strict(response_schema),
+                max_completion_tokens=1600,
+            )
+            .choices[0]
+            .message.content
+        )
+
+    # Compare one candidate against the baseline on the same synthetic selection item.
+    trial = RunTree(
+        name=f"kelma-{node}-prompt-trial",
+        inputs={"node": node},
+        project_name=settings.LANGSMITH_PROJECT,
+        ls_client=client,
     )
-    with bounded_transport(directory):
-        optimizer = opt.MetaPromptOptimizer(
-            model=MODEL,
-            model_parameters={"temperature": 0.3, "max_tokens": 1600, "timeout": 25},
-            prompts_per_round=1,
-            num_task_examples=2,
-            enable_context=True,
-            use_hall_of_fame=False,
-            n_threads=1,
-            verbose=0,
-            skip_perfect_score=False,
-        )
-        result = optimizer.optimize_prompt(
-            prompt=prompt,
-            dataset=dataset("train", train),
-            validation_dataset=dataset("selection", selection),
-            metric=resource_quality,
-            project_name=project,
-            n_samples=1,
-            max_trials=1,
-            allow_tool_use=False,
-            optimize_prompts="system",
-        )
-    trials = [
-        t["candidate"][node]["messages"]
-        for r in result.history
-        for t in r["trials"]
-        if t.get("candidate")
-    ]
+    trial.post()
+    try:
+        with bounded_transport(directory):
+
+            class Revision(Closed):
+                instruction: str
+
+            candidate = Revision.model_validate_json(
+                ask(
+                    "Propose one improved system instruction. Preserve constraints and output format.",
+                    json.dumps(
+                        {"instruction": instruction, "examples": train[:2]}, ensure_ascii=False
+                    ),
+                    Revision,
+                )
+            ).instruction
+            payload = selection[0]["input"]
+            initial, revised = [
+                quality(node, payload, ask(prompt, payload, schema), labels)
+                for prompt in (instruction, candidate)
+            ]
+        trial.end(outputs={"initial": initial, "revised": revised})
+    except Exception as exc:
+        trial.end(error=type(exc).__name__)
+        raise
+    finally:
+        trial.patch()
     return {
         "node": node,
-        "initial": result.initial_score,
-        "best": result.score,
-        "link": result.get_run_link(),
-        "candidates": trials,
+        "initial": initial,
+        "best": max(initial, revised),
+        "link": str(trial.id),
+        "candidates": [[{"role": "system", "content": candidate}]],
     }

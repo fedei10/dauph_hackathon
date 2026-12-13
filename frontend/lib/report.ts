@@ -1,5 +1,5 @@
 import type { AppState } from "./store";
-import { customWord, word, type Word } from "./words";
+import { customWord, tileWord, word, type Word } from "./words";
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const DAYS = ["الأحد", "الإثنين", "الثلاث", "الإربعاء", "الخميس", "الجمعة", "السبت"];
@@ -19,9 +19,12 @@ export function report(s: AppState, days: number): Report {
   const spoken = events.filter((e) => e.type === "sentence_spoken");
   const counts = new Map<string, number>();
   for (const t of taps) if (t.word) counts.set(t.word, (counts.get(t.word) ?? 0) + 1);
+  const tiles = new Map(s.remote?.boards?.flatMap((b) => b.tiles.map((t) => [t.tile_id, t] as const)));
   const find = (id: string): Word | null => {
     const own = s.custom.find((c) => c.id === id);
     if (own) return customWord(own, g);
+    const tile = tiles.get(id);
+    if (tile) return tileWord(tile, g);
     try {
       return word(id, g);
     } catch {

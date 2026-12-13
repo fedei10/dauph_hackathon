@@ -34,7 +34,7 @@ async def search_pictograms(
     "/{pictogram_id}/image", response_class=Response, responses={200: {"content": {"image/*": {}}}}
 )
 async def image(pictogram_id: UUID, user: CurrentUser, db: DbSession):
-    data, mime = await pictogram_service.image(db, pictogram_id)
+    data, mime = await pictogram_service.image(db, pictogram_id, user)
     return Response(
         data,
         media_type=mime,

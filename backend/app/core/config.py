@@ -13,6 +13,8 @@ class Settings(BaseSettings):
     AGENT_MODEL_CALL_LIMIT: int = Field(10, ge=1, le=30)
     MEMORY_EMBED_CACHE: Path = Path(".cache/kelma")
     MEMORY_MIN_SCORE: float = Field(0.37, ge=0, le=1)
+    APP_ENV: Literal["production","hackathon","test"] = "production"
+    PICTOGRAM_STORAGE: Literal["local","supabase"] = "supabase"
     ALLOW_DEMO_SYMBOLS: bool = False
     GROQ_API_KEY: SecretStr = SecretStr("")
     LLM_PROVIDER: Literal["groq", "freellmapi", "hybrid"] = "groq"
@@ -33,10 +35,16 @@ class Settings(BaseSettings):
     LLM_MAX_RETRIES: int = Field(2, ge=0, le=5)
     AGENT_MAX_ITERATIONS: int = Field(10, ge=1, le=30)
     AGENT_MAX_REPAIR_ATTEMPTS: int = Field(2, ge=0, le=5)
-    OPIK_API_KEY: SecretStr = SecretStr("")
-    OPIK_WORKSPACE: str = ""
-    OPIK_PROJECT_NAME: str = "kelma"
-    OPIK_TRACK_DISABLE: bool = False
+    LANGSMITH_API_KEY: SecretStr = SecretStr("")
+    LANGSMITH_PROJECT: str = "kelma"
+    LANGSMITH_ENDPOINT: str = ""
+    LANGSMITH_WORKSPACE_ID: str = ""
+    LANGSMITH_TRACING: bool = True
+    # OpenTelemetry export to Grafana LGTM (backend/Grafana/docker-compose.yml).
+    OTEL_ENABLED: bool = True
+    OTEL_SERVICE_NAME: str = "kelma-api"
+    OTEL_EXPORTER_OTLP_ENDPOINT: str = "http://localhost:4318"
+    OTEL_TRACES_SAMPLER_ARG: float = 1.0
     TTS_PROVIDER: Literal["azure"] = "azure"
     AZURE_SPEECH_KEY: SecretStr = SecretStr("")
     AZURE_SPEECH_REGION: str = Field("", pattern="^[a-z0-9-]*$")
@@ -49,6 +57,12 @@ class Settings(BaseSettings):
     TTS_TIMEOUT: float = Field(30, gt=0)
     TTS_CACHE_ENABLED: bool = True
     MEDIA_ROOT: Path = Path("./media")
+    # On-demand pictograms: Cloudflare Workers AI called directly (not through FreeLLMAPI).
+    CLOUDFLARE_ACCOUNT_ID: str = ""
+    CLOUDFLARE_API_TOKEN: SecretStr = SecretStr("")
+    IMAGE_GENERATION_ENABLED: bool = True
+    IMAGE_MODEL: Literal["@cf/black-forest-labs/flux-1-schnell"] = "@cf/black-forest-labs/flux-1-schnell"
+    IMAGE_LIMIT: int = Field(4, ge=0, le=8)  # per batch
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     # Clerk

@@ -30,9 +30,11 @@ async def get_clerk_claims(
 
 
 async def get_current_user(
-    db: DbSession, claims: Annotated[dict[str, Any], Depends(get_clerk_claims)]
+    request: Request, db: DbSession, claims: Annotated[dict[str, Any], Depends(get_clerk_claims)]
 ) -> User:
-    return await user_service.get_or_create_user(db, claims)
+    user = await user_service.get_or_create_user(db, claims)
+    request.state.user_id = user.id  # internal UUID for the access log, never the Clerk ID/email
+    return user
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]

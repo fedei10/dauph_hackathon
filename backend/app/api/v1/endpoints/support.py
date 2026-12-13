@@ -1,12 +1,12 @@
 from uuid import UUID
 
 from fastapi import APIRouter
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 from app.ai_engineering.context import Scope
 from app.api.dependencies import CurrentUser, DbSession
 from app.schemas.common import ApiResponse, ok
-from app.services import support
+from app.services import exercise_service, support
 
 router = APIRouter(prefix="/children/{child_id}")
 
@@ -25,6 +25,31 @@ class Report(BaseModel):
     counts: dict[str, int]
     summary: str
     next_goal: str | None
+
+
+class RoundProgress(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    session_id: UUID
+    exercise_id: UUID | None
+    choice_count: StrictInt = Field(ge=2, le=4)
+    correct_index: StrictInt = Field(ge=0)
+    picks: list[StrictInt] = Field(min_length=1, max_length=4)
+
+    @model_validator(mode="after")
+    def check_picks(self):
+        if self.correct_index >= self.choice_count or any(
+            i < 0 or i >= self.choice_count for i in self.picks
+        ):
+            raise ValueError("Choice index out of range")
+        if len(set(self.picks)) != len(self.picks) or self.correct_index in self.picks[:-1]:
+            raise ValueError("Cannot select a disabled choice or continue after success")
+        return self
+
+
+@router.post("/exercise-sessions", response_model=ApiResponse[bool])
+async def record_round(child_id: UUID, body: RoundProgress, user: CurrentUser, db: DbSession):
+    await exercise_service.record_round(db, user, child_id, body)
+    return ok(True)
 
 
 class Adaptation(BaseModel):

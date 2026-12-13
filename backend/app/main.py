@@ -5,6 +5,7 @@ from app.api.v1.endpoints import health
 from app.api.v1.router import api_router
 from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
+from app.core.telemetry import configure_otel, log_requests
 from app.services.agent_service import lifespan
 
 app = FastAPI(
@@ -21,7 +22,10 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Trace-Id"],
 )
+app.middleware("http")(log_requests)
+configure_otel(app)
 register_exception_handlers(app)
 
 app.include_router(health.router, prefix="/api/v1", tags=["health"])

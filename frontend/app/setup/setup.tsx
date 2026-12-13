@@ -2,15 +2,16 @@
 import { SignIn, SignUp, useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { useClerkMode } from "@/components/account";
 import { Cheer, Peek } from "@/components/mascot";
 import { NewPin } from "@/components/pin-pad";
-import { AgeQuestion, ConditionQuestion, DifficultyQuestion, GenderQuestion, GridQuestion, LovesQuestion, One, VoiceQuestion } from "@/components/questions";
+import { AgeQuestion, ConditionQuestion, DifficultyQuestion, GenderQuestion, GridQuestion, LovesQuestion, One } from "@/components/questions";
 import { Btn, Card, Field, IconBtn, Note, Toggle } from "@/components/ui";
 import { api, type ChildRead, type Page } from "@/lib/api";
 import { advise, GUARDIANS, SPEECH, TOUCH } from "@/lib/health";
 import { emptyHealth, getApp, update, useAppOrNull, type AppState, type Child, type Draft } from "@/lib/store";
 
-const STEPS = ["account", "child", "age", "condition", "difficulties", "speech", "touch", "board", "voice", "loves", "pin", "done"] as const;
+const STEPS = ["account", "child", "age", "condition", "difficulties", "speech", "touch", "board", "loves", "pin", "done"] as const;
 
 export function Setup() {
   const app = useAppOrNull();
@@ -53,7 +54,6 @@ function Questions({ app }: { app: AppState }) {
       health: d.health,
       loves: d.loves ?? [],
       grid: d.grid ?? advice.grid,
-      voice: d.voice ?? "reem",
       motion: d.motion ?? advice.motion,
       games: 2,
     };
@@ -131,13 +131,6 @@ function Questions({ app }: { app: AppState }) {
         </>
       ),
     },
-    voice: {
-      title: "أناهو الصوت؟",
-      text: `الصوت اللي باش يحكي في بلاصة ${name}.`,
-      can: !!d.voice,
-      peek: "end",
-      body: <VoiceQuestion value={d.voice as Child["voice"]} onChange={(voice) => set({ voice })} />,
-    },
     loves: {
       title: girl ? `شنوة تحبّ ${name}؟` : `شنوة يحبّ ${name}؟`,
       text: "نبداو بيهم في اللعب.",
@@ -180,7 +173,7 @@ function Questions({ app }: { app: AppState }) {
 }
 
 function Account({ signedIn, loaded, getToken, onNext, set }: { signedIn: boolean; loaded: boolean; getToken: () => Promise<string | null>; onNext: () => void; set: (d: Partial<Draft>) => void }) {
-  const [mode, setMode] = useState<"choose" | "up" | "in">("choose");
+  const [mode, setMode] = useClerkMode();
   const [found, setFound] = useState<ChildRead[] | null>(null);
   useEffect(() => {
     if (!signedIn) return;
@@ -210,7 +203,6 @@ function Account({ signedIn, loaded, getToken, onNext, set }: { signedIn: boolea
                 speech: c.communication_level ?? undefined,
                 gender: p.gender === "girl" ? "girl" : p.gender === "boy" ? "boy" : undefined,
                 grid: p.grid === 6 || p.grid === 12 || p.grid === 24 ? p.grid : undefined,
-                voice: p.voice === "ar-TN-HediNeural" ? "hedi" : "reem",
                 noAccount: false,
               });
               update({ remote: { childId: c.id, boardId: null, tiles: {} } });
@@ -232,7 +224,7 @@ function Account({ signedIn, loaded, getToken, onNext, set }: { signedIn: boolea
       </>
     );
   }
-  if (mode === "choose" || !loaded)
+  if (mode === null || !loaded)
     return (
       <>
         <Btn disabled={!loaded} onClick={() => setMode("up")}>اعمل حساب</Btn>

@@ -5,7 +5,7 @@ psycopg2-binary
 uvicorn
 pydantic
 pydantic-settings
-opik
+langsmith>=0.16.12,<1
 pytest
 
 langgraph-checkpoint-postgres
@@ -24,3 +24,12 @@ pytest
 pytest-asyncio 
 ruff
 
+
+# OpenTelemetry -> Grafana LGTM (see app/core/telemetry.py, Grafana/)
+opentelemetry-sdk>=1.27
+opentelemetry-exporter-otlp-proto-http>=1.27
+opentelemetry-instrumentation-fastapi>=0.48b0
+opentelemetry-instrumentation-logging>=0.48b0
+opentelemetry-instrumentation-sqlalchemy>=0.48b0
+opentelemetry-instrumentation-httpx>=0.48b0
+openinference-instrumentation-langchain>=0.1.85

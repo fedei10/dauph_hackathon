@@ -2,7 +2,7 @@ import index from "@/public/assets/pictograms/index.json";
 
 export type WordClass = "people" | "actions" | "describing" | "things" | "social" | "feelings";
 export type Gender = "boy" | "girl";
-export type Word = { id: string; text: string; cls: WordClass; img: string };
+export type Word = { id: string; text: string; cls: WordClass; img: string; pictogramId?: string };
 export type Grid = 6 | 12 | 24;
 
 type Entry = { id: string; derja: string; class: string; group: string; files: string[] };
@@ -40,6 +40,21 @@ export function word(id: string, gender: Gender = "boy"): Word {
 /** An emoji as a picture, for approved words that have no drawing yet. */
 export const glyphImg = (glyph: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="50" y="54" font-size="76" text-anchor="middle" dominant-baseline="middle">${glyph.replace(/[<>&]/g, "")}</text></svg>`)}`;
+export function serverPicture(p: { label: string; glyph: string | null; pictogram_id?: string | null; image_path?: string | null }, gender: Gender) {
+  return {
+    pictogramId: p.image_path && p.pictogram_id ? p.pictogram_id : undefined,
+    img: pictureFor(p.label, gender) ?? glyphImg(p.glyph || "❔"),
+  };
+}
+
+export function tileWord(tile: import("./api").Snapshot["tiles"][number], gender: Gender): Word {
+  const p = tile.pictogram;
+  return {
+    id: tile.tile_id, text: tile.label, cls: "things",
+    ...serverPicture({ label: tile.label, glyph: p?.glyph ?? null, image_path: p?.image_path, pictogram_id: p?.id }, gender),
+  };
+}
+
 export const customWord = (c: { id: string; text: string; pic: string; glyph?: string; cls: WordClass }, gender: Gender): Word => ({
   id: c.id,
   text: c.text,

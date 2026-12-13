@@ -20,6 +20,10 @@ class PictogramRepository(BaseRepository[Pictogram]):
         term = q.strip().lower()
         pattern = f"%{_like_escape(term)}%"
         filters = [
+            Pictogram.child_id.is_(None),
+            Pictogram.review_status == "catalog",
+            Pictogram.source != "kelma-generated",
+            Pictogram.manifest["generated"].astext.is_distinct_from("true"),
             or_(
                 Pictogram.label.ilike(pattern, escape="\\"),
                 Pictogram.slug.ilike(pattern, escape="\\"),

@@ -4,7 +4,7 @@ import { IconLink, cx, Pic, Tile } from "@/components/ui";
 import { Icon } from "@/components/icon";
 import { hush, say } from "@/lib/speech";
 import { log, useApp } from "@/lib/store";
-import { customWord, pageWords, PAGES, TILE, word, type PageId, type Word } from "@/lib/words";
+import { customWord, tileWord, pageWords, PAGES, TILE, word, type PageId, type Word } from "@/lib/words";
 
 const LAYOUT = {
   6: "grid-cols-2 grid-rows-3 landscape:grid-cols-3 landscape:grid-rows-2",
@@ -13,7 +13,7 @@ const LAYOUT = {
 };
 
 export default function Talk() {
-  const { child, hidden, custom } = useApp();
+  const { child, hidden, custom, remote } = useApp();
   const g = child!.gender;
   const grid = child!.grid;
   const [page, setPage] = useState<PageId>("core");
@@ -35,8 +35,29 @@ export default function Talk() {
     end.current?.scrollIntoView({ inline: "end", block: "nearest" });
   }, [sentence]);
 
-  const mine: Word[] = custom.map((c) => customWord(c, g));
-  const words: (Word | null)[] = page === "mine" ? mine : pageWords(page, grid).map((id) => (hidden.includes(id) ? null : word(id, g)));
+  const mine: (Word | null)[] = custom.map((c) => customWord(c, g));
+  const byLabel = new Map<string, string>();
+  for (const board of remote?.boards ?? []) {
+    const slots: (Word | null)[] = [];
+    for (const tile of board.tiles) {
+      const p = tile.pictogram;
+      if (tile.is_hidden || !p || (!p.image_path && !p.glyph)) continue;
+      if (p.image_path) byLabel.set(tile.label, p.id);
+      if (board.board_id === remote?.boardId && !p.image_path) continue;
+      while (slots.length <= tile.position) slots.push(null);
+      slots[tile.position] = tileWord(tile, g);
+    }
+    // Keep board boundaries aligned to pages, even with local words or gaps.
+    if (slots.length) {
+      while (mine.length % grid) mine.push(null);
+      mine.push(...slots);
+    }
+  }
+  function boardWord(id: string) {
+    const w = word(id, g);
+    return { ...w, pictogramId: byLabel.get(w.text) };
+  }
+  const words: (Word | null)[] = page === "mine" ? mine : pageWords(page, grid).map((id) => (hidden.includes(id) ? null : boardWord(id)));
   const parts = Math.max(1, Math.ceil(words.length / grid));
   const shown = words.slice(part * grid, (part + 1) * grid);
 
@@ -65,7 +86,7 @@ export default function Talk() {
     if (sentence.length === 1) log("sentence_cleared");
     setSentence((s) => s.slice(0, -1));
   }
-  const tabs: { id: PageId; label: string; icon: string }[] = [...PAGES.map((p) => ({ id: p.id, label: p.label, icon: p.icon })), ...(mine.length ? [{ id: "mine" as const, label: "كلماتي", icon: custom[0].pic }] : [])];
+  const tabs: { id: PageId; label: string; icon: string }[] = [...PAGES.map((p) => ({ id: p.id, label: p.label, icon: p.icon })), ...(mine.length ? [{ id: "mine" as const, label: "كلماتي", icon: custom[0]?.pic ?? "more" }] : [])];
 
   return (
     <main className="mx-auto flex h-dvh max-w-5xl flex-col gap-3 px-3 pt-3 pb-2">
@@ -75,7 +96,7 @@ export default function Talk() {
           <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]">
             {sentence.map((w, i) => (
               <span key={i} className={cx("flex h-[62px] w-[54px] shrink-0 flex-col items-center overflow-hidden rounded-lg", TILE[w.cls])}>
-                <Pic src={w.img} className="min-h-0 w-full flex-1 pt-0.5" />
+                <Pic pictogramId={w.pictogramId} src={w.img} className="min-h-0 w-full flex-1 pt-0.5" />
                 <span className="w-full truncate px-0.5 text-center text-xs font-bold leading-[1.7]">{w.text}</span>
               </span>
             ))}

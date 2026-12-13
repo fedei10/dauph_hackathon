@@ -1,7 +1,7 @@
 import pytest
 from pydantic import SecretStr
 
-from app.ai_engineering import factory
+from app.ai_engineering import factory, tracing
 from app.core.config import settings
 
 
@@ -11,7 +11,7 @@ def test_factory(monkeypatch):
     llm = factory.model()
     assert llm.model_name == "openai/gpt-oss-120b"
     assert llm.max_retries == 2
-    assert factory.tracer("demo", synthetic=False) is None
+    assert tracing.tracer("demo") is None
 
 
 async def test_speech_cache(monkeypatch, tmp_path):
@@ -91,12 +91,11 @@ async def test_separate_groq_requests(monkeypatch):
     assert "tools" not in bodies[1] and bodies[1]["response_format"]["json_schema"]["strict"]
 
 
-def test_opik_scope(monkeypatch):
-    from opik.integrations.langchain import OpikTracer
-
-    monkeypatch.setattr(settings, "OPIK_TRACK_DISABLE", False)
-    monkeypatch.setattr(settings, "OPIK_API_KEY", SecretStr("synthetic"))
-    monkeypatch.setenv("OPIK_API_KEY", "synthetic")
-    monkeypatch.setattr(OpikTracer, "__init__", lambda self, **kw: vars(self).update(kw))
-    assert factory.tracer("private") is None
-    assert factory.tracer("abc", synthetic=True).metadata["run_id"] == "abc"
+def test_trace_scope(monkeypatch):
+    monkeypatch.setattr(settings, "LANGSMITH_TRACING", True)
+    assert tracing.tracer("private") is None
+    monkeypatch.setattr(settings, "LANGSMITH_API_KEY", SecretStr("synthetic"))
+    monkeypatch.setattr(tracing, "client", lambda: object())
+    assert tracing.tracer("abc").thread_id == "abc"
+    monkeypatch.setattr(settings, "LANGSMITH_TRACING", False)
+    assert tracing.tracer("private") is None

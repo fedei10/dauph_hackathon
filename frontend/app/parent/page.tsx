@@ -38,7 +38,7 @@ export default function Today() {
           <ul className="mt-4 flex flex-wrap gap-3">
             {r.top.map(({ word, n }) => (
               <li key={word.id} className="flex items-center gap-2 pe-2">
-                <MiniPic src={word.img} cls={word.cls} />
+                <MiniPic src={word.img} pictogramId={word.pictogramId} cls={word.cls} />
                 <span className="font-semibold">{word.text}</span>
                 {n > 1 && <span className="text-soft">×{n}</span>}
               </li>

@@ -1,7 +1,9 @@
-import type { AppState } from "./store";
-import { pictureFor, word, type Word } from "./words";
+import { atHome, canShow } from "./show";
+import { uid, type AppState, type RemoteExercise } from "./store";
+import { serverPicture, word, type Word } from "./words";
 
-export type Round = { target: Word; choices: Word[] };
+/** `show`: the child shows the real object to the camera. The choices are for when that is not possible. */
+export type Round = { sessionId: string; target: Word; choices: Word[]; exercise?: RemoteExercise; show?: boolean };
 const shuffle = <T,>(a: T[]) => {
   const b = [...a];
   for (let i = b.length - 1; i > 0; i--) {
@@ -17,8 +19,8 @@ const ROUNDS = 5;
 export function makeGame(s: AppState): Round[] {
   const g = s.child!.gender;
   const approved: Round[] = s.exercises.slice(0, 2).flatMap((e) => {
-    const choices = e.choices.map((c, i) => ({ id: `${e.id}-${i}`, text: c.label, cls: "things" as const, img: pictureFor(c.label, g) ?? "" }));
-    return choices.length > 1 && choices.every((c) => c.img) ? [{ target: choices[e.correct_choice_index], choices }] : [];
+    const choices = e.choices.map((c, i) => ({ id: `${e.id}-${i}`, text: c.label, cls: "things" as const, ...serverPicture(c, g) }));
+    return choices.length > 1 && choices.every((c) => c.img) ? [{ sessionId: uid(), exercise: e, target: choices[e.correct_choice_index], choices }] : [];
   });
   const uses = new Map<string, number>();
   for (const e of s.events) if (e.type === "tile_tap" && e.word) uses.set(e.word, (uses.get(e.word) ?? 0) + 1);
@@ -36,7 +38,21 @@ export function makeGame(s: AppState): Round[] {
     ...approved,
     ...targets.map((id) => {
       const others = shuffle(pool.filter((x) => x !== id)).slice(0, s.child!.games - 1);
-      return { target: word(id, g), choices: shuffle([id, ...others]).map((x) => word(x, g)) };
+      return { sessionId: uid(), target: word(id, g), choices: shuffle([id, ...others]).map((x) => word(x, g)) };
     }),
   ];
+}
+
+/** Objects the parent said are at home. */
+export function makeShowGame(s: AppState): Round[] {
+  const g = s.child!.gender;
+  const all = canShow(s.show.wide);
+  return shuffle(atHome(s.show))
+    .slice(0, 3)
+    .map((id) => ({
+      sessionId: uid(),
+      target: word(id, g),
+      choices: shuffle([id, ...shuffle(all.filter((x) => x !== id)).slice(0, s.child!.games - 1)]).map((x) => word(x, g)),
+      show: true,
+    }));
 }

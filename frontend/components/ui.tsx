@@ -1,4 +1,7 @@
 "use client";
+import { useAuth } from "@clerk/nextjs";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Icon, type IconName } from "./icon";
@@ -47,8 +50,30 @@ export function IconLink({ icon, label, href, className }: { icon: IconName; lab
   );
 }
 
-export function Pic({ src, size, className }: { src: string; size?: number; className?: string }) {
-  // Local SVG files: next/image brings nothing here.
+type PicProps = { src: string; size?: number; className?: string; pictogramId?: string };
+
+function PrivatePic({ id, ...props }: PicProps & { id: string }) {
+  const { getToken, userId } = useAuth();
+  const [image, setImage] = useState<{ owner: string; url: string }>();
+  useEffect(() => {
+    if (!userId) return;
+    let live = true;
+    let url: string | undefined;
+    void api<Blob>(getToken, `/pictograms/${id}/image`).then((blob) => {
+      if (!live) return;
+      url = URL.createObjectURL(blob);
+      setImage({ owner: userId, url });
+    }).catch(() => undefined);
+    return () => {
+      live = false;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [getToken, id, userId]);
+  return <Pic {...props} src={image && image.owner === userId ? image.url : props.src} />;
+}
+
+export function Pic({ src, size, className, pictogramId }: PicProps) {
+  if (pictogramId) return <PrivatePic key={pictogramId} id={pictogramId} src={src} size={size} className={className} />;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt="" width={size} height={size} draggable={false} className={cx("pointer-events-none select-none object-contain", className)} />;
 }
@@ -65,17 +90,17 @@ export function Tile({ word, on, size = "md", className, ...p }: { word: Word; o
         className,
       )}
     >
-      <Pic src={word.img} className="min-h-0 w-full flex-1" />
+      <Pic pictogramId={word.pictogramId} src={word.img} className="min-h-0 w-full flex-1" />
       <span className={cx("w-full shrink-0 truncate text-center font-bold leading-[1.600]", size === "lg" ? "text-2xl" : size === "sm" ? "text-[13px]" : "text-[17px] md:text-xl")}>
         {word.text}
       </span>
     </button>
   );
 }
-export function MiniPic({ src, cls, size = 52 }: { src: string; cls?: WordClass; size?: number }) {
+export function MiniPic({ src, cls, pictogramId, size = 52 }: PicProps & { cls?: WordClass }) {
   return (
     <span className={cx("inline-flex shrink-0 items-center justify-center rounded-xl", cls ? TILE[cls] : "bg-sun-soft")} style={{ width: size, height: size }}>
-      <Pic src={src} size={size - 10} />
+      <Pic pictogramId={pictogramId} src={src} size={size - 10} />
     </span>
   );
 }

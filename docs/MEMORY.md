@@ -33,7 +33,7 @@ receives bounded approved history and feedback for extraction. It can receive ap
 presentation choices for planning, stories and exercises. The PII filters cover email,
 credit card, IP address and URL patterns. Free text may still contain names or other
 identifiers. These filters do not anonymize clinical data. Keep external experiments and
-traces synthetic. Normal API runs do not enable the Opik callback.
+experiments synthetic. Normal API runs can send filtered LangSmith diagnostics.
 
 ## Architecture and compatibility
 
@@ -180,7 +180,7 @@ These partial checks cannot certify safety, semantic relevance, or natural Derja
 ### Commands for a new allocation
 
 The original budget is exhausted. Use the following only for a separately budgeted
-experiment from `backend/` with Opik and Groq credentials configured locally.
+experiment from `backend/` with LangSmith and Groq credentials configured locally.
 Run serially in a separate process. Keep one directory for all stages of the allocation.
 The HTTP ledger covers the pinned Groq transport, including retries, and stops on
 401, 403 or 429. The fixture and SDK versions are pinned by `uv.lock`.
@@ -194,16 +194,15 @@ import json, os
 from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv(".env")
-os.environ["OPIK_TRACK_DISABLE"] = "false"
-import opik
+from langsmith import Client
 from tests.optimization import optimize
 directory = Path(os.environ["KELMA_BUDGET_DIR"])
-client = opik.Opik()
+client = Client()
 for name in ("planner", "story"):
     record = optimize(client, name, directory)
     (directory / f"{name}.json").write_text(json.dumps(record, ensure_ascii=False, indent=2))
     print(name, record["initial"], record["best"], record["link"])
-opik.flush_tracker()
+client.flush()
 PY
 ```
 
