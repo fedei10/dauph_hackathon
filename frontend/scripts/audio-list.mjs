@@ -20,6 +20,6 @@ console.log(`${texts.length} texts, ${missing.length} to record.`);
 // ElevenLabs, voice Yasmin, model Eleven v4. Then cut the recording with scripts/cut-audio.py.
 for (let i = 0; i < missing.length; i += 12) {
   const list = missing.slice(i, i + 12);
-  console.log("\n[warmly] " + list.map((t) => (/[.!؟]$/.test(t) ? t : `${t}.`)).join(" [pause] "));
+  console.log("\n[warmly] " + list.map((t) => (/[.!؟:]$/.test(t) ? t : `${t}.`)).join(" [pause] "));
   console.log("python3 scripts/cut-audio.py recording.mp3 " + list.map((t) => `"${t}"`).join(" "));
 }

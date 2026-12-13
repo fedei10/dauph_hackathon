@@ -1,5 +1,5 @@
 // Keeps the app, its pictures and its voices usable without internet.
-const CACHE = "fahm-4";
+const CACHE = "fahm-5";
 self.addEventListener("install", (e) => e.waitUntil(self.skipWaiting()));
 self.addEventListener("activate", (e) =>
   e.waitUntil(
