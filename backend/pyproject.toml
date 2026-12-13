@@ -31,6 +31,7 @@ dependencies = [
     "opentelemetry-instrumentation-sqlalchemy>=0.48b0",
     "opentelemetry-instrumentation-httpx>=0.48b0",
     "openinference-instrumentation-langchain>=0.1.85",
+    "orjson>=3.13.0",
 ]
 
 [dependency-groups]

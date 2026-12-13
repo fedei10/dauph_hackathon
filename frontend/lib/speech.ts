@@ -1,7 +1,7 @@
 "use client";
 /**
- * Speaking order: a recording shipped with the app, then one kept from before,
- * then the server's Azure voice, then the phone's own Arabic voice.
+ * Speaking order: a recording of Yasmin shipped with the app, then one kept from before,
+ * then the server's voice, then the phone's own Arabic voice.
  */
 import manifest from "./audio-manifest.json";
 import { api, type GetToken } from "./api";
@@ -9,8 +9,8 @@ import { getFile, putFile } from "./files";
 import { getApp } from "./store";
 import { beginSpeech, endSpeech, playEffect, stopEffect, type Effect } from "./activity-audio";
 
-/** The one voice of the app: a folder in public/audio. Becomes "yasmin" once all her recordings are there. */
-export const VOICE = "reem";
+/** The one voice of the app: a folder in public/audio. */
+export const VOICE = "yasmin";
 
 const files = manifest as Record<string, string>;
 let token: GetToken = async () => null;
@@ -20,12 +20,12 @@ export const setSpeechToken = (t: GetToken) => {
 let current: HTMLAudioElement | null = null;
 let turn = 0;
 
-async function source(text: string, voice: string, audioId?: string | null): Promise<string | null> {
+async function source(text: string, audioId?: string | null): Promise<string | null> {
   if (audioId && navigator.onLine) {
     const recording = await api<Blob>(token, `/speech/${audioId}`).catch(() => null);
     if (recording) return URL.createObjectURL(recording);
   }
-  if (files[text]) return `/audio/${voice}/${files[text]}.mp3`;
+  if (files[text]) return `/audio/${VOICE}/${files[text]}.mp3`;
   // "2": recordings without the long silence around them.
   const key = `2:${text}`;
   const kept = await getFile("audio", key).catch(() => undefined);
@@ -84,7 +84,7 @@ export function hush() {
  */
 export async function say(
   parts: string | string[],
-  { audioId, cue, on, onPlaying, voice = VOICE }: { audioId?: string | null; cue?: Effect; on?: (n: number) => void; onPlaying?: () => void; voice?: string } = {},
+  { audioId, cue, on, onPlaying }: { audioId?: string | null; cue?: Effect; on?: (n: number) => void; onPlaying?: () => void } = {},
 ) {
   hush();
   const mine = turn;
@@ -93,7 +93,7 @@ export async function say(
   const list = Array.isArray(parts) ? parts : [parts];
   // All are loaded from the start, so that nothing is waited for between two words.
   const clips = list.map(async (text) => {
-    const url = await source(text, voice, audioId);
+    const url = await source(text, audioId);
     if (!url) return null;
     // Recording can interrupt a pending fetch before its blob has a consumer.
     if (mine !== turn) {

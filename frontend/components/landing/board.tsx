@@ -6,9 +6,6 @@ import { BOARD, meaning, type Copy, type Lang } from "@/lib/landing/copy";
 import { hush, say } from "@/lib/speech";
 import { TILE, word, type Word } from "@/lib/words";
 
-/** The page speaks with Yasmin: every word shown here has her recording in public/audio/yasmin. */
-const voice = "yasmin";
-
 /** One ready-made sentence. The words light up as they are said. */
 export function Sentence({ ids, label, lang }: { ids: string[]; label: string; lang: Lang }) {
   const turn = useRef(0);
@@ -16,7 +13,7 @@ export function Sentence({ ids, label, lang }: { ids: string[]; label: string; l
   useEffect(() => hush, []);
   async function speak() {
     const mine = ++turn.current;
-    await say(ids.map((id) => word(id).text), { voice, on: setNow });
+    await say(ids.map((id) => word(id).text), { on: setNow });
     if (mine === turn.current) setNow(-1);
   }
   return (
@@ -61,14 +58,14 @@ export function Board({ lang, t }: { lang: Lang; t: Copy["demo"] }) {
     setSpeaking(false);
     setLast(w.id);
     setSentence((s) => [...s, w].slice(-5));
-    void say(w.text, { voice });
+    void say(w.text);
   }
   async function speak() {
     if (!sentence.length) return;
     const mine = ++turn.current;
     setLast(null);
     setSpeaking(true);
-    await say(sentence.map((w) => w.text), { voice, on: setNow });
+    await say(sentence.map((w) => w.text), { on: setNow });
     if (mine !== turn.current) return;
     setSpeaking(false);
     setNow(-1);

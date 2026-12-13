@@ -11,89 +11,157 @@
     <a href="https://github.com/fedei10/fahm"><img alt="GitHub stars" src="https://img.shields.io/github/stars/fedei10/fahm?style=flat-square&amp;color=E5A11A" /></a>
     <a href="https://github.com/fedei10/fahm/issues"><img alt="GitHub issues" src="https://img.shields.io/github/issues/fedei10/fahm?style=flat-square" /></a>
     <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&amp;logo=nextdotjs" />
-    <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" />
+    <img alt="Python 3.12 to 3.14" src="https://img.shields.io/badge/Python-3.12--3.14-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" />
     <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&amp;logo=fastapi&amp;logoColor=white" />
     <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-1C3C3C?style=flat-square&amp;logo=langgraph&amp;logoColor=white" />
   </p>
 
   <p>
     <a href="#why-fahm">About</a> ·
-    <a href="#features">Features</a> ·
-    <a href="#quick-start">Quick start</a> ·
-    <a href="#architecture">Architecture</a> ·
-    <a href="#documentation">Docs</a> ·
+    <a href="#what-it-does">Features</a> ·
+    <a href="#run-it">Run it</a> ·
+    <a href="#how-it-fits-together">Architecture</a> ·
+    <a href="#more-documentation">Docs</a> ·
     <a href="#contributing">Contributing</a>
   </p>
 </div>
 
 ---
 
-## Why Fahm?
+The child touches pictures, and Fahm says the words out loud in Derja. Around the board there are daily routines, stories, games and a space for parents, including lesson plans prepared by AI that an adult must approve before the child sees them.
 
-A child may know exactly what they want to say without being able to say it. Communication tools should meet that child where they are — including in the language they hear at home.
+![Fahm's screens: home, talking board, game, daily routine and parents' space](docs/images/screens.jpg)
 
-**Fahm** (فهم, understanding) is a picture-based communication app for children who speak little or not at all. It lets children tap familiar pictures, build sentences and hear them spoken in Tunisian Arabic (Derja). The app is designed for phones and tablets, with a right-to-left interface and a core experience that can work without an internet connection.
+## Contents
 
-Parents and caregivers can adapt the experience to their child's needs, set communication goals and review personalized activities before making them available to the child.
+- [Why Fahm](#why-fahm)
+- [What it does](#what-it-does)
+- [Tech stack](#tech-stack)
+- [How it fits together](#how-it-fits-together)
+- [Run it](#run-it)
+- [Settings](#settings)
+- [Tests and checks](#tests-and-checks)
+- [Project structure](#project-structure)
+- [Voice, pictures and camera](#voice-pictures-and-camera)
+- [Privacy and safety](#privacy-and-safety)
+- [Known limits](#known-limits)
+- [Problems and fixes](#problems-and-fixes)
+- [More documentation](#more-documentation)
+- [Contributing](#contributing)
+- [License](#license)
 
-> Fahm is a communication aid, not a diagnostic tool or a replacement for a speech-language therapist. It has not yet been clinically validated.
+## Why Fahm
 
-## Features
+Some children understand far more than they can say. Picture boards (augmentative and alternative communication, or AAC) give them another way to speak, but a board only helps if it speaks the language of the home. Fahm is built for Tunisian families from the start: the words, the voice, the food, the places and the celebrations are Tunisian.
 
-<div align="center">
-  <img src="frontend/public/assets/pictograms/colour/water.svg" width="68" alt="Water" />
-  <img src="frontend/public/assets/pictograms/colour/apple.svg" width="68" alt="Apple" />
-  <img src="frontend/public/assets/pictograms/colour/ball.svg" width="68" alt="Ball" />
-  <img src="frontend/public/assets/pictograms/colour/book.svg" width="68" alt="Book" />
-  <p><em>A glimpse of Fahm's built-in pictogram library.</em></p>
-</div>
+Three ideas guide the design:
 
-| | Feature | What it does |
-| :---: | --- | --- |
-| 💬 | **Talking board — نحكي** | 158 built-in Derja words, fixed tile positions, sentence building and spoken output. |
-| 📅 | **Daily routines — نهاري** | Visual morning and evening schedules that show what happens now and next. |
-| 🧩 | **Play — نلعب** | Gentle picture-matching activities with supportive feedback and no losing state. |
-| 📖 | **Stories — حكاياتي** | Short, narrated stories about familiar everyday situations. |
-| 🖼️ | **Personal photos — تصاوري** | Create communication scenes using familiar photos and place words on objects. |
-| 📷 | **Show me — ورّيني** | Optional on-device object recognition with spoken labels. |
-| ✨ | **AI personalization** | Draft vocabulary, stories, exercises and routines around a caregiver's goal. |
-| 👪 | **Caregiver space** | PIN-protected controls for preferences, boards, goals and communication summaries. |
-| 📱 | **Offline-first PWA** | Use the core child experience offline after initial setup and caching. |
+- **Words never move.** Children remember where a word is with their hands, so a word always keeps its place. Hiding one leaves its place empty.
+- **It works without internet.** A child's voice cannot depend on the connection.
+- **Adults decide.** AI prepares, a parent or caregiver approves.
 
-The child-facing app is in Derja; the landing page is also available in French and English. Built-in speech audio is bundled with the app, while AI plans and newly generated audio require the backend.
+## What it does
 
-## AI that assists, not decides
+### For the child
 
-Fahm uses LangGraph to prepare structured, personalized communication activities. The AI does not publish directly to the child's board.
+| Screen | What happens there |
+| --- | --- |
+| **نحكي**, talk | Touch pictures to build a sentence, then hear it. Boards of 6, 12 or 24 pictures, on five pages: basics, food, play, feelings and my world. A sixth page holds the family's own words |
+| **نهاري**, my day | Morning and evening routines, one step at a time |
+| **نلعب**, play | Find the right picture among a few. There is no losing: a wrong answer brings a hint |
+| **ورّيني**, show me | Find a real object at home and show it to the camera. A parent turns it on |
+| **حكاياتي**, my stories | Short illustrated stories, such as asking for help, brushing teeth or going to the doctor |
+| **نتعلّم نحكي**, learn to speak | Hear a word, then try to say it into the microphone. A timed version, the live coach, gives one minute per word. Needs an account and the internet |
+| **تصاوري**, my photos | Family photos with words placed on them. Appears once a parent adds a photo |
+
+### For the parents
+
+The parents' space is behind a PIN.
+
+- **Today and weekly report**: words used, longest sentence and most used words, ready to share.
+- **نتعلّم نحكي**: progress for each practised word, and the attempts the app was unsure about, so you can say whether your child said the word.
+- **Goals**: describe a goal in your own words. The AI proposes words, a story and an exercise. Approve it, ask for changes or refuse it.
+- **Board**: hide words, add your own, place words on photos, change the routines.
+- **Settings**: child's profile, health, screen, sounds and music, camera game, PIN, account, privacy and help.
+
+### Landing page
+
+The public page exists in Derja (`/`), French (`/fr`) and English (`/en`), with a board to try. Families who have already set up the app go straight from `/` to the child's screen.
+
+## Tech stack
+
+| Part | Built with |
+| --- | --- |
+| **App** | Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS 4 |
+| **Offline** | Service worker, `localStorage` and IndexedDB, installable as an app |
+| **Camera game** | SigLIP on ONNX Runtime Web (WebGPU), MediaPipe Tasks Vision for other phones. Both run on the device |
+| **API** | Python 3.12 to 3.14, FastAPI, Pydantic, SQLAlchemy 2 (async), asyncpg, Alembic |
+| **Database** | PostgreSQL 17 (Supabase or your own) |
+| **AI** | LangGraph and LangChain, gpt-oss-120b and gpt-oss-20b on Groq, optional FreeLLMAPI gateway, optional LangMem memory |
+| **New pictures** | FLUX.1 schnell on Cloudflare Workers AI, stored in Supabase Storage or on disk |
+| **Voice** | 192 recordings of the ElevenLabs voice Yasmin shipped with the app. Azure Speech (`ar-TN`) for new texts |
+| **Speech practice** | Browser microphone, `ffmpeg` on the server, Azure speech recognition (`ar-TN`), rules first, then a language model only when unsure |
+| **Accounts** | Clerk |
+| **Monitoring** | OpenTelemetry to Grafana, Tempo, Loki and Mimir. Optional LangSmith |
+| **Tools** | npm, uv, Ruff, ESLint, pytest, Playwright, Zod, types generated from the API's OpenAPI description, Docker |
+
+## How it fits together
 
 ```mermaid
 flowchart LR
-    A["Caregiver sets a goal"] --> B["AI drafts a plan"]
-    B --> C["Deterministic checks"]
-    C --> D{"Caregiver review"}
-    D -->|Approve| E["Publish to child's experience"]
-    D -->|Revise| B
-    D -->|Reject| F["Discard draft"]
+  subgraph Device["Phone or tablet"]
+    UI["Fahm app<br/>Next.js, React"]
+    Local[("Profile, words, photos<br/>recordings, offline files")]
+    Cam["Camera game<br/>SigLIP, MediaPipe"]
+    UI <--> Local
+    UI <--> Cam
+  end
+  UI -- "signed in and online" --> API["FastAPI"]
+  UI -. "accounts" .-> Clerk
+  API -- "checks the session" --> Clerk
+  API <--> DB[("PostgreSQL")]
+  API --> Agent["LangGraph agent"]
+  Agent --> LLM["Groq"]
+  Agent --> Img["Cloudflare Workers AI"]
+  API --> TTS["Azure Speech<br/>speaking and listening"]
 ```
 
-For example, a caregiver might write **"Help my child ask for water."** Fahm can propose relevant vocabulary, a short story and a matching activity. The caregiver can accept, revise or reject the draft.
+**The app works alone.** The board, routines, stories, games, recordings and report need neither an account nor the server. With an account, the app sends what is new when it is online and receives approved lessons.
 
-The engine supports persistent workflow state, grounded vocabulary retrieval, configurable model routing and opt-in preference memory. Read the [AI engine guide](docs/AI_ENGINE.md) and [memory documentation](docs/MEMORY.md) for details.
+**An AI lesson, step by step:**
 
-## Quick start
+```mermaid
+flowchart LR
+  Goal["Parent writes a goal"] --> Plan["Plan"] --> Find["Find words<br/>and pictures"] --> Make["Words, story<br/>and exercise"] --> Check["Automatic checks"]
+  Check -- "problem" --> Repair["Redo that step,<br/>up to 2 times"] --> Check
+  Check -- "fine" --> Review{"Parent reviews"}
+  Review -- "change it" --> Plan
+  Review -- "refuse" --> Stop["Nothing is published"]
+  Review -- "approve" --> Audio["Record the voice"] --> Publish["Child sees it"]
+```
 
-The fastest way to explore Fahm is to run the frontend. The backend is optional for the basic local experience.
+Each step is saved in PostgreSQL, so a review waiting for the parent survives a server restart. The details are in [docs/AI_ENGINE.md](docs/AI_ENGINE.md).
 
-### 1. Clone the repository
+## Run it
+
+### What you need
+
+| For | You need |
+| --- | --- |
+| The app | Node.js 20.9 or newer, npm, and a free [Clerk](https://clerk.com) application |
+| The API | Python 3.12, 3.13 or 3.14 (**not 3.15**), [uv](https://docs.astral.sh/uv/), `make`, `ffmpeg` for speech practice, and Docker or a PostgreSQL database |
+| AI lessons | A [Groq](https://console.groq.com) key |
+| A voice for new texts | An [Azure Speech](https://azure.microsoft.com/products/ai-services/ai-speech) key |
+| New pictures | A [Cloudflare](https://developers.cloudflare.com/workers-ai/) account and Workers AI token |
 
 ```bash
 git clone https://github.com/fedei10/fahm.git
 cd fahm
 ```
 
-### 2. Run the frontend
+### 1. The app
 
-**Prerequisites:** Node.js 22 LTS (recommended), npm, and a Clerk application for authentication configuration.
+This is enough to try the board, games, stories and routines.
 
 ```bash
 cd frontend
@@ -101,150 +169,226 @@ npm ci
 cp .env.example .env.local
 ```
 
-Set the following in `frontend/.env.local` using your own Clerk keys:
-
-```dotenv
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
-NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
-```
+Put your two Clerk keys in `.env.local`, then:
 
 ```bash
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Choose the try-now option (نجرّب توّا) to explore the child experience without signing into an account.
+Open <http://localhost:3000>. In the setup, «نجرّب توّا» ("try it now") skips the account.
 
-To test the production service worker and offline caching, stop the development server and run:
+The first start downloads the 55 MB camera model. If the download fails, the app still runs and the camera game uses its smaller model.
+
+To try the app **offline**, use the production build. Set up a child, leave the page open for a minute while the files are saved, then cut the connection:
 
 ```bash
 npm run build
 npm start
 ```
 
-> [!NOTE]
-> The frontend downloads an optional vision model before development and production builds. The camera activity has a smaller fallback model. Camera access requires HTTPS or localhost.
+To try it **on a phone**, serve it over `https`: phones block the camera on other addresses.
 
-### 3. Run the backend (optional)
+### 2. The API
 
-**Prerequisites:** Python 3.12+, [uv](https://docs.astral.sh/uv/), PostgreSQL and Make. Use Docker if you want a disposable local database.
-
-From the repository root:
+The API adds accounts, AI lessons and new voices. From the root of the repository:
 
 ```bash
 cd backend
+uv sync --locked --python 3.13
 cp .env.example .env
-make install
 ```
 
-Configure `backend/.env` before running migrations:
+Start a local database:
 
-| Configuration | Purpose |
-| --- | --- |
-| `POSTGRES_*` | PostgreSQL connection settings; use a direct or session connection with schema creation privileges. |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Clerk authentication. |
-| `LLM_PROVIDER`, `GROQ_API_KEY` | AI inference; see the AI engine guide for alternative routing. |
-| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` | On-demand speech synthesis. |
-| `LANGSMITH_API_KEY` | Optional workflow tracing. |
+```bash
+docker run -d --name kelma-demo-db -e POSTGRES_USER=kelma -e POSTGRES_PASSWORD=kelma -e POSTGRES_DB=kelma_demo -p 127.0.0.1:55433:5432 postgres:17-alpine
+```
+
+Fill in `backend/.env`. For this local database:
+
+```ini
+POSTGRES_HOST=127.0.0.1
+POSTGRES_PORT=55433
+POSTGRES_USER=kelma
+POSTGRES_PASSWORD=kelma
+POSTGRES_DB=kelma_demo
+POSTGRES_SSLMODE=disable
+PICTOGRAM_STORAGE=local
+```
+
+Add the same Clerk keys as the app. Then create the tables and start the server:
 
 ```bash
 make migrate
 make run
 ```
 
-The API is available at [localhost:8000](http://localhost:8000), with interactive documentation at [localhost:8000/docs](http://localhost:8000/docs).
+- Health check: <http://localhost:8000/api/v1/health>
+- Interactive API documentation: <http://localhost:8000/docs>
 
-See [local backend setup](docs/API.md#running-locally) and the [synthetic demo walkthrough](docs/AI_ENGINE.md#demo) for database creation, seed data and provider setup. The example files contain additional configuration options. Never commit real credentials.
+Keep `NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1` in `frontend/.env.local` and start the app again.
 
-## Architecture
+To add an invented child with a 24-picture board to your account, copy your user ID from the Clerk dashboard:
 
-```mermaid
-flowchart TD
-    U["Child / Caregiver"] --> W["Next.js · PWA"]
-    W --> L["Local storage · Service worker"]
-    W --> V["On-device vision · Bundled audio"]
-    W <-->|"Authenticated API"| B["FastAPI"]
-    W -.-> C["Clerk"]
-    B --> P[("PostgreSQL")]
-    B --> G["LangGraph"]
-    G --> P
-    G --> M["Configured LLM provider"]
-    B --> S["Azure Speech"]
-    B -.-> O["OpenTelemetry · Grafana"]
-    G -.-> T["LangSmith"]
+```bash
+make seed clerk=user_xxx
 ```
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | Next.js 16, React, TypeScript, Tailwind CSS |
-| Backend | FastAPI, Python, SQLAlchemy, Alembic |
-| Persistence | PostgreSQL, local browser storage, LangGraph checkpoints |
-| AI | LangGraph, LangChain, Groq / FreeLLMAPI routing, LangMem |
-| Speech & vision | Azure Speech, MediaPipe, ONNX Runtime Web |
-| Authentication | Clerk |
-| Observability | OpenTelemetry, Grafana LGTM, LangSmith |
+### 3. Monitoring (optional)
 
-### Repository structure
-
-```text
-fahm/
-├── frontend/
-│   ├── app/                 # Landing, setup, child and caregiver routes
-│   ├── components/          # UI, games, mascot and communication components
-│   ├── lib/                 # Local state, vocabulary, speech and API integration
-│   └── public/              # Pictograms, mascot, audio and offline assets
-├── backend/
-│   ├── app/                 # API, services, models and AI workflows
-│   ├── alembic/             # Database migrations
-│   ├── scripts/             # Seed, catalog and provider utilities
-│   ├── tests/               # Backend and personalization tests
-│   └── Grafana/             # Local observability stack
-├── docs/                    # API, AI engine and memory documentation
-├── qa-feedback/             # Application QA reports
-└── qa-website/              # Landing-page QA reports
+```bash
+docker compose -f backend/Grafana/docker-compose.yml up -d
 ```
 
-## Privacy and accessibility
+Grafana opens on <http://localhost:3030> (`admin` / `admin`, for local use only). Without it, set `OTEL_ENABLED=false` in `backend/.env`.
 
-Fahm is designed around the child's autonomy and the caregiver's control.
+## Settings
 
-- Health answers, allergies, personal photos and the caregiver PIN remain on the device.
-- Camera recognition is opt-in and processed on-device; camera frames are not stored or uploaded.
-- With an account, selected profile fields, communication events and goals are sent to the backend. Configured inference providers may process personalization context, and Azure receives text for new speech audio.
-- AI-generated content requires caregiver approval before publication.
-- Words retain their positions on the board, and the interface does not rely on color alone to communicate meaning.
-- Fahm does not record a child's voice or attempt to infer emotions from their face.
+Real values go in `frontend/.env.local` and `backend/.env`. Git ignores both. Never commit them.
 
-Use synthetic profiles for development and live provider tests. Pictograms and Derja vocabulary still need review with speech-language professionals and native speakers.
+### App, `frontend/.env.local`
 
-## Development
+| Name | Needed | Use |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | Public Clerk key |
+| `CLERK_SECRET_KEY` | Yes | Secret Clerk key, used only by the Next.js server |
+| `NEXT_PUBLIC_API_URL` | For the API | Address of the API, ending in `/api/v1` |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | No | Where traces and errors go |
+| `APP_ENV` | No | Environment name shown in the monitoring |
 
-Run `make quality` from the repository root for the synthetic regression suite.
-See [Quality engineering](docs/QUALITY.md) for prerequisites, failure artifacts and live checks.
+### API, `backend/.env`
 
-Run these commands from the corresponding directory:
+| Names | Needed | Use |
+| --- | --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Yes | Checks who is signed in |
+| `CLERK_AUTHORIZED_PARTIES`, `CORS_ORIGINS` | When not on port 3000 | Addresses allowed to use the API, as a JSON list |
+| `POSTGRES_HOST`, `_PORT`, `_USER`, `_PASSWORD`, `_DB`, `_SSLMODE` | Yes | Database. Use a direct or session connection, not a transaction pooler |
+| `SUPABASE_URL`, `_PUBLISHABLE_KEY`, `_SECRET_KEY`, `_JWKS_URL` | Present, can be empty | Picture storage when `PICTOGRAM_STORAGE=supabase` |
+| `GROQ_API_KEY`, `LLM_MODEL`, `LLM_FAST_MODEL` | For AI lessons | Language models |
+| `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`, `TTS_VOICE` | For new voices and speech practice | Speaks texts that are not recorded, and listens to the child |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | For new pictures | `IMAGE_GENERATION_ENABLED=false` turns this off |
+| `FREELLMAPI_*`, `LLM_PROVIDER` | No | Other model routes, see [docs/AI_ENGINE.md](docs/AI_ENGINE.md#inference-routing) |
+| `AGENT_MEMORY_ENABLED` | No | Learns presentation preferences, each approved by the caregiver. Off by default, see [docs/MEMORY.md](docs/MEMORY.md) |
+| `LANGSMITH_*`, `OTEL_*` | No | Monitoring |
 
-| Task | Command |
+The complete lists are in [`frontend/.env.example`](frontend/.env.example) and [`backend/.env.example`](backend/.env.example).
+
+## Tests and checks
+
+```bash
+cd frontend
+npm run lint
+npx tsc --noEmit
+npm run build
+```
+
+```bash
+cd backend
+make lint
+make test-db
+make test
+```
+
+From the repository root, `make quality` runs everything on invented data: server tests in a throwaway database, the API types check, app checks and Playwright browser tests on desktop, phone and offline. It needs Docker and Playwright's Chromium (`npx playwright install chromium` in `frontend`). See [docs/QUALITY.md](docs/QUALITY.md).
+
+`make test-db` starts a separate database on port 55432. `make test` erases and rebuilds that one only. The regular tests do not call paid services. The files named `tests/live_*.py` do, and have to be started by name.
+
+## Project structure
+
+```
+frontend/
+  app/                Pages: landing (/, /fr, /en), setup, child, parent
+  components/         Shared interface, game, PIN, sounds, landing page
+  lib/                Words, stories, saved data, speech, camera game, API calls
+  public/
+    assets/           Pictures, mascot, camera models
+    audio/yasmin/     The 192 recordings
+    audio/fahm/       Game sounds and music
+    sw.js             Offline support
+  scripts/            Recordings, mascot and camera model
+backend/
+  app/
+    api/v1/           Routes
+    ai_engineering/   LangGraph agent, models, pictures, memory
+    services/         Application logic
+    repositories/     Database queries
+    models/ schemas/  Tables and data formats
+    core/             Settings, security, monitoring
+  alembic/            Database versions
+  scripts/            Sample data and service checks
+  tests/
+  Grafana/            Local monitoring
+docs/                 API, AI engine, memory, quality
+quality/              Scripts behind make quality
+```
+
+## Voice, pictures and camera
+
+**Voice.** Every built-in word, story and instruction is spoken by Yasmin, from files shipped with the app. Other texts, such as a word a parent types or an approved AI lesson, use the server's Azure voice. If there is none, the phone's own Arabic voice speaks.
+
+After changing a word or a story, see what has to be recorded:
+
+```bash
+cd frontend
+node scripts/audio-list.mjs
+```
+
+It prints the text to record in ElevenLabs (voice Yasmin, model Eleven v4) and the command that cuts the recording into words. That command needs `ffmpeg`.
+
+**Pictures.** 158 words and 199 pictures, with versions for a boy and a girl where it matters. They are listed in `frontend/public/assets/pictograms/index.json`.
+
+**Camera.** On devices with WebGPU, SigLIP knows 65 objects, including Tunisian ones such as a darbouka or makroudh. Other devices use MediaPipe, with 8 objects. An adult chooses the objects the family has at home.
+
+After changing a file in `public/assets` or `public/audio`, change the cache name at the top of `public/sw.js`. Otherwise, phones keep the old file.
+
+## Privacy and safety
+
+- **Health answers, family photos and the PIN stay on the device.** They are left out of everything sent to the server.
+- **Camera pictures are never saved or sent.** The models run on the device and the browser blocks them from contacting any outside address.
+- **The PIN itself is never stored**, only a salted hash. Five wrong tries lock the keypad for a while.
+- **Access is per child**: owner, caregiver, therapist or viewer. A stranger gets the same answer as for a child who does not exist.
+- **Nothing made by AI reaches the child without an adult's approval.**
+- **The child's voice is never kept.** In speech practice, the recording is sent to the server, converted in a temporary file, sent to Azure to recognise the word, then deleted. Only the result and the best guess of what was heard are saved, for the parent to check. Fahm never guesses emotions from the child's face.
+- **What does leave the device with an account:** the child's first name, birth year, communication level and board settings, the words and sentences used, game results, speech practice results and the goals you write. Goals and board words go to the language model provider, texts to be spoken and practice recordings go to Azure, and an unsure practice result goes to the language model provider as text.
+
+Use invented profiles for demos and tests.
+
+## Known limits
+
+- Fahm is a hackathon prototype and a communication aid. It does not diagnose, does not replace a speech therapist and has not been clinically validated.
+- The pictures and Derja words still need a review by speech therapists and native speakers.
+- New texts are spoken by the Azure voice, not by Yasmin.
+- The camera game can miss an object, depending on light and angle. The child can always continue with pictures.
+- Run one API server only: audio files are kept on its disk.
+- Speech recognition is unreliable with children whose speech is hard to understand. The app therefore never gives a score: it says it heard the word, that it was close, or that it is not sure, and the parent can correct it.
+- `make lint` still reports 5 errors in the backend.
+- On Python 3.13 or newer, the API types check in `make quality` finds one difference of wording, «Unprocessable Content» instead of «Unprocessable Entity». It comes from Python, not from the code. Use Python 3.12 for that check.
+- Some technical names still use the project's first name, Kelma: database, services and monitoring.
+
+## Problems and fixes
+
+| Problem | Fix |
 | --- | --- |
-| Frontend lint | `cd frontend && npm run lint` |
-| Frontend production build | `cd frontend && npm run build` |
-| Backend lint | `cd backend && make lint` |
-| Start isolated test database | `cd backend && make test-db` |
-| Run backend tests | `cd backend && make test` |
-| Start local telemetry stack | `cd backend/Grafana && docker compose up -d` |
+| `onnxruntime ... can't be installed` during `uv sync` | Your Python is too new. Run `uv sync --locked --python 3.13` |
+| The API stops at start with missing fields | Every Clerk, `POSTGRES_` and `SUPABASE_` line from `.env.example` must be present |
+| `401` from the API | Use the same Clerk application on both sides, and add the app's address to `CLERK_AUTHORIZED_PARTIES` |
+| The browser reports a CORS error | Add the app's address to `CORS_ORIGINS` |
+| The camera does not open on a phone | Use an `https` address and allow the camera |
+| An old picture or sound keeps coming back | Change the cache name in `public/sw.js` and open the app again |
+| Offline does not work | Use `npm run build` and `npm start`, not `npm run dev` |
 
-The backend test suite resets its dedicated local test database. Live AI tests require provider credentials and can consume quota.
+## More documentation
 
-## Documentation
-
-| Guide | Description |
+| Document | Content |
 | --- | --- |
-| [Frontend](frontend/README.md) | Local setup, offline support and frontend conventions |
-| [API reference](docs/API.md) | API contracts, authentication and backend setup |
-| [AI engine](docs/AI_ENGINE.md) | Personalization workflows, model routing and demos |
-| [Memory](docs/MEMORY.md) | Reviewed preferences and controlled experiments |
-| [Gateway catalog](docs/GATEWAY_CATALOG.md) | Recorded inference-provider discovery results |
-| [Design assets](frontend/public/assets/README.md) | Pictograms, palettes and mascot assets |
+| [frontend/README.md](frontend/README.md) | Where things are in the app, and the rules to keep |
+| [docs/API.md](docs/API.md) | Routes, roles, errors and data model |
+| [docs/AI_ENGINE.md](docs/AI_ENGINE.md) | The agent, model routes, failures and evaluation |
+| [docs/MEMORY.md](docs/MEMORY.md) | Learned preferences and experiments |
+| [docs/QUALITY.md](docs/QUALITY.md) | The test suite, what it covers and the bugs it found |
+| [docs/GATEWAY_CATALOG.md](docs/GATEWAY_CATALOG.md) | Models seen on the optional gateway |
+| [Design assets](frontend/public/assets/README.md) | Pictures, palettes and mascot |
+| [AGENTS.md](AGENTS.md) | Conventions and how to use the monitoring |
 
 ## Contributing
 
@@ -259,7 +403,7 @@ When modifying the child experience, preserve stable word positions, accessible 
 
 ## License
 
-A repository-wide license has not yet been specified. Please check with the maintainers before redistributing code or artwork.
+No licence has been chosen for the repository yet. Please ask the maintainers before redistributing the code or artwork, and check the terms of the recordings, pictures and models before any commercial use.
 
 ---
 
