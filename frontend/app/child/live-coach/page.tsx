@@ -41,7 +41,15 @@ function Session({ childId, gender }: { childId?: string; gender: Gender }) {
   const [words, setWords] = useState<Target[]>([]);
   const [index, setIndex] = useState(-1);
   const [mic, setMic] = useState<"available" | "offline" | "denied">("offline");
+  const [talking, setTalking] = useState(false);
+  const { child } = useApp();
   const finished = index === COUNT;
+
+  async function preview(t: Target) {
+    // say() resolves on end or when hush() cuts it off, so the pose always returns to rest.
+    await say(t.label, { audioId: t.audio_id, onPlaying: () => setTalking(true) });
+    setTalking(false);
+  }
   const target = words[index];
 
   useEffect(() => {
@@ -72,11 +80,11 @@ function Session({ childId, gender }: { childId?: string; gender: Gender }) {
       ) : (
         <>
           <div className="flex flex-1 flex-col items-center justify-center gap-5">
-            <Pic src={mascot(finished ? "well-done" : "hello")} className="h-[clamp(8rem,31dvh,18rem)]" />
+            <Pic src={mascot(finished ? "well-done" : talking && child?.motion ? "speak" : "hello")} className="h-[clamp(8rem,31dvh,18rem)]" />
             <h2 className="text-center text-2xl font-bold">{finished ? SAY.done : "٣ كلمات في ٣ دقايق"}</h2>
             <div className="grid w-full grid-cols-3 gap-3">
               {words.map(t => (
-                <button key={t.label} onClick={() => void say(t.label, { audioId: t.audio_id })}
+                <button key={t.label} onClick={() => void preview(t)}
                   className="press flex min-w-0 flex-col items-center gap-1 rounded-2xl border-3 border-ink bg-sky-soft p-2 text-xl font-bold shadow-hard-sm">
                   <Pic {...serverPictureProps(t, gender)} className="size-[min(20vw,6rem)]" />
                   <span className="max-w-full break-words">{t.label}</span>
