@@ -7,4 +7,9 @@ export const SAY = {
   bravo: "باهي! لقيتها",
   done: "كمّلت! يعطيك الصحّة",
   listenVoice: "عسلامة، نحب ماء",
+  tryToSay: "تحب تجرّب تقولها؟",
+  saidIt: "برافو! قلتها",
+  close: "قريب برشا! نعاودو مرّة أخرى؟",
+  // "I didn't hear you well": the app takes the blame, never the child.
+  notHeard: "ما سمعتكش مليح، نعاودو؟",
 } as const;

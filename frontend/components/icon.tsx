@@ -22,6 +22,7 @@ const P = {
   off: "M4 4l16 16M8.5 8.5A6 6 0 006 12M12 18h.01M15.5 15.5a5 5 0 00-3.5-1.5M18 12a8.5 8.5 0 00-5-2.5",
   eyeoff: "M4 4l16 16M10 6.2A9 9 0 0121 12a12 12 0 01-2 3M6.5 7.5A12 12 0 003 12a9.5 9.5 0 0012 5.5",
   eye: "M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5z",
+  mic: "M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4M9 21h6",
 } as const;
 export type IconName = keyof typeof P | "sound";
 export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {

@@ -189,7 +189,7 @@ async def consume(saver):
                 if rid:
                     try:
                         await execute(rid, saver)
-                    except Exception as e:  # noqa: BLE001 - isolate workflow failures
+                    except Exception as e:
                         log.exception("Personalization run %s failed", rid)
                         async with SessionLocal.begin() as db:
                             run = await AgentRepository(db).run(rid, True)
@@ -198,7 +198,7 @@ async def consume(saver):
                                 run.error = f"Workflow failed ({type(e).__name__})"
                                 run.finished_at = datetime.now(UTC)
                     continue
-        except Exception as e:  # noqa: BLE001 - retry after a pool or queue failure
+        except Exception as e:
             log.exception("Agent queue unavailable (%s), retrying in 3s", type(e).__name__)
             await asyncio.sleep(3)
         await asyncio.sleep(0.3)

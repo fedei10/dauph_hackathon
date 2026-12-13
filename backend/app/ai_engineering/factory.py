@@ -35,6 +35,7 @@ NODES = {
     "Match": "exercise",
     "Focus": "report",
     "Visuals": "vocabulary",
+    "Judgement": "speech",
 }
 log = logging.getLogger(__name__)
 

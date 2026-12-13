@@ -16,8 +16,10 @@ export default function ChildHome() {
     { href: "/child/day", label: "نهاري", pic: "wake", bg: "bg-sun" },
     { href: "/child/play", label: "نلعب", pic: "ball", bg: "bg-sky" },
     { href: "/child/stories", label: "حكاياتي", pic: "book", bg: "bg-pink" },
+    { href: "/child/speech-practice", label: "نتعلّم نحكي", pic: "teacher", bg: "bg-teal-soft" },
     ...(photos.length ? [{ href: "/child/photos", label: "تصاوري", pic: "home", bg: "bg-lilac" }] : []),
   ];
+  const cols = doors.length === 5 ? "grid-cols-5" : "grid-cols-4";
   return (
     <main className="relative mx-auto flex h-dvh max-w-4xl flex-col gap-5 px-5 pt-4 pb-5">
       <div className="flex h-12 shrink-0 justify-end">
@@ -27,13 +29,13 @@ export default function ChildHome() {
         <Pic src={word("hello", g).img} className="min-h-0 w-full flex-1" />
         <span className="text-4xl font-bold leading-[1.7]">نحكي</span>
       </Link>
-      <nav className={cx("grid shrink-0 gap-3", doors.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
+      <nav className={cx("grid shrink-0 gap-3", cols)}>
         {doors.map((d) => (
           <Link key={d.href} href={d.href} className="flex flex-col items-center gap-1">
             <span className={cx("press flex aspect-square w-full max-w-40 items-center justify-center rounded-3xl border-3 border-ink p-3 shadow-hard-sm", d.bg)}>
               <Pic src={word(d.pic, g).img} className="size-full" />
             </span>
-            <span className={cx("font-bold leading-[1.8]", doors.length === 4 ? "text-base" : "text-xl")}>{d.label}</span>
+            <span className={cx("text-center font-bold leading-[1.8]", doors.length === 5 ? "text-sm" : "text-base")}>{d.label}</span>
           </Link>
         ))}
       </nav>

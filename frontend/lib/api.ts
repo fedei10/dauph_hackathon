@@ -10,7 +10,8 @@ export class ApiError extends Error {
     super(message);
   }
 }
-export async function api<T>(getToken: GetToken, path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+/** `raw` sends a Blob as the request body with its own type (e.g. a WAV recording). */
+export async function api<T>(getToken: GetToken, path: string, init?: { method?: string; body?: unknown; raw?: Blob }): Promise<T> {
   const token = await getToken();
   if (!token) throw new ApiError(401, "signed out");
   const traceparent = newTraceparent();
@@ -18,13 +19,13 @@ export async function api<T>(getToken: GetToken, path: string, init?: { method?:
   let r: Response;
   try {
     r = await fetch(API + path, {
-      method: init?.method ?? (init?.body ? "POST" : "GET"),
+      method: init?.method ?? (init?.body || init?.raw ? "POST" : "GET"),
       headers: {
         Authorization: `Bearer ${token}`,
         traceparent,
-        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(init?.raw ? { "Content-Type": init.raw.type } : init?.body ? { "Content-Type": "application/json" } : {}),
       },
-      body: init?.body ? JSON.stringify(init.body) : undefined,
+      body: init?.raw ?? (init?.body ? JSON.stringify(init.body) : undefined),
       signal: AbortSignal.timeout(30_000),
     });
   } catch {

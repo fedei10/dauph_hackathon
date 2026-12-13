@@ -16,6 +16,8 @@ class CommunicationEventType(StrEnum):
     SENTENCE_CLEARED = "sentence_cleared"
     BOARD_OPENED = "board_opened"
     BOARD_CLOSED = "board_closed"
+    # Speech practice outcome (label + "recognized"/"uncertain"/...). No audio, no transcript.
+    SPEECH_ATTEMPT = "speech_attempt"
 
 
 class CommunicationEvent(UUIDPrimaryKeyMixin, Base):
