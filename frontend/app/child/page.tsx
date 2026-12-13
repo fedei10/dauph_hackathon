@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Peek } from "@/components/mascot";
 import { cx, IconLink, Pic } from "@/components/ui";
 import { lock } from "@/lib/pin";
+import { playEffect } from "@/lib/activity-audio";
 import { useApp } from "@/lib/store";
 import { word } from "@/lib/words";
 
@@ -29,7 +30,7 @@ export default function ChildHome() {
       </Link>
       <nav className={cx("grid shrink-0 gap-3", doors.length === 4 ? "grid-cols-4" : "grid-cols-3")}>
         {doors.map((d) => (
-          <Link key={d.href} href={d.href} className="flex flex-col items-center gap-1">
+          <Link key={d.href} href={d.href} onClick={() => { if (d.href === "/child/photos") void playEffect("tap"); }} className="flex flex-col items-center gap-1">
             <span className={cx("press flex aspect-square w-full max-w-40 items-center justify-center rounded-3xl border-3 border-ink p-3 shadow-hard-sm", d.bg)}>
               <Pic src={word(d.pic, g).img} className="size-full" />
             </span>

@@ -3,6 +3,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useEffect } from "react";
 import manifest from "@/lib/audio-manifest.json";
 import pictograms from "@/public/assets/pictograms/index.json";
+import { activityAudioFiles } from "@/lib/activity-audio";
 import { tryWide, visionFiles } from "@/lib/show";
 import { setSpeechToken, VOICE } from "@/lib/speech";
 import { sync } from "@/lib/sync";
@@ -17,6 +18,7 @@ const offlineFiles = (camera: boolean, wide: boolean) => [
   ...pictograms.flatMap((e) => e.files.map((f) => `/assets/pictograms/colour/${f}.svg`)),
   ...Object.values(manifest).map((f) => `/audio/${VOICE}/${f}.mp3`),
   ...(camera ? visionFiles(wide) : []),
+  ...activityAudioFiles,
 ];
 
 /** Background work: server sync when signed in and online, and the offline cache. */

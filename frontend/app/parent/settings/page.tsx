@@ -10,6 +10,7 @@ export default function Settings() {
     ["health", "help", "الصحّة والصعوبات", "تقعد في التليفون هذا"],
     ["screen", "grid", "الشاشة واللعب", `${child!.grid} تصويرة`],
     ["camera", "camera", "لعبة الكاميرا", show.on ? "محلولة" : "مسكّرة"],
+    ["sounds", "sound", "الأصوات", "أصوات اللعب والموسيقى"],
     ["pin", "lock", "الكود"],
     ["account", "user", "الحساب"],
     ["privacy", "eye", "المعلومات متاعكم"],

@@ -7,6 +7,7 @@ import manifest from "./audio-manifest.json";
 import { api, type GetToken } from "./api";
 import { getFile, putFile } from "./files";
 import { getApp } from "./store";
+import { beginSpeech, endSpeech, playEffect, stopEffect, type Effect } from "./activity-audio";
 
 /** The one voice of the app: a folder in public/audio. Becomes "yasmin" once all her recordings are there. */
 export const VOICE = "reem";
@@ -70,15 +71,23 @@ function phoneVoice(text: string) {
 export function hush() {
   turn++;
   current?.pause();
+  current = null;
+  stopEffect();
   if (typeof window !== "undefined" && "speechSynthesis" in window) speechSynthesis.cancel();
+  endSpeech();
 }
 /**
  * Says the parts one after the other, with only a very short pause between them. A new call stops the one before.
- * `on` gets the number of the part being said. `audioId` is a recording kept on the server.
+ * `cue` is a short sound played first. `on` gets the number of the part being said. `audioId` is a recording kept on the server.
  */
-export async function say(parts: string | string[], { audioId, on, voice = VOICE }: { audioId?: string | null; on?: (n: number) => void; voice?: string } = {}) {
+export async function say(
+  parts: string | string[],
+  { audioId, cue, on, voice = VOICE }: { audioId?: string | null; cue?: Effect; on?: (n: number) => void; voice?: string } = {},
+) {
   hush();
   const mine = turn;
+  // The music waits until everything is said.
+  beginSpeech();
   const list = Array.isArray(parts) ? parts : [parts];
   // All are loaded from the start, so that nothing is waited for between two words.
   const clips = list.map(async (text) => {
@@ -88,13 +97,15 @@ export async function say(parts: string | string[], { audioId, on, voice = VOICE
     a.preload = "auto";
     return a;
   });
+  if (cue) await playEffect(cue, true);
   for (const [i, text] of list.entries()) {
+    if (mine !== turn) break;
     const clip = await clips[i];
     if (mine !== turn) break;
     on?.(i);
     await (clip ? play(clip) : phoneVoice(text));
-    if (mine !== turn) break;
   }
+  if (mine === turn) return endSpeech();
   // What was loaded and not played.
-  if (mine !== turn) for (const c of clips) void c.then((a) => a?.src.startsWith("blob:") && URL.revokeObjectURL(a.src));
+  for (const c of clips) void c.then((a) => a?.src.startsWith("blob:") && URL.revokeObjectURL(a.src));
 }

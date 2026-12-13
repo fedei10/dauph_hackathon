@@ -1,10 +1,12 @@
 "use client";
 import { useAuth } from "@clerk/nextjs";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { MusicToggle, useActivityAudio } from "./activity-audio";
 import { ChildBar } from "./child-bar";
 import { Icon } from "./icon";
 import { Cheer } from "./mascot";
 import { Btn, cx, LinkBtn, Pic } from "./ui";
+import { playEffect, type Effect } from "@/lib/activity-audio";
 import { SAY } from "@/lib/copy";
 import type { Round } from "@/lib/game";
 import { closeEyes, FRAME, inFrame, look } from "@/lib/show";
@@ -21,6 +23,8 @@ export function Game({ make }: { make: () => Round[] }) {
   // Camera questions that became picture questions: no object around, or no camera.
   const [plain, setPlain] = useState(-1);
   const round = game[n];
+  // Lessons from the server have their own music.
+  const audio = useActivityAudio(round ? (game.some((r) => r.exercise) ? "picture_matching" : "gentle_play") : null);
   useEffect(
     () => () => {
       hush();
@@ -52,17 +56,27 @@ export function Game({ make }: { make: () => Round[] }) {
         </LinkBtn>
       </main>
     );
-  const next = () => setN(n + 1);
+  const next = () => {
+    if (n + 1 === game.length) {
+      hush();
+      void playEffect("complete");
+    }
+    setN(n + 1);
+  };
+  const cue = n === 0 ? "activity_start" : "next";
   return (
     <main className="mx-auto flex h-dvh max-w-3xl flex-col gap-5 px-5 pt-4 pb-8">
       <ChildBar>
-        <div className="flex justify-end gap-2" role="status" aria-label={`${n + 1} / ${game.length}`}>
-          {game.map((_, i) => (
-            <span key={i} className={cx("size-4 rounded-full border-3 border-ink", i < n ? "bg-ink" : i === n ? "bg-sun" : "bg-white")} />
-          ))}
+        <div className="flex items-center justify-end gap-2">
+          <MusicToggle control={audio} />
+          <div className="flex justify-end gap-2" role="status" aria-label={`${n + 1} / ${game.length}`}>
+            {game.map((_, i) => (
+              <span key={i} className={cx("size-4 rounded-full border-3 border-ink", i < n ? "bg-ink" : i === n ? "bg-sun" : "bg-white")} />
+            ))}
+          </div>
         </div>
       </ChildBar>
-      {round.show && plain !== n ? <ShowRound key={n} round={round} onNext={next} onSkip={() => setPlain(n)} /> : <PickRound key={n} round={round} onNext={next} />}
+      {round.show && plain !== n ? <ShowRound key={n} round={round} cue={cue} onNext={next} onSkip={() => setPlain(n)} /> : <PickRound key={n} round={round} cue={plain === n ? undefined : cue} onNext={next} />}
     </main>
   );
 }
@@ -82,16 +96,17 @@ const Done = () => (
 );
 
 /** A lesson from the server has its own instruction and recording. */
-const askPick = ({ exercise, target }: Round) => (exercise ? say(exercise.instruction, { audioId: exercise.audio_id }) : say([SAY.where, target.text]));
+const askPick = ({ exercise, target }: Round, cue?: Effect) =>
+  exercise ? say(exercise.instruction, { audioId: exercise.audio_id, cue }) : say([SAY.where, target.text], { cue });
 
-function PickRound({ round, onNext }: { round: Round; onNext: () => void }) {
+function PickRound({ round, cue, onNext }: { round: Round; cue?: Effect; onNext: () => void }) {
   const { target, choices } = round;
   const { userId, getToken } = useAuth();
   const [wrong, setWrong] = useState<string[]>([]);
   const [found, setFound] = useState(false);
   useEffect(() => {
-    void askPick(round);
-  }, [round]);
+    void askPick(round, cue);
+  }, [round, cue]);
   // After two misses only the answer stays, so the child always ends on a success.
   const help = wrong.length >= Math.min(2, choices.length - 1);
   function pick(id: string) {
@@ -99,11 +114,11 @@ function PickRound({ round, onNext }: { round: Round; onNext: () => void }) {
     recordPick(round, [...wrong, id], getToken, userId);
     if (id === target.id) {
       setFound(true);
-      void say([target.text, SAY.bravo]);
+      void say([target.text, SAY.bravo], { cue: "correct" });
     } else {
       const next = [...wrong, id];
       setWrong(next);
-      void say(next.length >= Math.min(2, choices.length - 1) ? [SAY.here, target.text] : SAY.tryAgain);
+      void say(next.length >= Math.min(2, choices.length - 1) ? [SAY.here, target.text] : SAY.tryAgain, { cue: "try_again" });
     }
   }
   return (
@@ -136,7 +151,7 @@ function PickRound({ round, onNext }: { round: Round; onNext: () => void }) {
 }
 
 /** The child shows the real object. Nothing here ever says "wrong": after a while the pictures come instead. */
-function ShowRound({ round: { target }, onNext, onSkip }: { round: Round; onNext: () => void; onSkip: () => void }) {
+function ShowRound({ round: { target }, cue, onNext, onSkip }: { round: Round; cue: Effect; onNext: () => void; onSkip: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [live, setLive] = useState<"mirror" | "back" | null>(null);
   const [near, setNear] = useState(false);
@@ -146,17 +161,17 @@ function ShowRound({ round: { target }, onNext, onSkip }: { round: Round; onNext
   const [frame] = useState(() => inFrame(id, getApp().show.wide));
   useEffect(() => {
     if (found) return;
-    void say([SAY.show, text]);
+    void say([SAY.show, text], { cue });
     return look(video.current!, id, frame, {
       live: (mirror) => setLive(mirror ? "mirror" : "back"),
       near: setNear,
       found: () => {
         setFound(true);
-        void say([text, SAY.bravo]);
+        void say([text, SAY.bravo], { cue: "correct" });
       },
       stop: skip,
     });
-  }, [id, text, frame, found]);
+  }, [id, text, frame, found, cue]);
   return (
     <>
       <Ask onSay={() => say([SAY.show, text])} label={`${SAY.show} «${text}»`} />
