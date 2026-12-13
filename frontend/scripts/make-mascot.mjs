@@ -15,4 +15,20 @@ for (const name of ["hello", "well-done", "love", "listen"]) {
   s = s.replace(/<ellipse cx="205" cy="418"[^>]*\/>/, "");
   s = s.replace(/(<svg[^>]*>)/, `$1<defs>${outline}</defs><g filter="url(#ol)">`).replace("</svg>", "</g></svg>");
   writeFileSync(`${dir}fahm/${name}.svg`, s);
+  if (name === "hello") {
+    // Move just the mouth and tongue together, keeping the upper lip anchored.
+    const mouth = /<path d="M170 272[^>]*\/><path d="M179 300[^>]*\/>/;
+    if (!mouth.test(s)) throw new Error("Could not find Fahm's mouth");
+    const style = `<style>
+      @media (prefers-reduced-motion: no-preference) {
+        .mouth { transform-origin: 200px 274px; animation: talk .52s ease-in-out infinite; }
+        @keyframes talk {
+          0%, 48%, 100% { transform: scale(1,.16); }
+          22% { transform: scale(.94,1); }
+          74% { transform: scale(.8,.62); }
+        }
+      }
+    </style>`;
+    writeFileSync(`${dir}fahm/speak.svg`, s.replace(mouth, style + '<g class="mouth">$&</g>'));
+  }
 }

@@ -8,7 +8,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
 import { ChildBar } from "@/components/child-bar";
 import { Cheer } from "@/components/mascot";
-import { Btn, Pic, Tile } from "@/components/ui";
+import { Btn, LinkBtn, Pic, Tile } from "@/components/ui";
 import { api } from "@/lib/api";
 import { SAY } from "@/lib/copy";
 import { record } from "@/lib/recorder";
@@ -16,22 +16,8 @@ import { hush, say } from "@/lib/speech";
 import { useApp } from "@/lib/store";
 import { serverPicture, word, type Word } from "@/lib/words";
 
-import type { components } from "@/lib/generated";
-type Target = Pick<components["schemas"]["PracticeTarget"], "label" | "vocabulary_id" | "pictogram_id" | "image_path" | "glyph" | "audio_id">;
-type Outcome = components["schemas"]["PracticeResult"]["outcome"];
-// One supportive line per outcome. What the recogniser heard is never shown or said to the
-// child: a misheard attempt can come back as a hurtful word.
-const FEEDBACK: Partial<Record<Outcome, string>> = {
-  recognized: SAY.saidIt,
-  close: SAY.close,
-  other_word: SAY.otherWord,
-  too_quiet: SAY.louder,
-  too_short: SAY.wholeWord,
-};
-const feedback = (o: Outcome | null) => (o && FEEDBACK[o]) || SAY.notHeard;
-// "Close" and "another word" replay the model word straight after the feedback.
-const REPLAY: Outcome[] = ["close", "other_word"];
-const TRIES_BEFORE_MOVING_ON = 3;
+import { assessWord, feedback, REPLAY, TRIES_BEFORE_MOVING_ON, type Outcome, type Target } from "@/lib/practice";
+
 type Phase = "listen" | "recording" | "checking" | "done";
 // Without a connected account the child can still listen; only checking needs the server.
 const OFFLINE_WORDS = [
@@ -130,16 +116,7 @@ export default function SpeechPractice() {
       const r = await rec.result;
       setMine(r.url);
       setPhase("checking");
-      const q = new URLSearchParams({
-        attempt_id: crypto.randomUUID(),
-        target: target.label,
-      });
-      if (target.vocabulary_id) q.set("vocabulary_id", target.vocabulary_id);
-      const res = await api<{ outcome: Outcome }>(
-        getToken,
-        `/speech/practice/${childId}/attempts?${q}`,
-        { raw: r.audio },
-      );
+      const res = await assessWord(getToken, childId, target, r.audio);
       setOutcome(res.outcome);
       const t = tries + 1;
       setTries(t);
@@ -164,6 +141,10 @@ export default function SpeechPractice() {
         <ChildBar>
           <h1 className="text-3xl font-bold leading-[1.7]">نتعلّم نحكي</h1>
         </ChildBar>
+        <LinkBtn href="/child/live-coach" tone="sun">
+          <Pic src="/assets/mascots/fahm/hello.svg" size={54} />
+          نحكي مع فهم · ٣ دقايق
+        </LinkBtn>
         {targets === null ? (
           <p className="m-auto text-xl text-soft">...</p>
         ) : (

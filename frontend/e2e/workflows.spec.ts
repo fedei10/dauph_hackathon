@@ -79,3 +79,77 @@ test("synthetic microphone passes through ffmpeg, assessment and caregiver revie
     { attempts: 1, recognized: 1, caregiver_confirmed: 1 },
   ]);
 });
+
+test("live coach models the target again after a different word and cancels skipped recordings", async ({ page, childId }) => {
+  const practice = "/speech/practice/" + childId;
+  const attempts: string[] = [];
+  page.on("request", r => {
+    if (r.method() === "POST" && r.url().includes(practice + "/attempts?")) attempts.push(r.url());
+  });
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.addEventListener("playing", () => { document.body.dataset.lastClip = this.src; }, { once: true });
+      return play.call(this);
+    };
+  });
+  await page.goto("/child/speech-practice");
+  await page.getByRole("link", { name: /نحكي مع فهم/ }).click();
+  await page.getByRole("button", { name: "نبدأو" }).click();
+  const speak = page.getByRole("button", { name: "نحكي", exact: true });
+  const first = await page.getByRole("button", { name: /اسمع الكلمة/ }).innerText();
+  await expect(page.locator("body")).toHaveAttribute("data-last-clip", /.+/);
+  const clip = await page.locator("body").getAttribute("data-last-clip");
+  await speak.click();
+  await page.evaluate(() => delete document.body.dataset.lastClip);
+  await expect(page.getByRole("status")).toContainText("هاذي كلمة أخرى", { timeout: 12000 });
+  await expect(page.locator("body")).toHaveAttribute("data-last-clip", clip!);
+  await expect(page.locator("body")).not.toContainText("بيب");
+  await page.getByRole("button", { name: "نعاود", exact: true }).click();
+  await expect(page.getByText("نسمع فيك…")).toBeVisible();
+  await page.getByRole("button", { name: "نعدّي" }).click();
+  await expect(page.getByText("كلمة 2 من 3")).toBeVisible();
+  await expect(page.getByRole("button", { name: /اسمع الكلمة/ })).not.toHaveText(first);
+  expect(attempts).toHaveLength(1);
+  expect(new URL(attempts[0]).searchParams.get("target")).toBe(first);
+  expect((await read(page, practice + "/summary")).words).toMatchObject([{ attempts: 1 }]);
+});
+
+test("Fahm speaks during word previews and practice, then returns to rest", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("fahm.v1", JSON.stringify({
+      v: 1,
+      child: { name: "Synthetic", gender: "boy", games: 2, grid: 24, motion: true, loves: [] },
+    }));
+  });
+  await page.goto("/child/live-coach");
+  const mascot = page.locator('main img[src*="/mascots/fahm/"]');
+  await page.getByRole("button", { name: "ماء", exact: true }).click();
+  await expect(mascot).toHaveAttribute("src", /speak\.svg$/);
+  await expect(mascot).toHaveAttribute("src", /hello\.svg$/);
+  await page.getByRole("button", { name: "نبدأو" }).click();
+  await expect(mascot).toHaveAttribute("src", /speak\.svg$/);
+  await expect(mascot).toHaveAttribute("src", /hello\.svg$/);
+  await expect(page.getByRole("button", { name: "نحكي", exact: true })).toHaveCount(0);
+});
+
+test("live coach covers three words in three minutes even with the mic denied", async ({ page, childId }) => {
+  await page.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = async () => { throw new DOMException("Denied", "NotAllowedError"); };
+  });
+  await page.clock.install();
+  await page.goto("/child/live-coach");
+  await page.getByRole("button", { name: "نبدأو" }).click();
+  await page.getByRole("button", { name: "نحكي", exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("الميكرو مسكّر");
+  const words = new Set<string>();
+  for (const i of [1, 2, 3]) {
+    await expect(page.getByText(`كلمة ${i} من 3`)).toBeVisible();
+    words.add(await page.getByRole("button", { name: /اسمع الكلمة/ }).innerText());
+    await page.getByRole("button", { name: "نسمع", exact: true }).click();
+    await page.clock.fastForward(60_000);
+  }
+  expect(words.size).toBe(3);
+  await expect(page.getByText("كمّلت! يعطيك الصحّة")).toBeVisible();
+  expect((await read(page, "/speech/practice/" + childId + "/summary")).words).toEqual([]);
+});

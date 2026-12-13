@@ -43,7 +43,7 @@ async function source(text: string, voice: string, audioId?: string | null): Pro
     return null;
   }
 }
-function play(a: HTMLAudioElement) {
+function play(a: HTMLAudioElement, onPlaying?: () => void) {
   return new Promise<void>((done) => {
     const url = a.src;
     current = a;
@@ -51,11 +51,12 @@ function play(a: HTMLAudioElement) {
       if (url.startsWith("blob:")) URL.revokeObjectURL(url);
       done();
     };
+    if (onPlaying) a.onplaying = onPlaying;
     a.onended = a.onerror = a.onpause = end;
     a.play().catch(end);
   });
 }
-function phoneVoice(text: string) {
+function phoneVoice(text: string, onPlaying?: () => void) {
   return new Promise<void>((done) => {
     if (!("speechSynthesis" in window)) return done();
     const v = speechSynthesis.getVoices().find((x) => x.lang === "ar-TN") ?? speechSynthesis.getVoices().find((x) => x.lang.startsWith("ar"));
@@ -64,6 +65,7 @@ function phoneVoice(text: string) {
     u.voice = v;
     u.lang = v.lang;
     u.rate = 0.9;
+    if (onPlaying) u.onstart = onPlaying;
     u.onend = u.onerror = () => done();
     speechSynthesis.speak(u);
   });
@@ -82,7 +84,7 @@ export function hush() {
  */
 export async function say(
   parts: string | string[],
-  { audioId, cue, on, voice = VOICE }: { audioId?: string | null; cue?: Effect; on?: (n: number) => void; voice?: string } = {},
+  { audioId, cue, on, onPlaying, voice = VOICE }: { audioId?: string | null; cue?: Effect; on?: (n: number) => void; onPlaying?: () => void; voice?: string } = {},
 ) {
   hush();
   const mine = turn;
@@ -108,7 +110,7 @@ export async function say(
     const clip = await clips[i];
     if (mine !== turn) break;
     on?.(i);
-    await (clip ? play(clip) : phoneVoice(text));
+    await (clip ? play(clip, onPlaying) : phoneVoice(text, onPlaying));
   }
   if (mine === turn) return endSpeech();
   // What was loaded and not played.
