@@ -122,6 +122,9 @@ test("Fahm speaks during word previews and practice, then returns to rest", asyn
       child: { name: "Synthetic", gender: "boy", games: 2, grid: 24, motion: true, loves: [] },
     }));
   });
+  // Keep the profile local: background sync would create a server child mid-visit, which
+  // remounts the screen and swaps its words under the click.
+  await page.route("**/api/v1/children", (r) => r.request().method() === "POST" ? r.abort("aborted") : r.continue());
   await page.goto("/child/live-coach");
   const mascot = page.locator('main img[src*="/mascots/fahm/"]');
   await page.getByRole("button", { name: "ماء", exact: true }).click();

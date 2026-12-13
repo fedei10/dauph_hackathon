@@ -218,7 +218,7 @@ async def judge(target: str, alternatives: list[str], q: dict) -> str:
     It sees the target and the recogniser's alternatives (never audio, never the child's
     identity); LangSmith receives only the verdict."""
     run = _langsmith_run()
-    verdict = None
+    verdict, error = None, "judge_failed"
     try:
         result = await factory.create().generate(
             Judgement,
@@ -231,10 +231,13 @@ async def judge(target: str, alternatives: list[str], q: dict) -> str:
         )
         verdict = result.verdict
         return verdict
+    except Exception as e:
+        error = f"judge_failed: {type(e).__name__}"  # type only: messages may echo the prompt
+        raise
     finally:
         if run:
             with suppress(Exception):
-                run.end(outputs={"verdict": verdict}, error=None if verdict else "judge_failed")
+                run.end(outputs={"verdict": verdict}, error=None if verdict else error)
                 run.patch()
 
 

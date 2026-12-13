@@ -321,3 +321,28 @@ def test_planner_sees_speech_practice_counts_only():
     }
     data = prompt_data({"goal": "يطلب حليب", "context": context}, "planner")
     assert data["speech_practice"] == [progress]
+
+
+async def test_judge_failure_names_the_exception_on_the_langsmith_run(monkeypatch):
+    """LangSmith showed bare `judge_failed`; the run must say why (type only, no message)."""
+    from app.ai_engineering import factory
+
+    class Run:
+        def end(self, outputs, error):
+            self.outputs, self.error = outputs, error
+
+        def patch(self):
+            pass
+
+    class Down:
+        async def generate(self, *a):
+            raise factory.ProviderError("prompt text must not leak")
+
+    run = Run()
+    monkeypatch.setattr(practice, "_langsmith_run", lambda: run)
+    monkeypatch.setattr(factory, "create", Down)
+    q = {"seconds": 1.0, "peak_db": -20.0}
+    with pytest.raises(factory.ProviderError):
+        await practice.judge("عاوني", ["أعودني"], q)
+    assert run.error == "judge_failed: ProviderError"
+    assert run.outputs == {"verdict": None}
