@@ -34,6 +34,9 @@ teacher, location, or reason belongs in the story, not in target words unless ex
 Return the message itself in Arabic script, never a transliteration or a slug.
 Do not list the participants, objects, setting, or events as separate messages.
 For help requests, practice the request itself, even if the situation involves an object.
+speech_practice shows words the child tried to say aloud. If a message the goal needs is often
+"close" or "other_word", prefer a shorter or easier message with the same intent; never mention
+counts, scores or failure to the child.
 Give a short caregiver-facing decision summary.""",
     ),
     "vocabulary": (
@@ -55,6 +58,7 @@ BASE = [
     "get_existing_vocabulary",
     "get_communication_board",
     "get_activity_statistics",
+    "get_speech_practice_summary",
 ]
 LOOKUPS = ("search_pictograms", "search_vocabulary", "get_exercise_statistics")
 
@@ -68,6 +72,11 @@ def prompt_data(s, kind):
     if kind == "planner":
         # A different active goal must never displace the caregiver's current objective.
         data["activity"] = context["get_activity_statistics"]
+        # What the speech coach learned, most recent words first; counts only, no transcripts.
+        data["speech_practice"] = [
+            {k: w[k] for k in ("label", "attempts", "recognized", "close", "other_word")}
+            for w in context["get_speech_practice_summary"]["words"][:10]
+        ]
     else:
         data["plan"] = {"words": s["plan"]["words"], "objective": s["plan"]["objective"]}
         if kind == "vocabulary":

@@ -286,6 +286,8 @@ make test-db
 make test
 ```
 
+From the repository root, `make quality` runs the whole regression suite on invented data, browser tests included. See [docs/QUALITY.md](docs/QUALITY.md) for what it needs.
+
 `make test-db` starts a separate database on port 55432. `make test` erases and rebuilds that one only. The regular tests do not call paid services. The files named `tests/live_*.py` do, and have to be started by name.
 
 ## Project structure

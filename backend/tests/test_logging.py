@@ -23,6 +23,25 @@ async def test_access_log_has_route_and_reason(client, caplog):
     assert rec.error.startswith("NotFoundError")
 
 
+def test_remote_context_parents_a_sampled_span():
+    # Regression: TraceFlags.SAMPLED (an int) crashed ParentBased sampling for
+    # every agent run queued with a traceparent.
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.sampling import ParentBased, TraceIdRatioBased
+
+    from app.core.telemetry import remote_context
+
+    tid = "4bf92f3577b34da6a3ce929d0e0e4736"
+    tracer = TracerProvider(sampler=ParentBased(TraceIdRatioBased(1.0))).get_tracer("t")
+    for flags, sampled in (("01", True), ("00", False)):
+        span = tracer.start_span(
+            "agent.run", context=remote_context(f"00-{tid}-00f067aa0ba902b7-{flags}")
+        )
+        assert f"{span.get_span_context().trace_id:032x}" == tid
+        assert span.get_span_context().trace_flags.sampled is sampled
+    assert remote_context("garbage") is None
+
+
 async def test_unhandled_error_is_logged_and_enveloped(caplog):
     app = FastAPI()
     app.middleware("http")(log_requests)

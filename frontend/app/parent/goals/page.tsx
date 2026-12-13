@@ -12,6 +12,13 @@ const EXAMPLES = {
   boy: ["يطلب الماء بالكلام", "يقول وين يوجعو", "يقول «يزّي» في بلاصة العياط", "يغسل يديه وحدو"],
   girl: ["تطلب الماء بالكلام", "تقول وين يوجعها", "تقول «يزّي» في بلاصة العياط", "تغسل يديها وحدها"],
 };
+// What the server reports, in order. Drafting is one model call chain, so it has no finer progress.
+const STAGES: { label: string; on: string[] }[] = [
+  { label: "استلمنا الهدف", on: ["queued"] },
+  { label: "نكتبو الخطّة والحكاية والتمارين", on: ["running"] },
+  { label: "حاضرة للمراجعة متاعك", on: ["awaiting_approval"] },
+  { label: "نحطّوها في اللوحة", on: ["publishing"] },
+];
 const failText = (e: unknown) =>
   e instanceof ApiError && e.status === 0 ? "السيرفر ما يجاوبش. شوف الأنترنات وعاود جرّب." : e instanceof ApiError && e.status === 401 ? "يلزمك تدخل لحسابك من جديد." : "فمّا مشكلة. عاود جرّب.";
 
@@ -124,17 +131,39 @@ function Plan() {
       </>
     );
   if (runId && run?.status === "awaiting_approval" && run.plan) return <Review run={run} busy={busy} note={note} onDecide={decide} />;
-  if (runId)
+  // Status unknown until the server answers: say so, instead of claiming the plan is being prepared.
+  if (runId && !run)
     return (
       <div role="status" className="flex flex-col gap-4">
-        <p className="text-xl font-semibold">{run?.status === "publishing" ? "نحطّوها في اللوحة..." : "نحضّرو في الخطّة..."}</p>
-        <div className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white">
-          <div className="h-full w-1/3 animate-pulse bg-teal" />
-        </div>
+        <p className="text-xl font-semibold">{error ? "ما نجمناش نوصلو للسيرفر" : "نشوفو وين وصلت الخطّة..."}</p>
+        {error && <p className="text-lg leading-relaxed text-soft">نعاودو نجرّبو وحدنا كل زوز ثواني. الخطّة محفوظة، ما تضيعش.</p>}
+      </div>
+    );
+  if (runId && run?.status === "awaiting_approval")
+    return (
+      <>
+        <Note tone="coral">الخطّة حاضرة أما ما نجمناش نقراوها. عاود من جديد.</Note>
+        <Btn onClick={() => { update({ run: null }); setRun(null); }}>عاود من جديد</Btn>
+      </>
+    );
+  if (runId) {
+    // Real stages from the server, not a fake percentage.
+    const at = STAGES.findIndex((s) => s.on.includes(run!.status));
+    return (
+      <div role="status" className="flex flex-col gap-4">
+        <ol className="flex flex-col gap-3">
+          {STAGES.map((s, i) => (
+            <li key={s.label} className={cx("flex items-center gap-3 text-lg", i > at && "text-soft")}>
+              <span className={cx("grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink text-sm font-bold", i < at ? "bg-teal" : i === at ? "animate-pulse bg-sun" : "bg-white")}>{i < at ? "✓" : i + 1}</span>
+              <span className={cx(i === at && "font-semibold")}>{s.label}</span>
+            </li>
+          ))}
+        </ol>
         <p className="text-lg leading-relaxed text-soft">دقيقة ولا زوز. تنجّم تخرج، نكمّلو وحدنا. ما يوصل شي لـ{child!.name} قبل ما توافق إنت.</p>
         {note}
       </div>
     );
+  }
   return (
     <>
       {done && <Note>حاضرة. تلقاو الحكاية في «حكاياتي» والتمارين في «نلعب».</Note>}

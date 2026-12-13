@@ -41,7 +41,8 @@ CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
 def get_page_params(
-    page: Annotated[int, Query(ge=1, description="1-based page number")] = 1,
+    # OFFSET must fit a signed bigint even at the largest allowed page size.
+    page: Annotated[int, Query(ge=1, le=(2**63 - 1) // 100 + 1, description="1-based page number")] = 1,
     page_size: Annotated[int, Query(ge=1, le=100, description="Items per page (max 100)")] = 20,
 ) -> PageParams:
     return PageParams(page=page, page_size=page_size)

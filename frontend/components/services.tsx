@@ -12,9 +12,9 @@ import { getApp, update, useAppOrNull } from "@/lib/store";
 /** Everything the child needs without internet. */
 const offlineFiles = (camera: boolean, wide: boolean) => [
   "/",
-  ...["", "/talk", "/day", "/play", "/stories", "/photos"].map((p) => `/child${p}`),
+  ...["", "/talk", "/day", "/play", "/stories", "/photos", "/speech-practice", "/live-coach"].map((p) => `/child${p}`),
   "/parent",
-  ...["hello", "well-done", "love"].map((m) => `/assets/mascots/fahm/${m}.svg`),
+  ...["hello", "well-done", "love", "listen", "speak"].map((m) => `/assets/mascots/fahm/${m}.svg`),
   ...pictograms.flatMap((e) => e.files.map((f) => `/assets/pictograms/colour/${f}.svg`)),
   ...Object.values(manifest).map((f) => `/audio/${VOICE}/${f}.mp3`),
   ...(camera ? visionFiles(wide) : []),

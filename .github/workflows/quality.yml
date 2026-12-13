@@ -1,0 +1,45 @@
+name: Fahm regression checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [backend, frontend, browser]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit
+        working-directory: frontend
+      - uses: astral-sh/setup-uv@v6
+        if: matrix.suite != 'frontend'
+        with:
+          python-version: '3.12'
+      - name: Install recording converter
+        if: matrix.suite != 'frontend'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install browser and prepare local camera assets
+        if: matrix.suite == 'browser'
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium --only-shell
+          npm run prebuild
+      - name: Run regression checks
+        run: bash quality/check.sh "${{ matrix.suite }}"
+      - uses: actions/upload-artifact@v4
+        if: failure() && matrix.suite == 'browser'
+        with:
+          name: synthetic-playwright-${{ github.run_attempt }}
+          path: |
+            frontend/test-results/
+            frontend/playwright-report/
+          retention-days: 5
+          if-no-files-found: warn

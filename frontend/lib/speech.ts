@@ -43,7 +43,7 @@ async function source(text: string, audioId?: string | null): Promise<string | n
     return null;
   }
 }
-function play(a: HTMLAudioElement) {
+function play(a: HTMLAudioElement, onPlaying?: () => void) {
   return new Promise<void>((done) => {
     const url = a.src;
     current = a;
@@ -51,11 +51,12 @@ function play(a: HTMLAudioElement) {
       if (url.startsWith("blob:")) URL.revokeObjectURL(url);
       done();
     };
+    if (onPlaying) a.onplaying = onPlaying;
     a.onended = a.onerror = a.onpause = end;
     a.play().catch(end);
   });
 }
-function phoneVoice(text: string) {
+function phoneVoice(text: string, onPlaying?: () => void) {
   return new Promise<void>((done) => {
     if (!("speechSynthesis" in window)) return done();
     const v = speechSynthesis.getVoices().find((x) => x.lang === "ar-TN") ?? speechSynthesis.getVoices().find((x) => x.lang.startsWith("ar"));
@@ -64,6 +65,7 @@ function phoneVoice(text: string) {
     u.voice = v;
     u.lang = v.lang;
     u.rate = 0.9;
+    if (onPlaying) u.onstart = onPlaying;
     u.onend = u.onerror = () => done();
     speechSynthesis.speak(u);
   });
@@ -82,7 +84,7 @@ export function hush() {
  */
 export async function say(
   parts: string | string[],
-  { audioId, cue, on }: { audioId?: string | null; cue?: Effect; on?: (n: number) => void } = {},
+  { audioId, cue, on, onPlaying }: { audioId?: string | null; cue?: Effect; on?: (n: number) => void; onPlaying?: () => void } = {},
 ) {
   hush();
   const mine = turn;
@@ -93,6 +95,11 @@ export async function say(
   const clips = list.map(async (text) => {
     const url = await source(text, audioId);
     if (!url) return null;
+    // Recording can interrupt a pending fetch before its blob has a consumer.
+    if (mine !== turn) {
+      if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      return null;
+    }
     const a = new Audio(url);
     a.preload = "auto";
     return a;
@@ -103,9 +110,15 @@ export async function say(
     const clip = await clips[i];
     if (mine !== turn) break;
     on?.(i);
-    await (clip ? play(clip) : phoneVoice(text));
+    await (clip ? play(clip, onPlaying) : phoneVoice(text, onPlaying));
   }
   if (mine === turn) return endSpeech();
   // What was loaded and not played.
-  for (const c of clips) void c.then((a) => a?.src.startsWith("blob:") && URL.revokeObjectURL(a.src));
+  for (const c of clips) void c.then((a) => {
+    if (!a?.src.startsWith("blob:")) return;
+    const url = a.src;
+    a.removeAttribute("src");
+    a.load();
+    URL.revokeObjectURL(url);
+  });
 }

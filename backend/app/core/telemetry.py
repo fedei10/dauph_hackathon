@@ -291,7 +291,9 @@ def remote_context(traceparent: str | None):
             trace_id=int(parts[1], 16),
             span_id=int(parts[2], 16),
             is_remote=True,
-            trace_flags=trace.TraceFlags.SAMPLED if parts[3] == "01" else trace.TraceFlags(0),
+            # TraceFlags.SAMPLED is a plain int; the sampler needs a TraceFlags
+            # instance (.sampled), or every run with a traceparent crashes.
+            trace_flags=trace.TraceFlags(int(parts[3], 16) & trace.TraceFlags.SAMPLED),
         )
         return trace.set_span_in_context(trace.NonRecordingSpan(span_context))
     except Exception:  # noqa: BLE001 - malformed header must not break runs

@@ -16,6 +16,11 @@ class CommunicationEventType(StrEnum):
     SENTENCE_CLEARED = "sentence_cleared"
     BOARD_OPENED = "board_opened"
     BOARD_CLOSED = "board_closed"
+    # Speech practice outcome (label, outcome, the recogniser's top guess for caregiver
+    # review). Never audio.
+    SPEECH_ATTEMPT = "speech_attempt"
+    # A caregiver's "did the child say it?" for one attempt. Append-only: the latest wins.
+    SPEECH_REVIEW = "speech_review"
 
 
 class CommunicationEvent(UUIDPrimaryKeyMixin, Base):

@@ -66,6 +66,10 @@ os.environ.update(
         "LANGSMITH_API_KEY": "",
         "GROQ_API_KEY": "",
         "AZURE_SPEECH_KEY": "",
+        "CLOUDFLARE_API_TOKEN": "",
+        "CLOUDFLARE_ACCOUNT_ID": "",
+        "LANGCHAIN_TRACING_V2": "false",
+        "OPIK_TRACK_DISABLE": "true",
         "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_dummy",
         "CLERK_SECRET_KEY": "sk_test_dummy",
         "CLERK_JWT_KEY": SIGNING_KEY.public_key()
