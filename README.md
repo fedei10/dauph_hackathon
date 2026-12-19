@@ -32,6 +32,11 @@ The child touches pictures, and Fahm says the words out loud in Derja. Around th
 
 ![Fahm's screens: home, talking board, game, daily routine and parents' space](docs/images/screens.jpg)
 
+<div align="center">
+  <video src="docs/images/fahm-live-coach-demo.mp4" controls width="280" title="Fahm live coach demo"></video>
+  <p><sub>Demo: a live coach round — Fahm models the word, the child answers, Fahm responds.</sub></p>
+</div>
+
 ## Contents
 
 - [Why Fahm](#why-fahm)
