@@ -36,6 +36,7 @@ The child touches pictures, and Fahm says the words out loud in Derja. Around th
 
 - [Why Fahm](#why-fahm)
 - [What it does](#what-it-does)
+- [Screenshots](#screenshots)
 - [Tech stack](#tech-stack)
 - [How it fits together](#how-it-fits-together)
 - [Run it](#run-it)
@@ -98,6 +99,16 @@ This is guided turn-taking. Feedback is about hearing the target word. The coach
 ### Landing page
 
 The public page exists in Derja (`/`), French (`/fr`) and English (`/en`), with a board to try. Families who have already set up the app go straight from `/` to the child's screen.
+
+## Screenshots
+
+| Welcome | Child's home | Talk board |
+| --- | --- | --- |
+| <img src="docs/images/screens/welcome.jpg" alt="Fahm welcome page" width="220" /> | <img src="docs/images/screens/child-home.jpg" alt="Child's home screen" width="220" /> | <img src="docs/images/screens/child-talk.jpg" alt="Talking board" width="220" /> |
+| Play | Live coach | Fahm speaks |
+| <img src="docs/images/screens/child-play.jpg" alt="Picture-finding game" width="220" /> | <img src="docs/images/screens/live-coach.jpg" alt="Live coach session" width="220" /> | <img src="docs/images/screens/coach-fahm-speaks.jpg" alt="Fahm speaking during a live coach round" width="220" /> |
+| Speech practice | Parents' space | Weekly report |
+| <img src="docs/images/screens/speech-practice.jpg" alt="Speech practice" width="220" /> | <img src="docs/images/screens/parent-space.jpg" alt="Parents' space" width="220" /> | <img src="docs/images/screens/parent-report.jpg" alt="Weekly report for parents" width="220" /> |
 
 ## Tech stack
 
